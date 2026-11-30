@@ -5,16 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="ThrasHl's personal website, blog and ramblings.">
   <title>ThrasHl | Personal Homepage</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#090e1c">
+  <link rel="preload" href="assets/home/Creepster-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/home/Bangers-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/home/actor.png" as="image">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="curtains.css">
+  <script>
+    if (!window.matchMedia('(max-width: 700px), (hover: none), (pointer: coarse)').matches) {
+      document.documentElement.classList.add('page-entering', 'page-opening');
+      window.setTimeout(() => document.documentElement.classList.remove('page-entering', 'page-opening'), 4000);
+    }
+  </script>
+  <script src="curtain-transition.js" defer></script>
+  <script src="home.js" defer></script>
 </head>
 <body>
-  <main class="landing">
-    <h1>ThrasHl</h1>
-    <nav class="landing-links" aria-label="Primary navigation">
-      <a href="about.html">About me</a>
-      <a href="blogs.html">Blogs</a>
-      <a href="ramblings.html">Ramblings</a>
-    </nav>
+  <main class="theatre" aria-label="ThrasHl's homepage">
+    <h1 class="sr-only">Welcome to ThrasHl's homepage</h1>
+    <div class="night-sky" aria-hidden="true">
+      <svg class="star-field" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice"></svg>
+      <svg class="constellations" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g class="constellation dipper">
+          <title>Big Dipper</title>
+          <path d="M158 256 L207 214 L264 220 L319 248 L398 226 L382 302 L309 313 L319 248"/>
+          <g class="constellation-stars">
+            <circle cx="158" cy="256" r="2.2"/><circle cx="207" cy="214" r="2.6"/>
+            <circle cx="264" cy="220" r="2.1"/><circle cx="319" cy="248" r="1.8"/>
+            <circle cx="398" cy="226" r="2.8"/><circle cx="382" cy="302" r="2.3"/>
+            <circle cx="309" cy="313" r="2.5"/>
+          </g>
+        </g>
+        <g class="constellation triangle">
+          <title>Summer Triangle: Vega, Deneb and Altair</title>
+          <path d="M205 468 L365 514 L258 680 Z"/>
+          <g class="constellation-stars">
+            <circle cx="205" cy="468" r="3.2"/><circle cx="365" cy="514" r="2.6"/><circle cx="258" cy="680" r="2.8"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="stage-light" aria-hidden="true"></div>
+    <div class="stage-floor" aria-hidden="true"></div>
+    <div class="stage-content">
+      <div class="hanging-menu">
+        <div class="braided-cord braided-cord-left" aria-hidden="true"></div>
+        <div class="braided-cord braided-cord-right" aria-hidden="true"></div>
+        <nav class="wooden-signs" aria-label="Primary navigation">
+          <a class="wooden-sign" href="about.html"><span>About me</span><i aria-hidden="true">↗</i></a>
+          <a class="wooden-sign" href="blogs.html"><span>Blogs</span><i aria-hidden="true">↗</i></a>
+          <a class="wooden-sign" href="ramblings.html"><span>Ramblings</span><i aria-hidden="true">↗</i></a>
+        </nav>
+      </div>
+      <div class="performer">
+        <img src="assets/home/actor.png" width="1169" height="1345" alt="A smiling cartoon actor in a burgundy tailcoat points toward the three wooden signs." fetchpriority="high">
+      </div>
+      <p class="speech-bubble"><span>welcome to</span><strong>ThrasHl's</strong><span>homepage</span></p>
+      <p class="stage-caption">A little corner of the universe.</p>
+    </div>
+    <div class="curtain-frame curtain-frame-home" aria-hidden="true">
+      <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+      <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+      <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="curtain-apron"></div>
+    </div>
   </main>
 </body>
 </html>

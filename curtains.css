@@ -1,0 +1,38 @@
+/* Shared stage geometry: identical on Home and About me at the same viewport size. */
+.curtain-frame{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden;isolation:isolate}
+.curtain-frame::before{content:'';position:absolute;inset:0;background:#100b10;opacity:0;transition:opacity .35s .8s}
+.curtain-frame .curtain{position:absolute;z-index:5;top:0;bottom:7%;width:54%;pointer-events:none;filter:drop-shadow(10px 15px 20px #000b);will-change:transform;transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+.curtain-frame .curtain-left{left:0;transform:translateX(-115%)}
+.curtain-frame .curtain-right{right:0;transform:translateX(115%) scaleX(-1)}
+.curtain-frame-home .curtain-left{transform:translateX(-84%)}
+.curtain-frame-home .curtain-right{transform:translateX(84%) scaleX(-1)}
+.curtain-interactive .curtain-frame-home .curtain{transition-duration:1.65s}
+.curtains-closed .curtain-frame-home .curtain-left{transform:translateX(0)}
+.curtains-closed .curtain-frame-home .curtain-right{transform:translateX(0) scaleX(-1)}
+.curtain-frame .velvet{position:absolute;inset:0;border-right:3px solid #a07830;border-bottom:4px solid #956324;border-radius:0 0 45% 5% / 0 0 6% 1%;background-image:url('assets/home/velvet-grain.svg'),linear-gradient(0deg,#15030ae6,transparent 30%,#14020b22 75%,#20020ccc),repeating-linear-gradient(90deg,#250511 0%,#4d0b1c 5%,#86182d 10%,#590b1c 14%,#2d0613 18%,#18030b 21%,#4a0b1b 24%);background-size:180px 180px,100% 100%,100% 100%;box-shadow:inset -14px 0 22px #0c0208aa,inset 12px 0 18px #0007}
+.curtain-frame .velvet,.curtain-frame .valance i{filter:brightness(.8)}
+.curtain-frame .curtain-cord{position:absolute;top:63%;right:-8px;width:100%;height:9px;transform:rotate(-8deg);border-radius:50%;background:repeating-linear-gradient(110deg,#503312 0 3px,#d9b363 4px 6px,#98712d 7px 9px);box-shadow:0 4px 8px #0009}
+.curtain-frame .curtain-cord::after{content:'';position:absolute;right:-2px;top:4px;width:14px;height:60px;background:repeating-linear-gradient(90deg,#734913 0 2px,#d4a64b 2px 3px);clip-path:polygon(30% 0,70% 0,85% 18%,80% 38%,100% 100%,0 100%,20% 38%,15% 18%)}
+.curtain-frame .valance{position:absolute;z-index:6;left:-3%;top:-45px;width:106%;height:clamp(125px,17vh,180px);display:flex;pointer-events:none;filter:drop-shadow(0 10px 10px #0009);transform:translateY(-150%);transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+.curtain-frame .valance i{height:100%;flex:1;margin:0 -2%;border-radius:0 0 50% 50%;border-bottom:5px solid #a77b37;background:url('assets/home/velvet-grain.svg'),repeating-radial-gradient(ellipse at 50% -50%,#3c0716 15%,#721327 22%,#8b1b2f 25%,#4b091b 29%,#270611 32%);box-shadow:inset 0 -10px 12px #15030a99}
+.curtain-frame .valance i:nth-child(2),.curtain-frame .valance i:nth-child(4){height:86%;z-index:1}
+.curtain-frame .valance i:nth-child(3){height:78%;z-index:2}
+.curtain-frame-home .valance{transform:translateY(0)}
+.curtain-frame .curtain-apron{position:absolute;z-index:4;bottom:0;left:0;width:100%;height:8%;border-top:1px solid #8262394a;background:radial-gradient(ellipse at 50% 0%,#ae805226,transparent 66%),repeating-linear-gradient(93deg,transparent 0 80px,#0006 81px 83px,transparent 84px 160px),repeating-linear-gradient(0deg,#1b1517 0 4px,#20191b 5px 6px);transform:translateY(110%);transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+.page-entering .curtain-frame .curtain-left,.page-leaving .curtain-frame .curtain-left{transform:translateX(0)}
+.page-entering .curtain-frame .curtain-right,.page-leaving .curtain-frame .curtain-right{transform:translateX(0) scaleX(-1)}
+.page-entering .curtain-frame .valance,.page-leaving .curtain-frame .valance,.page-entering .curtain-frame .curtain-apron,.page-leaving .curtain-frame .curtain-apron{transform:translateY(0)}
+.page-entering .curtain-frame::before,.page-leaving .curtain-frame::before{opacity:1}
+.page-opening .curtain-frame::before{transition:opacity .3s}
+.page-opening .curtain-frame,.page-leaving .curtain-frame{pointer-events:auto}
+.page-leaving .curtain-frame .curtain,.page-opening .curtain-frame .curtain{transition-duration:1.35s}
+@media(max-width:700px){.curtain-frame .valance{top:-36px;height:125px}.curtain-frame .curtain{width:53%;bottom:5%}.curtain-frame .curtain-apron{height:6%}}
+@media(max-width:700px),(hover:none),(pointer:coarse){
+  .curtain-interactive .curtain-frame-home .curtain{transition:none}
+  .curtains-closed .curtain-frame-home .curtain-left{transform:translateX(-84%)}
+  .curtains-closed .curtain-frame-home .curtain-right{transform:translateX(84%) scaleX(-1)}
+  .page-leaving .curtain-frame-home .curtain{transition:transform 1.35s cubic-bezier(.65,0,.25,1)}
+  .page-leaving .curtain-frame-home .curtain-left{transform:translateX(0)}
+  .page-leaving .curtain-frame-home .curtain-right{transform:translateX(0) scaleX(-1)}
+}
+@media(prefers-reduced-motion:reduce){.curtain-frame *,.curtain-frame::before{transition:none!important}}

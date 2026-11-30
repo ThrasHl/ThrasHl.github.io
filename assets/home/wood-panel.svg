@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 440 140" preserveAspectRatio="none">
+  <!-- Same palette, grain and carved edges as wood-sign.svg; holes are drawn in CSS at fixed size. -->
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#965d32"/><stop offset=".38" stop-color="#794421"/><stop offset=".68" stop-color="#603218"/><stop offset="1" stop-color="#3a1e12"/></linearGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".012 .36" numOctaves="3" seed="8"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".19"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+    <clipPath id="edge"><path d="M8 16 100 10 189 14 289 7 427 12 434 55 428 62 435 70 429 122 309 129 218 124 112 131 9 124 5 82 12 76 5 69Z"/></clipPath>
+  </defs>
+  <path d="M8 16 100 10 189 14 289 7 427 12 434 55 428 62 435 70 429 122 309 129 218 124 112 131 9 124 5 82 12 76 5 69Z" fill="url(#wood)" stroke="#21110d" stroke-width="5" stroke-linejoin="round"/>
+  <g clip-path="url(#edge)">
+    <path fill="#a16b3d" opacity=".16" filter="url(#grain)" d="M0 0H440V140H0Z"/>
+    <g fill="none" stroke="#2a150d" stroke-width="1.4" opacity=".4">
+      <path d="M0 38Q70 28 133 34T260 32 440 28M0 51Q90 47 155 52T310 44 440 48M0 94Q70 87 142 96T279 91 440 94M0 111Q74 108 160 113T300 107 440 110"/>
+      <path d="M310 20Q289 31 312 35T345 29 320 23M37 74Q51 61 69 70T55 85 37 74M24 73Q43 52 75 65T79 91 24 86M355 76Q388 71 440 79M12 20 56 25 33 29M430 115 386 119"/>
+    </g>
+    <path d="M16 21 104 16 191 20 289 13 420 18" stroke="#e2ae66" stroke-width="2" opacity=".55" fill="none"/>
+    <path d="M15 117 110 124 218 117 309 122 423 115" stroke="#1c0d09" stroke-width="5" opacity=".6" fill="none"/>
+  </g>
+</svg>

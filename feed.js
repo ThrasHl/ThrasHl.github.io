@@ -25,7 +25,7 @@ async function loadFeed() {
     posts.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url));
     const articles = posts.map(post => {
       const article = document.createElement('article');
-      article.className = 'post';
+      article.className = 'post post-preview';
       if (typeof post.lang === 'string') article.lang = post.lang;
       const header = document.createElement('header');
       header.className = 'post-header';
@@ -51,15 +51,13 @@ async function loadFeed() {
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const body = page.querySelector('[data-post-body]');
         if (!body) throw new Error('Article body is missing.');
-        // Keep links and images relative to the original article, including fragments.
-        for (const element of body.querySelectorAll('[href], [src]')) {
-          for (const attribute of ['href', 'src']) {
-            if (element.hasAttribute(attribute)) {
-              element.setAttribute(attribute, new URL(element.getAttribute(attribute), url).href);
-            }
-          }
-        }
-        articles[index].append(document.importNode(body, true));
+        const excerpt = document.createElement('p');
+        excerpt.className = 'post-excerpt';
+        excerpt.textContent = [...body.querySelectorAll('p')].map(p => p.textContent.trim()).join(' ').replace(/\s+/g, ' ');
+        const more = document.createElement('span');
+        more.className = 'post-read-more';
+        more.textContent = 'Read full post ↗';
+        articles[index].append(excerpt, more);
       } catch (error) {
         failed += 1;
         const message = document.createElement('p');

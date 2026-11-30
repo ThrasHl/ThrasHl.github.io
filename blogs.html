@@ -5,12 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Research notes and blog posts by ThrasHl.">
   <title>Blogs | ThrasHl</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="about.css">
+  <link rel="stylesheet" href="curtains.css">
+  <link rel="stylesheet" href="feed-stage.css">
+  <script>
+    document.documentElement.classList.add('page-entering', 'page-opening');
+    window.setTimeout(() => document.documentElement.classList.remove('page-entering', 'page-opening'), 4000);
+  </script>
+  <script src="curtain-transition.js" defer></script>
+  <script src="about.js" defer></script>
   <script src="feed.js" defer></script>
 </head>
 <body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
   <header class="site-header">
-    <a class="site-title" href="index.html">ThrasHl</a>
     <nav class="site-nav" aria-label="Primary navigation">
       <a href="index.html">Home</a>
       <a href="about.html">About me</a>
@@ -19,7 +35,7 @@
     </nav>
   </header>
   <main class="reading-page">
-    <h1>Blogs</h1>
+    <h1 class="feed-title">Blogs</h1>
     <p id="feed-status" role="status">Loading posts…</p>
     <div id="post-feed" class="post-feed" data-index="posts/blogs.json"></div>
     <noscript><p>Enable JavaScript to load the feed, or read the <a href="posts/2026-12-01-welcome.html">example blog post</a> directly.</p></noscript>

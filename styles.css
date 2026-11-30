@@ -456,3 +456,132 @@ p {
     gap: 8px;
   }
 }
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.landing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 24px;
+}
+
+.landing h1 {
+  margin: 0 0 28px;
+  color: var(--ink);
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.landing-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 20px);
+  width: min(100%, 560px);
+}
+
+.landing-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.landing-links a:hover,
+.site-nav a[aria-current="page"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+
+.reading-page {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+.post-feed {
+  display: grid;
+  gap: 28px;
+}
+
+.post {
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.post-header time {
+  color: var(--warm);
+  font-size: 0.9rem;
+}
+
+.post-header h1,
+.post-header h2 {
+  margin: 8px 0 24px;
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  line-height: 1.4;
+}
+
+.post-header a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.post-header a:hover {
+  color: var(--accent);
+}
+
+.post-body {
+  line-height: 1.85;
+}
+
+.post-body h2,
+.post-body h3 {
+  margin: 28px 0 12px;
+  color: var(--accent-dark);
+  font-size: 1.2rem;
+}
+
+.post-body blockquote {
+  margin: 20px 0;
+  padding: 4px 20px;
+  border-left: 3px solid var(--accent);
+  background: var(--wash);
+}
+
+.post-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body pre {
+  overflow-x: auto;
+  padding: 16px;
+  background: var(--wash);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body::before,
+  body::after { animation: none !important; }
+}

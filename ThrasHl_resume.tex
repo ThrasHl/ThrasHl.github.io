@@ -24,12 +24,13 @@
 % COLORS & STYLES
 %----------------------------------------------------------------------------------------
 \definecolor{titleblue}{HTML}{00199e}
-\definecolor{subtitleblue}{HTML}{2ec1e0}
+\definecolor{subtitleblue}{HTML}{08758A}
 \definecolor{darktext}{HTML}{222222}
 
 \color{darktext}
-\linespread{0.9}
+\linespread{1.0}
 \setlength{\parskip}{0.1em}
+\setlength{\emergencystretch}{1em}
 
 \titleformat{\section}{\Large\bfseries\color{titleblue}}{}{0em}{}
 \titlespacing*{\section}{0pt}{0.55em}{0.15em}
@@ -58,10 +59,15 @@ GitHub: \href{https://github.com/ThrasHl}{github.com/ThrasHl}
 %--- EDUCATION ---
 \section*{Education}
 
-\blueitem{Sep. 2023 - Present: B.Eng. in Artificial Intelligence} \\
-\textit{Shanghai Jiao Tong University, Shanghai, China} \\
-\textbf{Average GPA:} 3.6/4.3 \\
-\textbf{Rank:} 65/97
+\blueitem{The Chinese University of Hong Kong} \hfill Fall 2027 (expected) \\
+M.Sc. in Artificial Intelligence \\
+Offer accepted. Programme duration: 1.5 years.
+
+\vspace{0.3em}
+
+\blueitem{Shanghai Jiao Tong University} \hfill Aug. 2023 -- Jun. 2027 (expected) \\
+B.Eng. in Artificial Intelligence (Honor Class) \hfill Shanghai, China \\
+\textbf{GPA:} 3.6/4.3
 
 \vspace{0.3em}
 
@@ -78,85 +84,101 @@ Scholarship recognition during undergraduate study.
 
 \vspace{0.3em}
 
-%--- INTERNSHIP ---
-\section*{Internship}
+\blueitem{2025 - 2026: Academic Progress Scholarship} \\
+Awarded by Shanghai Jiao Tong University for significant improvement in academic performance.
 
-\blueitem{2025 - Present: Research Intern} \\
-\href{https://cvl.sjtu.edu.cn/}{\textit{SJTU CVL Lab}}
+\vspace{0.3em}
 
-\blueitem{2025}
+%--- RESEARCH EXPERIENCE ---
+\section*{Research Experience}
+
+\blueitem{Research Intern, \href{https://cvl.sjtu.edu.cn/}{SJTU CVL Lab}} \hfill 2025 -- Present
+
+\textbf{Wafer Edge Detection \textnormal{(2025)}}
 \begin{itemize}
-    \item Explored computer vision fundamentals through research practice.
-    \item Participated in research on wafer edge detection and defect detection.
-    \item Studied vision-based inspection scenarios related to wafer manufacturing data.
+    \item Developed the edge-detection module for wafer inspection using 16$\times$ downsampling, coarse-to-fine radial gradient scanning, and median absolute deviation filtering; automated chord-cut boundary detection and mask generation.
+    \item Processed a 30,980$\times$30,257-pixel scan in approximately \textbf{0.59 s, excluding image loading}; met project tolerances on tested scans: center error within 40 pixels and inward radius error no greater than 40 pixels.
 \end{itemize}
 
-\blueitem{2026}
+\vspace{0.3em}
+
+\textbf{Human and Hand Pose Estimation \textnormal{(2026)}}
 \begin{itemize}
-    \item Reproduced ViTPose++ and ViTPose pipelines for occluded human and 21-keypoint hand pose estimation.
-    \item Built an automatic, interactive multi-camera hand-marker annotation tool and annotated over 90k images.
+    \item Reproduced ViTPose++-Base inference and evaluation on \textbf{2,231 OCHuman test images}, obtaining \textbf{83.41 AP / 85.09 AR} with ground-truth person boxes and pretrained weights via Transformers.
+    \item Evaluated pretrained ViTPose Base/Large/Huge models for 21-keypoint hand pose estimation on 846 images; compared PCK, AUC, and EPE under clean inputs and synthetic 20\%/40\% occlusion.
+\end{itemize}
+
+\vspace{0.3em}
+
+\textbf{Multi-camera Hand-marker Annotation \textnormal{(2026)}}
+\begin{itemize}
+    \item Improved a Python/OpenCV annotation workflow with MediaPipe-based hand-region detection, frame-by-frame marker detection, and interactive point/box correction; added cross-frame propagation of manual points and hand regions.
+    \item Supported annotation review through undo, automatic saving, and resume functionality; used the tool to annotate \textbf{90,000+ images}.
+\end{itemize}
+
+\vspace{0.3em}
+
+\textbf{Video-Based 3D Hand Pose and Motion Analysis \textnormal{(2027, planned)}}
+\begin{itemize}
+    \item Develop an undergraduate thesis system using pretrained models to estimate 3D hand poses from video for fine hand movement analysis.
+    \item Extract finger joint angles, fingertip trajectories, and motion amplitude for visualization and quantitative analysis.
+    \item Test the system and validate its results on representative hand actions.
 \end{itemize}
 
 \vspace{0.3em}
 
 %--- PUBLICATIONS ---
-\section*{Publications}
+\section*{Publications \& Preprints}
 
 \href{https://arxiv.org/abs/2605.02661}{\blueitem{AcademiClaw: When Students Set Challenges for AI Agents}} \\
 Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen, \ldots, Pengfei Liu. \\
-\textit{arXiv preprint arXiv:2605.02661, 2026.}
+\textit{arXiv preprint arXiv:2605.02661, 2026.} Contributed to benchmark dataset construction.
 
 \vspace{0.3em}
 
-%--- RESEARCH INTERESTS ---
-\section*{Research Interests}
+%--- PROJECTS ---
+\begin{samepage}
+\section*{Selected Projects}
 
-\textbf{Current Focus:} Computer Vision \\
-\textbf{Broader Interests:} Agents, Large Language Models, and interdisciplinary AI applications.
+\href{https://gitee.com/muchuan114514/mymajor-cs-web}{\blueitem{Mianyang CS Web}} \hfill \textit{Django; functional testing}
+\begin{itemize}
+    \item Built the initial Django backend and handled API endpoints for a Counter-Strike tournament platform; subsequently focused on functional testing and maintenance after migration to a TypeScript backend.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.3em}
+
+\begin{samepage}
+\href{https://github.com/ThrasHl/rag-teaching-assistant}{\blueitem{RAG Teaching Assistant}} \hfill \textit{Python, Django, ChromaDB}
+\begin{itemize}
+    \item Built a course-material QA pipeline with document parsing, chunking, persistent vector retrieval, and source-referenced answers; provided a Django interface for document upload, index rebuilding, and chat.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.3em}
+
+\begin{samepage}
+\href{https://github.com/ThrasHl/movielens-hybrid-recommender}{\blueitem{MovieLens Hybrid Recommender}} \hfill \textit{Python, Django}
+\begin{itemize}
+    \item Combined user/item collaborative filtering, FunkSVD, and content signals in a recall-and-rank pipeline; added a Django interface for ratings and recommendations, with rating-error and top-K evaluation utilities.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.3em}
+
+\href{https://github.com/ThrasHl/deep-rl-atari-mujoco}{\blueitem{Deep RL: Atari \& MuJoCo}} \hfill \textit{Python, PyTorch, Gymnasium}
+\begin{itemize}
+    \item Implemented DQN with experience replay for Atari and PPO with generalized advantage estimation for MuJoCo; built training/evaluation workflows with checkpoints and reward/loss curves.
+\end{itemize}
 
 \vspace{0.3em}
 
 %--- SKILLS ---
 \section*{Skills}
 
-\textbf{Programming Languages:} Python, C++ \\
-\textbf{Tools:} Git, Jupyter, LaTeX \\
-\textbf{Agents:} Codex, Trae \\
-\textbf{Languages:} English (IELTS 7.5), Chinese (Native)
-
-\vspace{0.3em}
-
-%--- PROJECTS ---
-\section*{Projects}
-
-\href{https://gitee.com/muchuan114514/mymajor-cs-web}{\blueitem{Mianyang CS Web}} \\
-\textit{Web Platform / Tournament Management}
-\begin{itemize}
-    \item Contributed to building a platform that integrates tournament management and the player ecosystem for Mianyang Counter-Strike competitions.
-\end{itemize}
-
-\vspace{0.3em}
-
-\href{https://github.com/ThrasHl/rag-teaching-assistant}{\blueitem{RAG Teaching Assistant}} \\
-\textit{Python / RAG / LLM}
-\begin{itemize}
-    \item Built a Python project exploring retrieval-augmented generation for teaching assistant scenarios.
-\end{itemize}
-
-\vspace{0.3em}
-
-\href{https://github.com/ThrasHl/movielens-hybrid-recommender}{\blueitem{MovieLens Hybrid Recommender}} \\
-\textit{Python / Recommender Systems}
-\begin{itemize}
-    \item Developed a recommender-system project based on the MovieLens dataset and hybrid recommendation methods.
-\end{itemize}
-
-\vspace{0.3em}
-
-\href{https://github.com/ThrasHl/deep-rl-atari-mujoco}{\blueitem{Deep RL Atari MuJoCo}} \\
-\textit{Python / Deep Reinforcement Learning}
-\begin{itemize}
-    \item Implemented a repository for deep reinforcement learning experiments in Atari and MuJoCo environments.
-\end{itemize}
+\textbf{Programming:} Python, C++ \\
+\textbf{Tools/frameworks:} PyTorch, OpenCV, Django, Git, Jupyter, \LaTeX. \\
+\textbf{Languages:} English (IELTS 7.5), Chinese (Native) \\
+\textbf{Interests:} Computer vision, AI agents, large language models, and applied AI.
 
 \end{document}

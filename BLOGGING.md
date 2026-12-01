@@ -13,7 +13,7 @@
 | Blogs | `posts/blogs-categories.json` | `posts/blogs.json` 中的 `categories` |
 | Ramblings | `posts/ramblings-categories.json` | `posts/ramblings.json` 中的 `categories` |
 
-两个栏目的配置完全独立。同一个 `category-1` / `Category 1` 在 Blogs 和 Ramblings 中是不同的分类，只筛选各自栏目的文章。修改一个栏目的分类不会更改另一个栏目。
+两个栏目的配置完全独立。如果在两边都设置 `internship`，它们仍是不同栏目的分类，只筛选各自栏目的文章。修改一个栏目的分类不会更改另一个栏目。
 
 ### 1. 编辑分类总览
 
@@ -21,9 +21,7 @@
 
 ```json
 [
-  { "id": "category-1", "name": "Category 1" },
-  { "id": "category-2", "name": "Category 2" },
-  { "id": "category-3", "name": "Category 3" }
+  { "id": "internship", "name": "internship" }
 ]
 ```
 
@@ -39,40 +37,39 @@
 在对应文章索引项中填写 `categories` 数组。支持多个类别，例如：
 
 ```json
-"categories": ["category-1", "category-2"]
+"categories": ["internship", "computer-vision"]
 ```
 
-上述文章会分别出现在 Category 1、Category 2 的筛选结果中。数组不能包含重复标识，也不能引用本栏目分类总览中不存在的标识。填写 `"categories": []` 表示暂不分类，仅在 `All` 中显示。
+先在该栏目分类总览中添加上节的 `computer-vision` 后，上述文章会分别出现在 internship、Computer Vision 的筛选结果中。数组不能包含重复标识，也不能引用本栏目分类总览中不存在的标识。填写 `"categories": []` 表示暂不分类，仅在 `All` 中显示。
 
-当前样例配置：
+当前文章配置：
 
 | 栏目 | 文章 | 分类 |
 | --- | --- | --- |
-| Blogs | 示例博客：Hello, Blog! | Category 1 |
-| Blogs | 示例博客：给研究笔记留一个位置 | Category 2 |
+| Blogs | 着手找日常实习的一些思绪 | internship |
 | Ramblings | 示例闲聊：给零散想法一个角落 | Category 3 |
 
-两个栏目都预置了 Category 1、Category 2、Category 3。当前 Blogs 只显示 Category 1、Category 2，Ramblings 只显示 Category 3；其余空分类自动隐藏。
+Blogs 已移除样例文章和样例分类，目前显示 internship。Ramblings 的样例和分类配置保留，目前只显示 Category 3；其余空分类自动隐藏。
 
 ### 3. 预览筛选
 
-页面一次选择一个分类，点 `All` 恢复全部文章。筛选后仍按日期倒序排列，按钮括号中的数字为当前栏目的文章数。筛选保存在当前页面 URL 的 `category` 参数中，刷新或浏览器前进/后退可恢复选择，例如 `blogs.html?category=category-1`。切换到 Ramblings 时不会带入 Blogs 的选择。
+页面一次选择一个分类，点 `All` 恢复全部文章。筛选后仍按日期倒序排列，按钮括号中的数字为当前栏目的文章数。筛选保存在当前页面 URL 的 `category` 参数中，刷新或浏览器前进/后退可恢复选择，例如 `blogs.html?category=internship`。切换到 Ramblings 时不会带入 Blogs 的选择。
 
 JSON 不支持注释或尾随逗号。修改后请通过下方 HTTP 服务预览；页面若出现配置错误，按提示核对文件及分类标识。
 
 ## 新增博客
 
-1. 复制 `posts/2026-12-01-welcome.html`，在 `posts` 目录中保存为新的 `.html` 文件。
+1. 复制 `posts/2026-12-02-internship-thoughts.html`，在 `posts` 目录中保存为新的 `.html` 文件。
 2. 修改文件中的页面标题、描述、文章标题和日期。正文写在带有 `data-post-body` 属性的元素内，可使用段落、小标题、列表、图片等 HTML。
 3. 在 `posts/blogs.json` 数组中增加一项，例如：
 
 ```json
 {
   "title": "文章标题",
-  "date": "2026-12-01",
-  "url": "posts/2026-12-01-welcome.html",
+  "date": "2026-12-02",
+  "url": "posts/2026-12-02-internship-thoughts.html",
   "lang": "zh-CN",
-  "categories": ["category-1"]
+  "categories": ["internship"]
 }
 ```
 

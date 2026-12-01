@@ -1,16 +1,11 @@
 [
   {
-    "title": "示例博客：Hello, Blog!",
-    "date": "2026-12-01",
-    "url": "posts/2026-12-01-hello-blog.html",
+    "title": "着手找日常实习的一些思绪",
+    "date": "2026-12-02",
+    "url": "posts/2026-12-02-internship-thoughts.html",
     "lang": "zh-CN",
-    "categories": ["category-1"]
-  },
-  {
-    "title": "示例博客：给研究笔记留一个位置",
-    "date": "2026-12-01",
-    "url": "posts/2026-12-01-welcome.html",
-    "lang": "zh-CN",
-    "categories": ["category-2"]
+    "categories": [
+      "internship"
+    ]
   }
 ]

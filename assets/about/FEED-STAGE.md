@@ -8,6 +8,6 @@ Each section has its own category catalog (`posts/blogs-categories.json` or `pos
 
 List headings reuse Home's `assets/home/wood-sign.svg` and Creepster font. Preview cards use `assets/home/wood-panel.svg`, derived from the same wood palette, grain and carved edges, with fixed-size inset holes and `assets/home/braided-cord.svg` suspension cords.
 
-Standalone articles use the same sky, stage frame and curtain transitions, while retaining the dark reading cards and full body formatting. They display their own article title without a Blogs or Ramblings banner. When adding a post, copy one of the existing article HTML files to preserve the shared stylesheet and script links, then add its metadata to the appropriate JSON index. The example blog's test instructions describe the summary-card workflow.
+Standalone articles use the same sky, stage frame and curtain transitions, while retaining the dark reading cards and full body formatting. They display their own article title without a Blogs or Ramblings banner. When adding a post, copy one of the existing article HTML files to preserve the shared stylesheet and script links, then add its metadata to the appropriate JSON index. See `BLOGGING.md` for the summary-card workflow.
 
 Navigation is positioned below the retained valance, and the reading area stays inside the side curtains. Bottom padding lets the final article scroll clear of the lower decoration. Reduced-motion preferences disable curtain transitions and star movement.

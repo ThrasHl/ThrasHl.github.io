@@ -47,9 +47,9 @@
 | 栏目 | 文章 | 分类 |
 | --- | --- | --- |
 | Blogs | 着手找日常实习的一些思绪 | internship |
-| Ramblings | 示例闲聊：给零散想法一个角落 | Category 3 |
+| Ramblings | 写在冬日余晖杯的第1314天 | CS |
 
-Blogs 已移除样例文章和样例分类，目前显示 internship。Ramblings 的样例和分类配置保留，目前只显示 Category 3；其余空分类自动隐藏。
+两个栏目都已移除样例文章和默认分类。Blogs 目前显示 internship，Ramblings 目前显示 CS；之后新增的空分类仍会自动隐藏。
 
 ### 3. 预览筛选
 
@@ -79,7 +79,7 @@ JSON 不支持注释或尾随逗号。修改后请通过下方 HTTP 服务预览
 
 ## 新增闲聊
 
-可复制 `posts/2026-12-01-small-thoughts.html` 作为短文模板，将索引项添加到 `posts/ramblings.json`，并从 `posts/ramblings-categories.json` 中选择分类标识填写 `categories`。独立文章中的返回链接使用 `../ramblings.html`，链接文字使用 `Back to Ramblings`。
+可复制 `posts/2026-08-08-winter-afterglow-cup.html` 作为文章模板，将索引项添加到 `posts/ramblings.json`，并从 `posts/ramblings-categories.json` 中选择分类标识填写 `categories`，例如 `["CS"]`。独立文章中的返回链接使用 `../ramblings.html`，链接文字使用 `Back to Ramblings`。复制时同步修改署名及原文链接；没有外部来源的原创文章可删除原文链接。
 
 ## 本地预览与发布
 

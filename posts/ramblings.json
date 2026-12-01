@@ -1,9 +1,11 @@
 [
   {
-    "title": "示例闲聊：给零散想法一个角落",
-    "date": "2026-12-01",
-    "url": "posts/2026-12-01-small-thoughts.html",
+    "title": "写在冬日余晖杯的第1314天",
+    "date": "2026-08-08",
+    "url": "posts/2026-08-08-winter-afterglow-cup.html",
     "lang": "zh-CN",
-    "categories": ["category-3"]
+    "categories": [
+      "CS"
+    ]
   }
 ]

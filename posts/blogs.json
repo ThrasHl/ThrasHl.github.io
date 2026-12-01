@@ -3,12 +3,14 @@
     "title": "示例博客：Hello, Blog!",
     "date": "2026-12-01",
     "url": "posts/2026-12-01-hello-blog.html",
-    "lang": "zh-CN"
+    "lang": "zh-CN",
+    "categories": ["category-1"]
   },
   {
     "title": "示例博客：给研究笔记留一个位置",
     "date": "2026-12-01",
     "url": "posts/2026-12-01-welcome.html",
-    "lang": "zh-CN"
+    "lang": "zh-CN",
+    "categories": ["category-2"]
   }
 ]

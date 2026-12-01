@@ -4,6 +4,8 @@
 
 Articles load through `feed.js` from their existing JSON indexes, in reverse date order. The list shows plain-text paragraph excerpts, limited to four lines on desktop and three on mobile. Each entire card links to its original article HTML file through a native title link with an expanded click area.
 
+Each section has its own category catalog (`posts/blogs-categories.json` or `posts/ramblings-categories.json`). Index entries use a `categories` array of exact IDs from that section's catalog. Filters show only categories with posts, alongside their counts; All remains available even for an empty feed. Filtering keeps reverse date ordering and stores selection in the current page URL. See `BLOGGING.md` for local editing instructions.
+
 List headings reuse Home's `assets/home/wood-sign.svg` and Creepster font. Preview cards use `assets/home/wood-panel.svg`, derived from the same wood palette, grain and carved edges, with fixed-size inset holes and `assets/home/braided-cord.svg` suspension cords.
 
 Standalone articles use the same sky, stage frame and curtain transitions, while retaining the dark reading cards and full body formatting. They display their own article title without a Blogs or Ramblings banner. When adding a post, copy one of the existing article HTML files to preserve the shared stylesheet and script links, then add its metadata to the appropriate JSON index. The example blog's test instructions describe the summary-card workflow.

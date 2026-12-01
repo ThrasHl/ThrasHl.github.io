@@ -37,7 +37,12 @@
   <main class="reading-page">
     <h1 class="feed-title">Ramblings</h1>
     <p id="feed-status" role="status">Loading posts…</p>
-    <div id="post-feed" class="post-feed" data-index="posts/ramblings.json"></div>
+    <fieldset id="category-filter" class="category-filter" hidden>
+      <legend>Categories</legend>
+      <div id="category-options" class="category-options"></div>
+    </fieldset>
+    <p id="filter-status" class="filter-status" role="status" hidden></p>
+    <div id="post-feed" class="post-feed" data-index="posts/ramblings.json" data-categories="posts/ramblings-categories.json"></div>
     <noscript><p>Enable JavaScript to load the feed, or read the <a href="posts/2026-12-01-small-thoughts.html">example rambling</a> directly.</p></noscript>
   </main>
 </body>

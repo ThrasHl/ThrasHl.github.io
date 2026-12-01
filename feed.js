@@ -2,13 +2,27 @@
 async function loadFeed() {
   const feed = document.getElementById('post-feed');
   const status = document.getElementById('feed-status');
-  if (!feed || !status) return;
+  const filters = document.getElementById('category-filter');
+  const options = document.getElementById('category-options');
+  const filterStatus = document.getElementById('filter-status');
+  if (!feed || !status || !filters || !options || !filterStatus) return;
 
   try {
-    const response = await fetch(feed.dataset.index);
-    if (!response.ok) throw new Error('Unable to load post index.');
-    const posts = await response.json();
+    const [posts, categories] = await Promise.all([feed.dataset.index, feed.dataset.categories].map(async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('Unable to load ' + path + '.');
+      return response.json();
+    }));
     if (!Array.isArray(posts)) throw new Error('Post index must be an array.');
+    if (!Array.isArray(categories)) throw new Error('Category catalog must be an array.');
+    const categoryNames = new Map();
+    for (const category of categories) {
+      if (!category || typeof category.id !== 'string' || !category.id.trim() || category.id !== category.id.trim() ||
+          typeof category.name !== 'string' || !category.name.trim() || categoryNames.has(category.id)) {
+        throw new Error('Category IDs must be nonempty and unique, and each category needs a name.');
+      }
+      categoryNames.set(category.id, category.name);
+    }
     for (const post of posts) {
       if (!post || typeof post.title !== 'string' || !post.title.trim() ||
           typeof post.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date) ||
@@ -20,6 +34,10 @@ async function loadFeed() {
       const url = new URL(post.url, document.baseURI);
       if (url.origin !== location.origin || !url.pathname.endsWith('.html')) {
         throw new Error('Post URLs must reference local HTML files.');
+      }
+      if (!Array.isArray(post.categories) || new Set(post.categories).size !== post.categories.length ||
+          post.categories.some(id => typeof id !== 'string' || !categoryNames.has(id))) {
+        throw new Error('Invalid categories for "' + post.title + '". Use IDs from this section\'s category catalog.');
       }
     }
     posts.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url));
@@ -38,10 +56,60 @@ async function loadFeed() {
       link.textContent = post.title;
       heading.append(link);
       header.append(time, heading);
+      if (post.categories.length) {
+        const labels = document.createElement('p');
+        labels.className = 'post-categories';
+        labels.textContent = post.categories.map(id => categoryNames.get(id)).join(' / ');
+        header.append(labels);
+      }
       article.append(header);
       feed.append(article);
       return article;
     });
+    // This page's catalog and index are the only source of filter data.
+    // Selection lives in this page's URL, so identically named categories in
+    // Blogs and Ramblings never share state or article membership.
+    const buttons = new Map();
+    function addFilter(id, label, count) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label + ' (' + count + ')';
+      button.setAttribute('aria-controls', 'post-feed');
+      button.addEventListener('click', () => {
+        const url = new URL(location.href);
+        if (id === null) url.searchParams.delete('category');
+        else url.searchParams.set('category', id);
+        if (url.href !== location.href) history.pushState(null, '', url);
+        applyFilter();
+      });
+      buttons.set(id, button);
+      options.append(button);
+    }
+    function applyFilter() {
+      const requested = new URL(location.href).searchParams.get('category');
+      const unknown = requested !== null && !categoryNames.has(requested);
+      const selected = unknown ? null : requested;
+      let visible = 0;
+      posts.forEach((post, index) => {
+        const matches = selected === null || post.categories.includes(selected);
+        articles[index].hidden = !matches;
+        if (matches) visible += 1;
+      });
+      for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === selected));
+      const label = selected === null ? 'All' : categoryNames.get(selected);
+      filterStatus.textContent = (unknown ? 'Category not found in this section. ' : '') +
+        (visible ? label + ': ' + visible + (visible === 1 ? ' post.' : ' posts.') :
+          selected === null ? 'No posts yet.' : 'No posts in ' + label + ' yet.');
+      filterStatus.hidden = false;
+    }
+    addFilter(null, 'All', posts.length);
+    for (const category of categories) {
+      const count = posts.filter(post => post.categories.includes(category.id)).length;
+      if (count > 0) addFilter(category.id, category.name, count);
+    }
+    filters.hidden = false;
+    applyFilter();
+    window.addEventListener('popstate', applyFilter);
     let failed = 0;
     await Promise.all(posts.map(async (post, index) => {
       try {
@@ -70,7 +138,7 @@ async function loadFeed() {
       failed ? 'Some posts could not be loaded. Please try refreshing the page.' : '';
     status.hidden = posts.length > 0 && failed === 0;
   } catch (error) {
-    status.textContent = 'Posts could not be loaded. Please try refreshing the page.';
+    status.textContent = 'Posts could not be loaded. Check the local post index and category catalog. ' + error.message;
     console.error(error);
   }
 }

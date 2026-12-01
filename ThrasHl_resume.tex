@@ -1,62 +1,64 @@
-\documentclass[10pt,a4paper]{article}
+% !TeX program = xelatex
+% Layout adapted from billryan/resume and Ryushane/my_CV.
+% Compact margins, no colored footer. Fontin-SmallCaps.otf must remain beside this file.
+% Build twice: xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error ThrasHl_resume.tex
+% # The MIT License (MIT)
+%
+% Permission is hereby granted, free of charge, to any person obtaining a copy
+% of this software and associated documentation files (the "Software"), to deal
+% in the Software without restriction, including without limitation the rights
+% to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+% copies of the Software, and to permit persons to whom the Software is
+% furnished to do so, subject to the following conditions:
+%
+% The above copyright notice and this permission notice shall be included in
+% all copies or substantial portions of the Software.
+%
+% THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+% IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+% FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+% AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+% LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+% OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+% THE SOFTWARE.
 
-%----------------------------------------------------------------------------------------
-% PACKAGES
-%----------------------------------------------------------------------------------------
-\usepackage[left=0.7in,top=0.6in,right=0.7in,bottom=0.6in]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[default]{sourcesanspro}
-\usepackage{xcolor}
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont[
+ Extension=.otf,
+ UprightFont=*-regular,
+ BoldFont=*-bold,
+ ItalicFont=*-italic,
+ BoldItalicFont=*-bolditalic,
+ SmallCapsFont=Fontin-SmallCaps
+]{texgyretermes}
+\usepackage{fontawesome}
+\renewfontfamily{\FA}[Scale=0.85,SmallCapsFont=*]{FontAwesome}
+\usepackage[a4paper,left=1.5cm,right=1.5cm,top=1cm,bottom=1.2cm,nohead]{geometry}
 \usepackage{titlesec}
 \usepackage{enumitem}
-\usepackage{parskip}
 \usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Pengyi Chen - English Resume},pdfauthor={Pengyi Chen}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{noitemsep,topsep=1.5pt,leftmargin=1.5pc,parsep=0pt}
+\titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{5pt}
+\newcommand{\blueitem}[1]{\textbf{#1}}
+\newcommand{\name}[1]{\centerline{\Huge\scshape{#1}}\vspace{1.25ex}}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=black,
-  urlcolor=black,
-  citecolor=black
-}
-
-%----------------------------------------------------------------------------------------
-% COLORS & STYLES
-%----------------------------------------------------------------------------------------
-\definecolor{titleblue}{HTML}{00199e}
-\definecolor{subtitleblue}{HTML}{08758A}
-\definecolor{darktext}{HTML}{222222}
-
-\color{darktext}
-\linespread{1.0}
-\setlength{\parskip}{0.1em}
-\setlength{\emergencystretch}{1em}
-
-\titleformat{\section}{\Large\bfseries\color{titleblue}}{}{0em}{}
-\titlespacing*{\section}{0pt}{0.55em}{0.15em}
-
-\newcommand{\blueitem}[1]{\textcolor{subtitleblue}{\textbf{#1}}}
-
-\setlist[itemize]{label=\textbullet, leftmargin=*, noitemsep, topsep=0pt, parsep=0pt}
-
-%----------------------------------------------------------------------------------------
-% DOCUMENT CONTENT
-%----------------------------------------------------------------------------------------
 \begin{document}
-\pagestyle{empty}
-
-%--- HEADER ---
-{\Huge\textbf{\textcolor{titleblue}{Pengyi Chen}}} \vspace{0.2em}
-
-Shanghai, China \\
-Email: lotus\_thrash@sjtu.edu.cn \\
-QQ Mail: 571881662@qq.com \\
-GitHub: \href{https://github.com/ThrasHl}{github.com/ThrasHl}
-
-\vspace{0.4em}
+\pagenumbering{gobble}
+\name{Pengyi Chen}
+\begin{center}
+\href{mailto:lotus_thrash@sjtu.edu.cn}{\faEnvelope\ lotus\_thrash@sjtu.edu.cn}\quad\textperiodcentered\quad
+\href{mailto:571881662@qq.com}{\faEnvelope\ 571881662@qq.com}\\[3pt]
+\href{https://github.com/ThrasHl}{\faGithub\ github.com/ThrasHl}
+\end{center}
 
 %--- EDUCATION ---
-\section*{Education}
+\section{\texorpdfstring{\faGraduationCap}{} Education}
 
 \blueitem{The Chinese University of Hong Kong} \hfill Fall 2027 (expected) \\
 M.Sc. in Artificial Intelligence \\
@@ -71,7 +73,7 @@ B.Eng. in Artificial Intelligence (Honor Class) \hfill Shanghai, China \\
 \vspace{0.3em}
 
 %--- HONORS ---
-\section*{Honors}
+\section{\texorpdfstring{\faHeartO}{} Honors}
 
 \blueitem{2023 - 2024: Zhiyuan Honors Program} \\
 Selected honors program at Shanghai Jiao Tong University.
@@ -89,7 +91,7 @@ Awarded by Shanghai Jiao Tong University for significant improvement in academic
 \vspace{0.3em}
 
 %--- RESEARCH EXPERIENCE ---
-\section*{Research Experience}
+\section{\texorpdfstring{\faUsers}{} Research Experience}
 
 \blueitem{Research Intern, \href{https://cvl.sjtu.edu.cn/}{SJTU CVL Lab}} \hfill 2025 -- Present
 
@@ -127,7 +129,7 @@ Awarded by Shanghai Jiao Tong University for significant improvement in academic
 \vspace{0.3em}
 
 %--- PUBLICATIONS ---
-\section*{Publications \& Preprints}
+\section{\texorpdfstring{\faFile}{} Publications \& Preprints}
 
 \href{https://arxiv.org/abs/2605.02661}{\blueitem{AcademiClaw: When Students Set Challenges for AI Agents}} \\
 Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen, \ldots, Pengfei Liu. \\
@@ -137,7 +139,7 @@ Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen,
 
 %--- PROJECTS ---
 \begin{samepage}
-\section*{Selected Projects}
+\section{\texorpdfstring{\faUsers}{} Selected Projects}
 
 \href{https://gitee.com/muchuan114514/mymajor-cs-web}{\blueitem{Mianyang CS Web}} \hfill \textit{Django; functional testing}
 \begin{itemize}
@@ -173,7 +175,7 @@ Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen,
 \vspace{0.3em}
 
 %--- SKILLS ---
-\section*{Skills}
+\section{\texorpdfstring{\faCogs}{} Skills}
 
 \textbf{Programming:} Python, C++ \\
 \textbf{Tools/frameworks:} PyTorch, OpenCV, Django, Git, Jupyter, \LaTeX. \\

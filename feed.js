@@ -40,7 +40,7 @@ async function loadFeed() {
         throw new Error('Invalid categories for "' + post.title + '". Use IDs from this section\'s category catalog.');
       }
     }
-    posts.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url));
+    posts.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url, 'en', { numeric: true }));
     const articles = posts.map(post => {
       const article = document.createElement('article');
       article.className = 'post post-preview';

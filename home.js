@@ -30,7 +30,7 @@
   let keyboardNavigation = false;
 
   function updateCurtains() {
-    if (document.documentElement.matches('.page-opening, .page-leaving')) return;
+    if (document.documentElement.matches('.page-entering, .page-opening, .page-leaving')) return;
     if (staticCurtains.matches || keyboardNavigation) {
       theatre.classList.remove('curtains-closed');
       return;

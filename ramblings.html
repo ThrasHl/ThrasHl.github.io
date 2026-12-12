@@ -9,12 +9,9 @@
   <link rel="preload" href="assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="about.css">
   <link rel="stylesheet" href="curtains.css">
+  <link rel="stylesheet" href="hanging-signs.css">
   <link rel="stylesheet" href="feed-stage.css">
-  <script>
-    document.documentElement.classList.add('page-entering', 'page-opening');
-    window.setTimeout(() => document.documentElement.classList.remove('page-entering', 'page-opening'), 4000);
-  </script>
-  <script src="curtain-transition.js" defer></script>
+  <script src="curtain-transition.js"></script>
   <script src="about.js" defer></script>
   <script src="feed.js" defer></script>
 </head>
@@ -35,6 +32,7 @@
     </nav>
   </header>
   <main class="reading-page">
+    <div class="braided-cord" aria-hidden="true"></div>
     <h1 class="feed-title">Ramblings</h1>
     <p id="feed-status" role="status">Loading posts…</p>
     <fieldset id="category-filter" class="category-filter" hidden>

@@ -1,11 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="140" viewBox="0 0 440 140">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="140" viewBox="0 0 440 140" preserveAspectRatio="none">
   <defs>
-    <pattern id="braid" width="8" height="12" patternUnits="userSpaceOnUse">
-      <path fill="#75501e" d="M0 0h8v12H0z"/>
-      <path d="M.5-2.5 4 1 .5 4.5M.5 3.5 4 7 .5 10.5M.5 9.5 4 13" fill="none" stroke="#e4c074" stroke-width="2.3"/>
-      <path d="M7.5-2.5 4 1 7.5 4.5M7.5 3.5 4 7 7.5 10.5M7.5 9.5 4 13" fill="none" stroke="#b68a3e" stroke-width="2.3"/>
-      <path d="M1 0 4 3M1 6l3 3" stroke="#f9dfa0" stroke-width=".6"/>
-    </pattern>
     <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#965d32"/><stop offset=".38" stop-color="#794421"/><stop offset=".68" stop-color="#603218"/><stop offset="1" stop-color="#3a1e12"/></linearGradient>
     <filter id="grain"><feTurbulence baseFrequency=".012 .36" numOctaves="3" seed="8"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".19"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
     <clipPath id="edge"><path d="M8 16 100 10 189 14 289 7 427 12 434 55 428 62 435 70 429 122 309 129 218 124 112 131 9 124 5 82 12 76 5 69Z"/></clipPath>
@@ -22,13 +16,4 @@
   </g>
   <g fill="#b18a50" stroke="#382211" stroke-width="2"><circle cx="27" cy="37" r="4"/><circle cx="411" cy="33" r="4"/><circle cx="28" cy="107" r="4"/><circle cx="410" cy="105" r="4"/></g>
   <g stroke="#442a16" stroke-width="1.5"><path d="m25 35 4 4m380-8 4 4M26 105l4 4m378-6 4 4"/></g>
-  <!-- The cord enters the upper holes, runs behind the board and exits below. -->
-  <g fill="#160d09" stroke="#bc8b4d" stroke-width="1.5">
-    <ellipse cx="60" cy="29" rx="7" ry="5.5"/><ellipse cx="380" cy="29" rx="7" ry="5.5"/>
-    <ellipse cx="60" cy="110" rx="7" ry="5.5"/><ellipse cx="380" cy="110" rx="7" ry="5.5"/>
-  </g>
-  <g fill="url(#braid)" stroke="#69471d" stroke-width=".5">
-    <path d="M56 0h8v29q-4 3-8 0ZM376 0h8v29q-4 3-8 0Z"/>
-    <path d="M56 110q4-3 8 0v30h-8ZM376 110q4-3 8 0v30h-8Z"/>
-  </g>
 </svg>

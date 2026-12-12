@@ -1,0 +1,70 @@
+.wooden-signs, .reading-page {
+  --cord-width: 8px;
+  position: relative;
+  isolation: isolate;
+}
+
+.braided-cord {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: -10px;
+  left: 50%;
+  width: var(--cord-width);
+  transform: translateX(-50%);
+  background: url('assets/home/braided-cord.svg') center top / 100% auto repeat-y;
+  filter: drop-shadow(1px 2px 2px #0009);
+  pointer-events: none;
+}
+
+.braided-cord::before, .braided-cord::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.braided-cord::before {
+  top: calc(100% + 5px);
+  width: 19px;
+  height: 23px;
+  background: linear-gradient(#50310c, transparent 45%, #a3611733),
+    repeating-linear-gradient(90deg, #805220 0 1px, #e2b963 1px 2px, #ab752e 2px 3px);
+  clip-path: polygon(30% 0, 70% 0, 100% 92%, 72% 98%, 62% 85%, 58% 100%, 26% 97%, 28% 84%, 20% 95%, 0 92%);
+}
+.braided-cord::after {
+  top: calc(100% - 5px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50% 50% 40% 40%;
+  background: repeating-linear-gradient(12deg, #5e390a66 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 36% 30%, #ffe3a1, #cc9338 48%, #724313 78%);
+  box-shadow: 0 2px #724313, 0 3px #e3b661;
+}
+
+.wooden-sign, .feed-title, .post-preview {
+  position: relative;
+  isolation: isolate;
+  --board: url('assets/home/wood-sign.svg');
+  --hole-inset: 18%;
+}
+
+.wooden-sign::before, .feed-title::before, .post-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --rim: #100905 54%, #4c2b12 63%, #dbad64 72%, #905f30 84%, #241008 94%, transparent 100%;
+  --lower-hole: calc(100% - var(--hole-inset));
+  --slot-left: calc(50% - var(--cord-width) / 2);
+  --slot-right: calc(50% + var(--cord-width) / 2);
+  background: radial-gradient(ellipse 8px 6px at 50% var(--hole-inset), var(--rim)),
+    radial-gradient(ellipse 8px 6px at 50% var(--lower-hole), var(--rim)),
+    var(--board) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(to right, black var(--slot-left), transparent var(--slot-left) var(--slot-right), black var(--slot-right)),
+    linear-gradient(to bottom, transparent var(--hole-inset), black var(--hole-inset) var(--lower-hole), transparent var(--lower-hole));
+}
+
+@media (max-width: 700px) {
+  .wooden-signs, .reading-page { --cord-width: 6px; }
+}

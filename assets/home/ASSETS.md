@@ -4,12 +4,15 @@ Only `index.html` loads `home.css` and `home.js`. Home, About me, Blogs and Ramb
 
 ## Curtain interaction
 
-Desktop mouse movement opens the curtains in a centered rectangle occupying 80% of the viewport area, with each dimension equal to `sqrt(0.8)` of the viewport. The remaining outer frame closes them. On narrow screens (up to 700px), coarse pointers, and devices without hover, Home loads open and pointer position never closes the curtains. Clicking a navigation sign closes the curtains and locks interaction until navigation on both desktop and mobile. Keyboard navigation opens the stage; reduced-motion preferences disable motion. Blogs and Ramblings open on entrance while retaining the side curtains, valance and lower decoration; pointer position does not control their curtains.
+Desktop mouse movement opens the curtains in a centered rectangle occupying 80% of the viewport area, with each dimension equal to `sqrt(0.8)` of the viewport. The remaining outer frame closes them. On narrow screens (up to 700px), coarse pointers, and devices without hover, a direct visit to Home starts open and pointer position never closes the curtains. Returning from another page still plays the entrance. Keyboard navigation opens the stage; reduced-motion preferences disable motion.
+
+Load `curtain-transition.js` in the head before the stage is rendered. Only Home marks this script with `data-home`. Internal clicks close the curtains before navigation. New pages and history restores play the same explicit opening keyframes. The left panel's completion events control navigation and unlocking, with timers as a fallback. Blogs, Ramblings and articles keep their side curtains, valance and bottom decoration; About me retracts them completely.
 
 ## Artwork
 
 - `actor.png`: original transparent character illustration generated with the built-in imagegen tool on 2026-12-01. Copied into this directory from the tool's generated output; no image editing was applied.
-- `wood-sign.svg`, `velvet-grain.svg`, `braided-cord.svg`: original SVG artwork for the wood grain, cloth texture, and narrow gold braid. The braid enters small holes at the top of each board, runs behind it, and emerges below. Curtains, stage floor and speech bubble are drawn in CSS.
+- `wood-sign.svg` contains only the wood and screws. `hanging-signs.css` draws one continuous `.braided-cord` using `braided-cord.svg`, with a knot and tassel at its lower end. A mask on each board reveals the same braid at the centered upper and lower eyelets. `home.css` tilts the signs with `skewY` to keep both eyelets on that vertical axis.
+- Curtains, stage floor and speech bubble are drawn in CSS. `velvet-grain.svg` supplies the cloth texture.
 - Star patterns are decorative stage illustrations, not a sky chart for a specified observing time or location. The Big Dipper uses seven points; the Summer Triangle represents Vega, Deneb and Altair. Reference: https://science.nasa.gov/solar-system/skywatching/night-sky-network/summer-triangle-corner-altair/
 
 ## Fonts

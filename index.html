@@ -9,15 +9,10 @@
   <link rel="preload" href="assets/home/Creepster-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/home/Bangers-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/home/actor.png" as="image">
+  <link rel="stylesheet" href="hanging-signs.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="curtains.css">
-  <script>
-    if (!window.matchMedia('(max-width: 700px), (hover: none), (pointer: coarse)').matches) {
-      document.documentElement.classList.add('page-entering', 'page-opening');
-      window.setTimeout(() => document.documentElement.classList.remove('page-entering', 'page-opening'), 4000);
-    }
-  </script>
-  <script src="curtain-transition.js" defer></script>
+  <script src="curtain-transition.js" data-home></script>
   <script src="home.js" defer></script>
 </head>
 <body>
@@ -49,9 +44,8 @@
     <div class="stage-floor" aria-hidden="true"></div>
     <div class="stage-content">
       <div class="hanging-menu">
-        <div class="braided-cord braided-cord-left" aria-hidden="true"></div>
-        <div class="braided-cord braided-cord-right" aria-hidden="true"></div>
         <nav class="wooden-signs" aria-label="Primary navigation">
+          <div class="braided-cord" aria-hidden="true"></div>
           <a class="wooden-sign" href="about.html"><span>About me</span><i aria-hidden="true">↗</i></a>
           <a class="wooden-sign" href="blogs.html"><span>Blogs</span><i aria-hidden="true">↗</i></a>
           <a class="wooden-sign" href="ramblings.html"><span>Ramblings</span><i aria-hidden="true">↗</i></a>

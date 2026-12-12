@@ -20,16 +20,14 @@ a{-webkit-tap-highlight-color:transparent}
 .stage-floor{position:absolute;inset:83% -10% -2%;background:radial-gradient(ellipse at 50% 0%,#ae80523b,transparent 66%),repeating-linear-gradient(93deg,transparent 0 80px,#0006 81px 83px,transparent 84px 160px),repeating-linear-gradient(0deg,#1b1517 0 4px,#20191b 5px 6px);transform:perspective(300px) rotateX(17deg);transform-origin:bottom;border-top:2px solid #8262394a;box-shadow:0 -20px 70px #b0804720}
 .stage-content{position:absolute;inset:0}
 .hanging-menu{position:absolute;top:24%;left:50%;width:340px;transform:translateX(-50%);padding:57px 0 32px}
-.braided-cord{position:absolute;z-index:-1;top:-32vh;bottom:15px;width:1.82%;transform:translateX(-50%);background:url('assets/home/braided-cord.svg') center top/100% 12px repeat-y;filter:drop-shadow(2px 2px 2px #0009);border-radius:0 0 4px 4px}
-.braided-cord-left{left:13.636%}
-.braided-cord-right{left:86.364%}
+.braided-cord{top:min(-32svh,-260px)}
 .wooden-signs{display:grid;gap:25px}
-.wooden-sign{position:relative;display:flex;align-items:center;justify-content:center;min-height:108px;text-decoration:none;color:#fae0a1;background:url('assets/home/wood-sign.svg') center/100% 100% no-repeat;filter:drop-shadow(0 9px 5px #0008);transform:rotate(-2deg);transition:transform .25s ease,filter .25s ease;outline-offset:8px}
-.wooden-sign:nth-child(2){transform:rotate(1.5deg)}
-.wooden-sign:nth-child(3){transform:rotate(-1deg)}
+.wooden-sign{display:flex;align-items:center;justify-content:center;min-height:108px;text-decoration:none;color:#fae0a1;filter:drop-shadow(0 9px 5px #0008);transform:skewY(-2deg);transition:transform .25s ease,filter .25s ease;outline-offset:8px}
+.wooden-sign:nth-of-type(2){transform:skewY(1.5deg)}
+.wooden-sign:nth-of-type(3){transform:skewY(-1deg)}
 .wooden-sign span{font-family:StageWood,Georgia,serif;font-size:48px;font-weight:400;letter-spacing:.035em;text-shadow:2px 3px 0 #291407,-1px -1px 0 #ffedc04d;transform:translateY(-2px)}
 .wooden-sign i{position:absolute;right:26px;font-style:normal;font-size:24px;color:#f9d27d;opacity:0;transform:translate(-5px,3px);transition:opacity .2s,transform .2s}
-.wooden-sign:hover,.wooden-sign:focus-visible{transform:rotate(0) translateY(-4px) scale(1.025);filter:drop-shadow(0 11px 8px #0009) brightness(1.16)}
+.wooden-sign:hover,.wooden-sign:focus-visible{transform:skewY(0) translateY(-4px);filter:drop-shadow(0 11px 8px #0009) brightness(1.16)}
 .wooden-sign:hover i,.wooden-sign:focus-visible i{opacity:1;transform:translate(0,0)}
 .wooden-sign:focus-visible{outline:2px dashed #f7d887;border-radius:10px}
 .performer{position:absolute;bottom:12%;left:calc(50% + 145px);width:min(31vw,400px);filter:drop-shadow(12px 16px 9px #0008);transform-origin:bottom center;animation:actor-breathe 7s ease-in-out infinite}
@@ -48,7 +46,7 @@ a{-webkit-tap-highlight-color:transparent}
 @media(max-height:800px) and (min-width:701px){.hanging-menu{width:310px;padding-top:43px}.wooden-signs{gap:19px}.wooden-sign{min-height:95px}.wooden-sign span{font-size:44px}.performer{width:min(28vw,335px)}.speech-bubble{bottom:calc(12% + min(28vw,335px) * 1.151 + 10px);width:225px}.speech-bubble strong{font-size:34px}.speech-bubble span{font-size:23px}}
 @media(max-width:700px){
   .theatre{min-height:850px;height:100svh}
-  .hanging-menu{top:21%;width:min(65vw,310px);padding-top:42px;padding-bottom:25px}
+  .hanging-menu{top:21%;width:min(65vw,310px);padding-top:22px;padding-bottom:25px}
   .wooden-signs{gap:19px}
   .wooden-sign{min-height:86px}
   .wooden-sign span{font-size:clamp(34px,8vw,43px)}

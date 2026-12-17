@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从特刊的排版要求出发，拆开摄影方案、执行与选片，复查换位投票和交付率的分母。">
+  <title>好看的图，为什么交不了稿？我怎样搭摄影 Benchmark | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-1">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　01 / 03　框架搭建记录</span>
+        <h1>好看的图，为什么交不了稿？我怎样搭摄影 Benchmark</h1>
+      </header>
+            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <div class="post-body" data-post-body>
+        <p>假如杂志编辑说，两张照片里我更喜欢左边的，但明天交稿我会用右边的。那左边这张到底算赢了还是输了？我想搭一个评价生图模型的 Benchmark 时，最先卡住的就是这句话里的两个动词。</p>
+        <p>我起初的想法挺直接。要看一个模型在时尚摄影上有没有更好的审美，自己搭个专项测试，比一比得分。写到「评分标准」的时候，问题又绕回来了。我得先知道什么样的表现值得多给一分，才能解释分高意味着什么。给测试取一个很大的名字，解决不了这件事。</p>
+        <p>这次实习里，我做到了调研和搭建评测框架这一步。下面用一条自拟委托把框架走一遍。示意图、票数和算例都是为讲清方法而构造的，题库和裁判还要经过实测。</p>
+        <nav class="contents" id="guide-1" aria-label="本篇目录">
+        <a href="#brief"><span>01</span>把两张图放回版面里</a>
+        <a href="#ability"><span>02</span>谁决定怎么拍，题目就测到了谁的能力</a>
+        <a href="#framework"><span>03</span>从一条委托搭出六个相接的环节</a>
+        <a href="#rules"><span>04</span>围巾没画出来，它的颜色还算对吗？</a>
+        <a href="#denominator"><span>05</span>给每个百分数找一个分母</a>
+        <a href="#swap"><span>06</span>裁判连选两次左边，到底投给了谁？</a>
+        <a href="#next"><span>07</span>我还不想抹平的那几张反对票</a>
+        </nav>
+        <h2 id="brief">把两张图放回版面里</h2>
+        <blockquote>给冬季特刊拍一张横版静物。一条红围巾搭在一把空椅子上，至少一端的流苏要看得清。画面不能有人或文字。左侧三分之一留给排版。希望读者感觉到，刚才还有人坐在这里。</blockquote>
+        <p>我先把「留给排版」落实成一个能复查的约定。对这道练习题，左边三分之一是标题区，椅子、围巾和流苏都不能进入。背景可以有明暗变化。这个规定比实际设计工作更死板，但有一个好处，拿两张图叠上同一个版式，立刻就知道哪张违规。标题是否清晰易读还要另看字色和背景对比。</p>
+        <figure><div class="spreads"><div><svg viewBox="0 0 360 226" role="img" aria-label="甲　流苏越过分界线">
+                <defs>
+                  <linearGradient id="wall-a" x2=".88" y2="1"><stop stop-color="#f1ddc1"/><stop offset="1" stop-color="#948073"/></linearGradient>
+                  <linearGradient id="wool-a"><stop stop-color="#a12535"/><stop offset=".45" stop-color="#e24b46"/><stop offset="1" stop-color="#7e1d2a"/></linearGradient>
+                </defs>
+                <rect width="360" height="226" fill="url(#wall-a)"/>
+                <path d="M0 0H235L112 173H0Z" fill="#fff4da" opacity=".3"/>
+                <path d="M0 175H360V226H0Z" fill="#b9a28c"/>
+                <g transform="translate(0 0)">
+                  <ellipse cx="171" cy="199" rx="90" ry="9" fill="#584235" opacity=".34"/>
+                  <g stroke="#51382c" stroke-width="7" fill="none" stroke-linejoin="round">
+                    <path d="M221 194L213 44Q181 30 145 44L149 129L140 194M124 205L133 134L199 134L208 205M149 92L214 92"/>
+                    <path d="M145 59Q177 49 214 59" stroke-width="14"/>
+                  </g>
+                  <path d="M129 131L149 110L222 110L200 136L129 136Z" fill="#7b5137"/>
+                  <path d="M130 136H200L221 113" fill="none" stroke="#38241d" stroke-width="6"/>
+                  <path d="M160 43Q178 26 188 46L186 94L169 92Z" fill="#8d1c2a"/>
+                  <path d="M153 43Q165 31 181 39C168 45 174 86 165 108Q160 120 135 133Q112 137 94 167L68 149Q87 119 130 110C155 99 143 66 153 43Z" fill="url(#wool-a)"/>
+                  <path d="M160 45Q157 104 143 112T81 155" fill="none" stroke="#ffb299" stroke-width="2" opacity=".55"/>
+                  <path d="M70 149l-8 12m13-8-9 13m14-10-9 13m15-10-8 13m13-9-8 12m12-10-7 12M170 91v11m5-10v11m5-10v11m5-10v10" stroke="#942734" stroke-width="2.8"/>
+                </g>
+                <path d="M0 0H120V226H0Z" fill="#16393d" opacity=".12"/>
+                <path d="M120 0V226" stroke="#15494a" stroke-width="2" stroke-dasharray="6 4"/>
+                </svg><span>甲　流苏越过分界线</span></div><div><svg viewBox="0 0 360 226" role="img" aria-label="乙　左侧留给标题">
+                <defs>
+                  <linearGradient id="wall-b" x2=".88" y2="1"><stop stop-color="#f1ddc1"/><stop offset="1" stop-color="#948073"/></linearGradient>
+                  <linearGradient id="wool-b"><stop stop-color="#a12535"/><stop offset=".45" stop-color="#e24b46"/><stop offset="1" stop-color="#7e1d2a"/></linearGradient>
+                </defs>
+                <rect width="360" height="226" fill="url(#wall-b)"/>
+                <path d="M0 0H235L112 173H0Z" fill="#fff4da" opacity=".3"/>
+                <path d="M0 175H360V226H0Z" fill="#b9a28c"/>
+                <g transform="translate(91 0)">
+                  <ellipse cx="171" cy="199" rx="90" ry="9" fill="#584235" opacity=".34"/>
+                  <g stroke="#51382c" stroke-width="7" fill="none" stroke-linejoin="round">
+                    <path d="M221 194L213 44Q181 30 145 44L149 129L140 194M124 205L133 134L199 134L208 205M149 92L214 92"/>
+                    <path d="M145 59Q177 49 214 59" stroke-width="14"/>
+                  </g>
+                  <path d="M129 131L149 110L222 110L200 136L129 136Z" fill="#7b5137"/>
+                  <path d="M130 136H200L221 113" fill="none" stroke="#38241d" stroke-width="6"/>
+                  <path d="M160 43Q178 26 188 46L186 94L169 92Z" fill="#8d1c2a"/>
+                  <path d="M153 43Q165 31 181 39C168 45 174 86 165 108Q160 120 135 133Q112 137 94 167L68 149Q87 119 130 110C155 99 143 66 153 43Z" fill="url(#wool-b)"/>
+                  <path d="M160 45Q157 104 143 112T81 155" fill="none" stroke="#ffb299" stroke-width="2" opacity=".55"/>
+                  <path d="M70 149l-8 12m13-8-9 13m14-10-9 13m15-10-8 13m13-9-8 12m12-10-7 12M170 91v11m5-10v11m5-10v11m5-10v10" stroke="#942734" stroke-width="2.8"/>
+                </g>
+                <path d="M0 0H120V226H0Z" fill="#16393d" opacity=".12"/>
+                <path d="M120 0V226" stroke="#15494a" stroke-width="2" stroke-dasharray="6 4"/>
+                </svg><span>乙　左侧留给标题</span></div></div><figcaption>版式示意图。虚线标出左侧三分之一的边界，底色用来标明排版区。两幅图只平移主体，方便检查越界。</figcaption></figure>
+        <p>甲的围巾垂到左边。假如我喜欢的恰好是那条斜线，它也是盖住标题位置的那条斜线。乙把椅子移到右边，满足了这个版式。把委托改成不必排字的画册内页，甲原来的扣分理由随即消失。图没有变，变化的是用途。</p>
+        <p>我会先请评审描述第一眼看见的东西，再交给他完整版式和委托。第一问可以回答「甲让我想到匆忙离席」，第二问可以回答「这一版只能用乙」。如果表格只有一个星级评分，这两句同样有价值的话会被挤进一个数字里。</p>
+        <h2 id="ability">谁决定怎么拍，题目就测到了谁的能力</h2>
+        <p>再试着把委托改长一点。写上「椅子斜对画面，围巾的一端被压在坐垫的凹陷里，另一端滑向地面」。这句话替模型解决了一个难题，如何用静物表现有人离开。现在生成图确实让人感到刚有人坐过，我能把这个主意记在谁的账上？</p>
+        <table><thead><tr><th>要测的环节</th><th>给系统什么</th><th>用什么证据判断</th></tr></thead><tbody>
+        <tr><td>执行拍法</td><td>委托和明确的凹痕、布料走向</td><td>逐处核对指定关系，检查围巾是否仍像一条完整的织物。</td></tr>
+        <tr><td>提出拍法</td><td>只有原委托，去掉示范答案</td><td>盲读者自发提到什么？得知意图后，又能指出什么视觉依据？</td></tr>
+        <tr><td>挑选成片</td><td>同一组匿名图和同一份委托</td><td>能否淘汰违规图，在可用图中选出更贴题的一张？</td></tr>
+        <tr><td>根据反馈修改</td><td>同一张初稿，只要求腾出标题区</td><td>修改前后对照，留白修好了吗？流苏、颜色和原来有效的表达还在吗？</td></tr>
+        </tbody></table>
+        <p>如果想证明普通用户可以少写几轮提示词，我还得让用户自己从短委托开始，数到首次拿到可用图为止的修改轮数。给每个系统同样的上限，超限单列失败。只统计成功者的平均轮数，会把那些始终没交稿的困难任务漏掉。</p>
+        <h2 id="framework">从一条委托搭出六个相接的环节</h2>
+        <p>把「用一个模型给图片打分」画成流程图，会发现它只占下面第四格的一部分。前面三格决定分数有没有含义，后面两格决定别人能不能复查。</p>
+        <ol class="route">
+        <li><strong>定义能力</strong>我先限定使用者为要排冬季特刊的编辑。只研究一次提交能否拿到可排版、且能传达指定情境的图。交付物是一张图。这个定义暂时放下了多轮编辑，也不回答谁最有艺术才华。</li>
+        <li><strong>构造测试集</strong>围巾题先拿来校准。做两类变化，一类只换意图，例如「有人刚走」和「还在等人来」，一类保留意图换主体，例如把围巾换成手套。几条改写共用同一构思，要按题族分开调试集和最终测试集。给模型看过的例题不能再用来证明陌生情境上的能力。</li>
+        <li><strong>写评分规则</strong>每题把可核对的约束、摄影质量和表达分开。流苏消失属于违约，流苏清楚但边缘出现重复纹理属于画质问题。「像刚离席」要记录看图者指出的依据。没有规定坐垫凹痕的题，不能拿它当唯一答案。</li>
+        <li><strong>分配评审工作</strong>版面位置能用标注轮廓与矩形求交。语义关系先由人核查。若引入视觉问答模型，先用有人工答案的样本统计它会漏掉哪些错误。编辑的采用意见、普通读者的感受各留一列。</li>
+        <li><strong>固定评测协议</strong>在看图前锁定题目、输出尺寸、每题允许的生成次数、失败处理和选片规则。记录版本、原始输入、实际送入模型的文本、生成参数、图号、随机顺序、逐票意见。隐藏模型名和自我解释。同一系统的复跑还要记种子和运行环境。</li>
+        <li><strong>验证评测本身</strong>拿已知会破坏版式的改图、只换左右的图对和独立编辑的真实排版决定，逐项检查规则。若明知遮住标题仍能在交稿指标上胜出，要回头修规则，再取新题测。</li>
+        </ol>
+        <p>这条链上最容易丢的是对应关系。举个例子，有人说「第三张的留白有问题」。如果只存了最终入选图，就不知道第三张在筛选时有没有被淘汰。把每一次生成连到图号，把图号连到每一票，再把最终交稿连回其中一个图号，才有办法定位是生成环节还是选片环节出了错。</p>
+        <h2 id="rules">围巾没画出来，它的颜色还算对吗？</h2>
+        <p>读 <a href="https://arxiv.org/abs/2310.11513">GenEval</a> 时，我能直接借用的是把数量、颜色、相对位置分开测。<a href="https://arxiv.org/abs/2303.11897">TIFA</a> 给了另一种操作办法，把文本拆成可回答的问题，再对图做问答。接着会碰上一个很具体的麻烦，问答器能先说「没有围巾」，又说「围巾是红色的」。<a href="https://arxiv.org/abs/2310.18235">DSG</a> 把问题间的依赖关系也纳入了评测。</p>
+        <p>我给练习题画了这样一棵小树。第一层分别查围巾和空椅子的数量。围巾存在且唯一，才继续查它的红色和流苏。两件东西都存在且唯一，才查「搭在」这层关系。画面里有没有人、有没有字、标题区有没有被占用，可以独立检查。</p>
+        <p>若画面只有一把红椅子，我会在诊断表里记「围巾缺失」，把围巾颜色记为「不适用」。整图已经不通过，不能靠跳过后续问题拿高分。看颜色识别率时，我也会同时列出有几张图进入了这道子题。否则一个只在最容易的两题里画出围巾的系统，照样可以交出 100% 的颜色正确率。</p>
+        <h2 id="denominator">给每个百分数找一个分母</h2>
+        <p>先约定每份委托只交一张。第 <i>i</i> 份的第 <i>j</i> 条必要条件通过记为 1，失败记为 0。记 H 为整张是否合格，E 为合格后编辑是否愿意采用。跳过的依赖项由失败的上游条件决定整图失败。真正看不清、需要人复判的记录先挂起，报告挂起数，算例假设已经全部复判完毕。</p>
+        <div class="eq">H<sub>i</sub> = ∏<sub>j</sub> h<sub>ij</sub>　　交付率 = ∑<sub>i</sub> H<sub>i</sub>E<sub>i</sub> / N</div>
+        <p>二值相乘相当于「每条都满足」。不合格时直接把交付记为零，不需要评审替它补一个虚构的审美分。把分子分母同时除以合格数，就能看清两段分别损失了多少。</p>
+        <div class="eq">交付率 = <span>合格数 / 全部委托数</span> × <span>采用数 / 合格数</span></div>
+        <table><thead><tr><th>假设各做 20 题</th><th>合格</th><th>合格后采用</th><th>最终交付</th></tr></thead><tbody>
+        <tr><td>系统甲</td><td>10 / 20</td><td>9 / 10 = 90%</td><td>9 / 20 = 45%</td></tr>
+        <tr><td>系统乙</td><td>18 / 20</td><td>12 / 18 ≈ 66.7%</td><td>12 / 20 = 60%</td></tr>
+        </tbody></table>
+        <p>如果我今天要给二十个版面交稿，乙多交三张。如果我要研究两者在同样的合格题上谁更受欢迎，这张表根本答不了。甲通过的十题和乙通过的十八题难度未必相同。要取双方都合格的题，匿名成对评，再把交集占全部题的比例列出来。某一方一题也没过时，交付率是零，合格后的采用率没有定义。</p>
+        <p>把预算改成每题出四张，还要另开三行。八十张里多少张合格，二十题里多少题至少有一张合格，二十次实际选片有多少次交出了合格图。第二行和第三行之差，就是明明有合格图却选丢了的题数占比。只有四次独立且各自成功率同为 <i>p</i> 时，至少一次成功的概率才是 1 − (1 − <i>p</i>)⁴，因为四次全失败的概率是 (1 − <i>p</i>)⁴。真实同题出图共享难点，直接数题更稳妥。</p>
+        <h2 id="swap">裁判连选两次左边，到底投给了谁？</h2>
+        <p>我在复盘评测时最想保留的是原始票。把甲乙换位后，裁判两次都点左边，汇总程序要是写成「平局」，就会把一次前后冲突解释成两张一样好。下面可以自己投两次，看看哪一列发生了变化。</p>
+        <figure class="try"><figcaption>换位练习　改一张票，看图号怎样变</figcaption><div class="poll"><label>第一轮　左甲，右乙<select id="first-vote"><option value="甲">选左</option><option value="乙">选右</option><option value="都能用">都能用</option><option value="都不用">都不用</option><option value="无法判断">无法判断</option></select></label><label>第二轮　左乙，右甲<select id="second-vote"><option value="乙">选左</option><option value="甲">选右</option><option value="都能用">都能用</option><option value="都不用">都不用</option><option value="无法判断">无法判断</option></select></label></div>
+            <output id="vote-result" for="first-vote second-vote">第一轮选「甲」，第二轮选「乙」。两轮选中了不同的图。这是换位冲突，不能登记为两张同样好。</output></figure>
+        <p>正式统计时，把每一轮的左右选择还原到图号。只在两轮都明确选了单张的图对里，计算两次选中同图的比例。比如 12 对里有 8 对两次都明确选择，其中 6 对一致，报告一致率 6/8 和覆盖率 8/12。另 4 对保留原始组合，区分两张都行、都不行、信息不足。连选左边只是一次冲突的证据。要查位置偏差，还得随机安排初始位置，分开统计连续选左、连续选右的次数，并用同顺序重测估计裁判本身的波动。</p>
+        <p><a href="https://arxiv.org/abs/2306.05685">MT-Bench 的裁判研究</a>讨论过文本回答的位置偏差。这里借用的是检查顺序的方法，图片裁判的表现必须自己量。即便换位一致率满分，永远选对比度更高的图也能很稳定。把同一张合格图的围巾平移进标题区，再检查它能否指出新问题，测到的才是对这条规则的敏感性。</p>
+        <h2 id="next">我还不想抹平的那几张反对票</h2>
+        <p>假如五位编辑里三位觉得围巾落地显得匆忙，两位觉得像陈列失误，我想知道的恰好是两边都看见了同一个细节，为什么给了相反的解释。这个分歧和「有没有流苏」吵成三比二，处理方法完全不同。后者可以放大图、补边界例子，前者值得保留理由和读者身份类别。</p>
+        <p>这也给我留下一个能往下做的问题。选片会不会把有意思的拍法筛掉？先请独立评审在完整出图里标出合格、贴题而且构图不同的方案，再看最终选入的是哪些。若开始就只有一种拍法，先查生成。若起初有几种，选完只剩最常见的一种，再追到逐票理由。只看最后那张图，我分不清这两件事。</p>
+        <p>下一次用这套框架时，我会先拿一条委托、一对图、两种顺序走完整个记录流程。等我能从一项失败率倒查到具体哪张图、哪条要求、哪一票，再去扩题。至于训练时怎样把「围巾落地」和「匆忙」写进数据，我把这两个词留给了<a href="2026-12-17-2.html#protocol">下一篇的标注练习</a>。</p>
+        <a href="#guide-1">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

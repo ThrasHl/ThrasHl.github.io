@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="手算潜空间加噪、低秩矩阵乘法和梯度，给流苏触地与悬空设计一次双向测试。">
+  <title>LoRA 到底在学什么？从一次加噪算到第一次更新 | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-3">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　03 / 03　论文推导与实验设计</span>
+        <h1>LoRA 到底在学什么？从一次加噪算到第一次更新</h1>
+      </header>
+            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a></nav>
+      <div class="post-body" data-post-body>
+        <p>一条围巾没按要求垂到地面。把这样的图和描述送进训练，模型究竟在哪一步知道自己画错了？我原来会把这个问题直接接到「怎么调 LoRA」上。等我把一轮训练写到纸上，才发现中间还漏了一个问题，谁来告诉它什么叫错？</p>
+        <p>我接触 LoRA 的时间还短。这篇从论文和手算入手，选择一种具体的文生图训练方式来学。文中的矩阵是两三行的小例子，末尾是我想做的实验设计，没有把未跑过的训练写成心得。</p>
+        <nav class="contents" id="guide-3" aria-label="本篇目录">
+        <a href="#where"><span>01</span>先看一张图在训练里走哪条路</a>
+        <a href="#matrix"><span>02</span>LoRA 限制的是哪一个矩阵的秩</a>
+        <a href="#gradient"><span>03</span>只算一层，看第一次更新发生在哪里</a>
+        <a href="#attention"><span>04</span>把孤立的一层放回文生图网络</a>
+        <a href="#experiment"><span>05</span>回到那条没碰到地面的围巾</a>
+        </nav>
+        <h2 id="where">先看一张图在训练里走哪条路</h2>
+        <p>取一张本来就拍对了的照片，配上「右边的木椅上搭着红围巾，流苏垂到地面」。我要学的是给定这句话时怎样生成相符的图。这里选<a href="https://arxiv.org/abs/2112.10752">潜空间扩散模型</a>中以文本为条件、预测噪声的一种做法。把它分成几条线画出来，才能看清训练时有没有谁拿着尺子量流苏。</p>
+        <figure class="pipeline">
+        <div><b>图像</b><span>训练照片 → 图像编码器 → 干净潜变量 z₀</span></div>
+        <div><b>加噪</b><span>按时间步 t 混合 z₀ 和随机噪声 → 带噪潜变量 zₜ</span></div>
+        <div><b>文字</b><span>照片描述 → 分词 → 文本编码器 → 条件表示 c</span></div>
+        <div><b>预测</b><span>zₜ、t、c → 带 LoRA 的去噪网络 → 预测噪声</span></div>
+        <div><b>学习</b><span>预测噪声与实际加入的噪声比较 → 反向传播 → 更新 A、B</span></div>
+        <figcaption>这一版训练冻结图像与文本编码器、去噪网络的原权重。生成时从噪声出发，经多步采样和图像解码器得到图片。</figcaption>
+        </figure>
+        <p>潜变量是图像编码器给照片的一份数值表示。为了方便，先把它想成一张尺寸更小、每个位置有多个通道的网格。文字经编码后也成为一串向量。去噪网络需要同时利用这两份信息，还得知道现在的噪声有多大。它学的是在这个条件下估计噪声。这个流程里没有一步直接检查流苏和地面之间还差几厘米。</p>
+        <h3>噪声为什么能当答案</h3>
+        <p>沿用 <a href="https://arxiv.org/abs/2006.11239">DDPM</a> 的记法，第 t 步加入的噪声方差为 β<sub>t</sub>，保留系数 α<sub>t</sub> = 1 − β<sub>t</sub>。把从第一步到第 t 步的 α 连乘，得到 ᾱ<sub>t</sub>。每一步用独立的标准高斯噪声。前两步展开后，干净信号的系数变成 √(α₁α₂)，累计噪声方差变成 α₂(1 − α₁) + (1 − α₂) = 1 − α₁α₂。继续做下去，就可以跳到任意选定的 t 直接采样。</p>
+        <div class="eq">ε ∼ N(0, I)<br>z<sub>t</sub> = √(ᾱ<sub>t</sub>) z₀ + √(1 − ᾱ<sub>t</sub>) ε<br>ℓ = ‖ε − ε̂(z<sub>t</sub>, t, c)‖² / D</div>
+        <p>D 是潜变量的标量元素总数，最后一行把逐元素的平方差取平均。这里的 ε 是程序刚刚抽出来的数，所以有现成的监督信号。假设只看一个元素，z₀ = 2，ᾱ<sub>t</sub> = 0.64，抽到 ε = −1。带噪结果是 0.8 × 2 + 0.6 × (−1) = 1。网络若猜 −0.7，这个元素的平方误差就是 0.09。</p>
+        <p>倒推一次也有帮助。把估计值代回去，得到 ẑ₀ = (1 − 0.6 × (−0.7)) / 0.8 = 1.775。预测越接近这一次加入的噪声，反推的这个元素就越接近 2。真正生成时手上没有原照片和真实 ε，采样器要根据模型估计逐步更新。手算只解释一个时间步里的关系。</p>
+        <p>为什么文字能帮忙？在平方误差下，给定输入后的最佳预测是条件均值。把一个标量噪声写成「条件均值 m 加上均值为零的残差」，展开平方，交叉项取条件期望后为零，于是</p>
+        <div class="eq">E[(ε − a)² | 输入] = Var(ε | 输入) + (m − a)²</div>
+        <p>预测值 a 等于 m 时第二项最小。如果两张图加噪后都只剩一团模糊的红色，文字里「触地」和「悬空」提供了区分干净图像的额外线索，也就有机会改变噪声的条件均值。反过来，假如每条描述都一模一样，网络依然能学到这批图片的共性，却没有从这些描述里得到切换两个状态的对照。</p>
+        <p>这里也要分清两组术语。<a href="https://arxiv.org/abs/2212.09748">DiT</a> 讨论怎样用 Transformer 处理潜变量切成的块，属于网络结构问题。<a href="https://arxiv.org/abs/2210.02747">Flow Matching</a> 讨论沿概率路径回归向量场，属于训练目标问题。比如取从噪声到数据的直线 z(t) = (1 − t)ε + tz₀，路径导数是 z₀ − ε。用这条路径做条件流匹配，回归的目标就变了。只知道某个模型支持 LoRA，还不能断定它在预测什么。</p>
+        <h2 id="matrix">LoRA 限制的是哪一个矩阵的秩</h2>
+        <p>先从去噪网络里单独取出一层。输入列向量 x 有 n 个数，输出 y 有 m 个数，为简洁略去偏置。原始线性层做 y = W₀x，W₀ 有 m 行 n 列。若全量训练这一层，mn 个权重都能改。<a href="https://arxiv.org/pdf/2106.09685">LoRA 原论文第 4.1 节</a>给出的做法是保留原路径，再加一条窄的路径。</p>
+        <div class="eq">y = W₀x + s B(Ax)　　s = α / r<br>A ∈ ℝ<sup>r × n</sup>　 B ∈ ℝ<sup>m × r</sup>　 ΔW = sBA</div>
+        <p>这里的 α 是适配器的缩放超参数，和前面扩散过程的 α<sub>t</sub> 没有关系。先乘 A，n 个输入被压成 r 个数。再乘 B，这 r 个数恰好是 B 的 r 个列向量各自的系数。无论输入怎么变，这条支路所能加到输出上的向量，都落在这 r 列张成的空间里。因此 rank(ΔW) ≤ r。原来的 W₀ 仍在，整个 W₀ + ΔW 的秩可以远大于 r。</p>
+        <p>数一数里面有多少个可训练的数。A 有 rn 个，B 有 mr 个，合计 r(m + n)。例子里只取一个 4,096 × 4,096 的方阵。全量更新要训练 16,777,216 个数。r = 8 时两个小矩阵各 32,768 个，合占原矩阵的 1/256。</p>
+        <figure class="try"><figcaption>参数量练习　只计算一层，不计偏置</figcaption>
+        <label for="layer-rank">改变秩 r　<select id="layer-rank"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option><option value="1024">1024</option><option value="2048">2048</option></select></label>
+        <output for="layer-rank">2 × 4,096 × <span id="rank-label">8</span> = <b id="rank-count">65,536</b> 个可训练参数，占原矩阵 <b id="rank-ratio">0.391%</b>。</output>
+        <div class="bars" aria-hidden="true"><i id="rank-bar" style="width:0.390625%"></i></div>
+        <small>条形全长代表原层的参数量。试试 r = 2,048，这时两个矩阵加起来已经和原矩阵一样大，增量的秩却仍然至多是 2,048。</small></figure>
+        <p>一个常见的误会是把参数占比当成整次训练的显存或耗时占比。哪怕这一层只训练原来不足百分之一的参数，前向计算仍要经过 W₀，反向传播还要把梯度传回更早的可训练层。要估计整网开销，得列出具体插了哪些层，连同激活、精度和优化器状态一起量。</p>
+        <h2 id="gradient">只算一层，看第一次更新发生在哪里</h2>
+        <p>把 n 设为 3，m 设为 2，r 设为 1，缩放 s 设为 1。设 A 的一行是 (1, −1, 0)，B 的一列是 (2, 1)ᵀ，输入 x = (3, 1, 4)ᵀ。先得到 Ax = 2，再得到 B(Ax) = (4, 2)ᵀ。直接把两个矩阵乘开也一样。</p>
+        <div class="eq">ΔW = <span class="mat"><span>2　−2　0</span><span>1　−1　0</span></span>　　ΔWx = (4, 2)ᵀ</div>
+        <p>改用 x = (1, 3, 4)ᵀ，增量变成 (−4, −2)ᵀ。再试 (2, 2, 7)ᵀ，增量就归零了。这个秩一的例子只能沿 (2, 1)ᵀ 这条直线增减，永远给不出 (1, 0)ᵀ。把 r 调大能容纳更多方向，哪些方向真的学得到，还要看样本和梯度。</p>
+        <h3>两个小矩阵都要学，为什么不能都从零开始？</h3>
+        <p>设 u = Ax，损失对输出的梯度为列向量 g = ∂ℓ/∂y。先看 B 里第 i 行第 j 列的数。它多一点，只有 y 的第 i 项直接多出对应量乘 s 和 u<sub>j</sub>，所以损失对它的偏导为 s g<sub>i</sub>u<sub>j</sub>。把所有位置排在一起，就是一个列向量乘一个行向量。</p>
+        <div class="eq">∂ℓ/∂B = s g(Ax)ᵀ<br>∂ℓ/∂A = s (Bᵀg)xᵀ</div>
+        <p>第二行多了一次 Bᵀ，因为 u 的每一个数都通过 B 连到多个输出，得把这些输出传回来的影响加起来。两个梯度的形状也能自查，分别是 m × r 和 r × n，和被更新的矩阵相同。</p>
+        <p>刚才为了看方向，拿的是已经非零的 B。现在倒回初始化。原论文把 A 设为随机高斯矩阵，把 B 置零。为了手算，仍用上面的 A 和 x，令 B = 0，假设上游传来 g = (1, −2)ᵀ。此时增量为零，起始输出和底座一致。代入两行式子，A 的梯度是零，B 的梯度是 (2, −4)ᵀ。</p>
+        <p>做一次学习率 0.1、没有动量和权重衰减的普通梯度下降。B 减去 0.1 倍梯度，变成 (−0.2, 0.4)ᵀ。把同一个 x 再送进来，输出增量就有了 (−0.4, 0.8)ᵀ。此后 Bᵀg 不再被初始零矩阵强制为零，A 有了学习的机会。若开始时 A、B 都是零，两个梯度都会被另一个零因子挡住。</p>
+        <h2 id="attention">把孤立的一层放回文生图网络</h2>
+        <p>还是以带<a href="https://arxiv.org/pdf/1706.03762">交叉注意力</a>的去噪器为例。现在把多个位置按行堆起来，用图像特征得到查询 Q，用文本特征得到键 K 和值 V。每个图像位置拿自己的查询去和各个词的键做点积，除以键的维数 d 的平方根，再对每行做 softmax，把权重归一化到和为 1。</p>
+        <div class="eq">Attention(Q, K, V) = softmax(QKᵀ / √d) V</div>
+        <p>只看一个位置和两个词。假如缩放后的分数是 (0, ln 3)，取指数得到 (1, 3)，归一化就是 (1/4, 3/4)。输出是第一个值向量的四分之一加上第二个的四分之三。若把 LoRA 接到查询投影上，它能改变这一次匹配的分数。接到值投影上，即使本层的匹配权重暂时不变，送回的内容也会变。多层叠起来，两种影响还会继续传播。</p>
+        <p>这是我理解「训练哪些层」的入口。不能据此给某个投影指定「专管构图」或「专管颜色」的职责。读一份实际训练配置时，我会对照模型结构找到被替换的线性层，逐层核对输入输出维数，再检查优化器收到的参数和冻结状态。<a href="https://huggingface.co/docs/diffusers/training/lora">Diffusers 的 LoRA 训练示例</a>可以用来对照一种实现。</p>
+        <h2 id="experiment">回到那条没碰到地面的围巾</h2>
+        <p>到这里我才知道，开头那张失败图先该放进评测记录。假如把失败图原封不动配上「流苏触地」继续训练，刚才那套噪声预测目标会把它当成该描述下的一个训练样本。除非另外提供偏好、纠错或筛选机制，这个目标没有读过我的退稿理由。</p>
+        <p>如果只想查一件事，我会先问「在原本可见的关系上，加一句准确标注，能否让生成结果随指令改变？」这比同时搜索十个秩、五个学习率和三套配比好解释。先按拍摄组去重和拆分，确认样本允许用于训练。每组都包含触地和悬空的照片。两次微调读完全相同的图，使用相同的训练顺序、配置和预算。</p>
+        <table><thead><tr><th>组别</th><th>改了哪一步</th><th>对照时能问什么</th></tr></thead><tbody>
+        <tr><td>原底座</td><td>不加载适配器。</td><td>它原本会不会按要求切换？</td></tr>
+        <tr><td>短句组</td><td>训练 LoRA，只描述围巾、木椅和共同场景。</td><td>这套微调相对底座改变了什么？</td></tr>
+        <tr><td>关系组</td><td>在短句上补入真实的触地或悬空描述。</td><td>与短句组相比，增加这项信息后有什么变化？</td></tr>
+        </tbody></table>
+        <p>评测时，每个新场景配两条只差关系词的提示。先固定种子列表和出图次数，给相同底座的各组配对使用。把图打散，评审只看画面，按<a href="2026-12-17-2.html#protocol">同一份可见性规则</a>判断状态，再由记录者对照提示。两条指令都满足、主体完整才记该对通过。看不清单列，不能算作成功。</p>
+        <div class="eq">双向通过率 = 两种要求都成功的配对数 / 预先安排的全部配对数</div>
+        <p>例如四对题里，触地要求在第 1、2、3 对成功，悬空要求在第 2、3、4 对成功。逐张看是 6/8，按对看只有第 2、3 对同时成功，即 2/4。一个永远画触地的模型在均衡题里能拿一半单图分，双向通过率却为零。这个区别正是我希望评测捕捉到的。</p>
+        <h3>留出集早停，到底把谁留在了外面？</h3>
+        <p>我会让训练集负责更新 A、B，验证集负责选择在哪一步停，测试集负责最后一次比较。比如预先规定每隔相同步数保存一次，先剔除通用任务退化超出事先约定范围的检查点，再看验证集上的双向通过率，同分取较早的。连续三次验证没有超过此前最佳可接受得分就停，保留最佳版本。三次只是这次练习的示范规则，要按验证波动和成本重新定。如果始终没有合格版本，就记录这次没有选出模型。</p>
+        <p>测试集一旦被我拿来选秩、挑步数、改提示，就参与了开发。连拍照片也不能一张分给训练、一张分给测试。若要从多个种子估计稳定性，我还会保留题目和种子的层级，先按独立场景汇总，再看各次训练之间的变化。</p>
+        <p>最终我要并排看三件事。损失下降说明这套训练目标在相应数据上拟合得怎样，双向通过率说明关系词是否管用，<a href="2026-12-17-1.html#denominator">交付率</a>才把版式和编辑选择带回来。就算前两项都改善，流苏触地了却又侵入标题区，编辑照样要退稿。到那时，下一篇就有了具体的问题可写。</p>
+        <a href="#guide-3">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

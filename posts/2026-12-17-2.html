@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="标注者看见了什么，模型读到了什么？用一千张假设图片算清抽样、损失加权和训练顺序。">
+  <title>一条围巾该怎么标？从图像描述算到训练配比 | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-2">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　02 / 03　原理学习与手算</span>
+        <h1>一条围巾该怎么标？从图像描述算到训练配比</h1>
+      </header>
+            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <div class="post-body" data-post-body>
+        <p>「一条红围巾从椅面垂下来，流苏碰到了地板。主人走得很匆忙。」如果拿这两句话给一张照片做标注，我会留下第一句。第二句我也舍不得删，但得先想清楚该把它放在哪儿。</p>
+        <p>开始接触 LoRA 时，我只知道训练前有标注、配比这几件事。看到「短标注」三个字，我的第一反应是，到底该写多少个字？后来发现，同样删掉六个字，删去「流苏碰到地板」和删去「走得很匆忙」，留给模型的线索完全不同。</p>
+        <p>这一篇是我给自己补的基础课。下面另拟一套小规则，用虚构样本算训练时每张图片会出现几次。它能在纸上检验一个配比的含义，至于哪种写法能改善成片，要等对照实验。</p>
+        <nav class="contents" id="guide-2" aria-label="本篇目录">
+        <a href="#protocol"><span>01</span>一张照片，我愿意给哪句话签字</a>
+        <a href="#review"><span>02</span>一致率很高，两个人也能一起漏掉真正关心的东西</a>
+        <a href="#caption"><span>03</span>标注表到训练文本，中间还要做一次选择</a>
+        <a href="#mix"><span>04</span>一百张专项图和九百张通用图，怎样才叫各占一半？</a>
+        <a href="#loss"><span>05</span>频繁抽中，和抽中时乘一个大数</a>
+        <a href="#schedule"><span>06</span>逐渐增加专项占比，怎样判断有没有用？</a>
+        </nav>
+        <h2 id="protocol">一张照片，我愿意给哪句话签字</h2>
+        <p>沿用<a href="2026-12-17-1.html#brief">上一篇的特刊委托</a>。现在先忘掉编辑说过「刚才有人坐在这里」。设想一张练习照片，右半边有一把木椅，红围巾搭在椅背上，长的一端扫到地板。左边是一大片浅灰墙面，窗框没有入镜。另一位标注者没有看过委托，只看得见照片。</p>
+        <table><thead><tr><th>我写的句子</th><th>复核时指向哪里</th><th>怎么处理</th></tr></thead><tbody>
+        <tr><td>围巾是红色的，流苏触地。</td><td>沿布料看到末端，检查丝线与地面的接触处。</td><td>颜色和接触关系分开记，遮挡其中一项时保留另一项。</td></tr>
+        <tr><td>左边空，视线落在右下角。</td><td>左侧没有主体，右下方是红色末端。</td><td>记录位置和颜色。视线落点写为我的观看感受。</td></tr>
+        <tr><td>光从窗外照进来。</td><td>椅子左边亮，地上有向右延伸的投影。</td><td>记录亮面和影子。画外的窗户、灯具型号都没有直接证据。</td></tr>
+        <tr><td>主人匆忙离开。</td><td>不对称的下垂长度和落地的流苏让我这样联想。</td><td>保留解读和依据。另一个人可以读成刻意摆放。</td></tr>
+        </tbody></table>
+        <p>如果把委托原文直接拷进照片描述，还有一个更隐蔽的问题。假设要求写的是红色，成片却是一条蓝围巾，图文对就把蓝色外观和「红色」配在了一起。做评测时应该留下这次错误。做图文学习时，先核实这张图是否适合用，再按图中实际颜色描述。两份记录各自有用，不能互相覆盖。</p>
+        <h3>一条能让两个人独立执行的规则</h3>
+        <p>我会先试写最容易吵起来的一项，流苏是否触地。按下面的规定，两个人各自给同一批练习图作判断，再交换证据。每次改规定，都保留改前和改后的判断。</p>
+        <ul>
+        <li><strong>接触。</strong>能沿围巾追到至少一束末端，看到它在地板表面弯折或铺开。影子和地板相接不计。</li>
+        <li><strong>悬空。</strong>所有有关末端完整可见，最低端与地板之间仍有明确间隔。</li>
+        <li><strong>看不清。</strong>没有可确认的接触，且末端被椅脚挡住、裁出画面，或与暗部混在一起。不能用「没有看见接触」替代「看见没有接触」。</li>
+        <li><strong>不适用。</strong>没有围巾或能确认这条围巾没有流苏。返回上一级，单独记录缺了什么。</li>
+        </ul>
+        <p>这里故意用了很严格的「接触」标准。碰到地板、却没看见弯折的丝线会落进「看不清」。如果两个人经常卡在这种图上，先把它存成边界例子，再讨论放宽条件的代价。协议的价值就在这种时候显出来。单放一张勾选完毕的表，看不出当时排除了什么。</p>
+        <details><summary>练习　左端铺在地板上，右端被遮住，选哪一项？</summary><p>按上面的存在条件，选「接触」。只要找到一处证据就成立。反过来，左端悬空、右端被挡住，应该选「看不清」。证明至少有一处和证明所有地方都没有，需要的证据不对称。</p></details>
+        <h2 id="review">一致率很高，两个人也能一起漏掉真正关心的东西</h2>
+        <p>做一个二分类的简化算例，只挑端点都看得清的 20 张图。甲乙各自看图，互相看不到答案。表里每个格子装的是照片数。</p>
+        <table><thead><tr><th>同一批图</th><th>乙判接触</th><th>乙判悬空</th><th>合计</th></tr></thead><tbody>
+        <tr><td>甲判接触</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>甲判悬空</td><td>1</td><td>17</td><td>18</td></tr>
+        <tr><td>合计</td><td>2</td><td>18</td><td>20</td></tr>
+        </tbody></table>
+        <p>对角线相加，18/20 = 90%。可是至少有一个人说接触的三张图，只有一张得到双方认可。要是我专门想收集触地的例子，先去看那两张分歧图，比单看 90% 更有帮助。</p>
+        <p>还可以算 Cohen’s κ。保留两个人各自判接触的比例 0.1、判悬空的比例 0.9，设想他们独立地按各自比例给出标签。碰巧同判接触的概率是 0.1²，同判悬空是 0.9²，两项相加得到基线 <i>p</i><sub>e</sub> = 0.82。实际一致率 <i>p</i><sub>o</sub> 比基线多出 0.08，而最多还能多 0.18。</p>
+        <div class="eq">κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>) = 0.08 / 0.18 ≈ 0.44</div>
+        <p>这个数回答的是相对于上述基线的一致程度。它受类别比例影响，基线等于 1 时分母为零。没有独立的参考答案，两个人也能一致地把影子认作流苏。我会一起留存这张表、排除的看不清样本数、各自理由和复核决定。对于「匆忙」这样的阅读感受，我更想看到不同解释各有多少人支持。</p>
+        <h2 id="caption">标注表到训练文本，中间还要做一次选择</h2>
+        <p>假设训练方式是每次送入一张图和一段文本，文本编码器只接收最后拼好的句子。标注表里没被选进句子的说明，不会自动变成这个编码器的输入。反过来，没写进文本的地板仍在图里。下面给同一张图做三种写法。</p>
+        <ol>
+        <li><strong>短句</strong>　红围巾搭在木椅上。</li>
+        <li><strong>加可见关系</strong>　红围巾搭在右侧木椅上，一端流苏触地，左侧是空白的浅灰墙。</li>
+        <li><strong>再加读者解读</strong>　红围巾搭在右侧木椅上，一端流苏触地，左侧是空白的浅灰墙，给人匆忙离席的感觉。</li>
+        </ol>
+        <p>短句组和第二组的差别包含位置、接触和背景三项。如果我关心的只有「触地」这个词能不能让人控制流苏，就另做一对只差这几个字的文本，并找既有触地又有悬空的图。还要检查最终送入编码器的文本有没有被截断。否则我以为自己在改描述，实际训练看到的输入一直相同。</p>
+        <p>假如库里每一张红围巾都落地，每一张蓝围巾都悬空，那么按颜色预测和按接触词预测，在这批图上都说得通。把「触地」写一百遍也没有添进反例。我会画一个颜色乘接触状态的四格表，找缺少的红色悬空和蓝色触地，再决定要补哪类数据。测试时还得用新的椅子和场景，避免只认出同一组照片。</p>
+        <h2 id="mix">一百张专项图和九百张通用图，怎样才叫各占一半？</h2>
+        <p>设专项组 S 有 100 张，通用组 G 有 900 张，已经去重并按拍摄组留出了验证和测试用图。只看训练池，专项图占 10%。如果把一千张图打乱过一遍，每张恰好看一次，专项组也只贡献一百次出现。</p>
+        <p>现在换成有放回抽样。每次先掷一枚偏硬币，以概率 <i>q</i> 选专项组，再在抽到的组内均匀挑一张。把「落在专项组」和「恰好抽中这张」的概率乘起来，就是一张指定专项图的概率。做 T 次独立抽取，用每次命中的概率相加，得到期望出现次数。</p>
+        <div class="eq">专项单图　P = q / 100　　期望次数 = Tq / 100<br>通用单图　P = (1 − q) / 900　　期望次数 = T(1 − q) / 900</div>
+        <p>固定 T = 1,800。让两个组各占一半，专项图平均每张看 9 次，通用图平均每张看 1 次。这里的 1 次很容易误读。按这个方案，一张指定通用图在一次抽取中没被选到的概率为 1 − 1/1,800，连续 1,800 次都没被选到的概率约为 36.8%。即使期望次数是 1，仍会有不少图一次也没出现。</p>
+        <figure class="try"><figcaption>抽样练习　固定 1,800 次有放回抽取</figcaption>
+        <label for="mix-share">专项组被抽中的概率　<b id="mix-percent">50%</b></label>
+        <input id="mix-share" type="range" min="0" max="100" step="5" value="50">
+        <div class="bars" aria-hidden="true"><i id="mix-bar" style="width:50%"></i></div>
+        <output for="mix-share" id="mix-result">1,800 次中，专项期望 900 次，通用期望 900 次。</output>
+        <dl><dt>专项 · 每张期望出现</dt><dd><b id="special">9.0</b> 次</dd><dt>通用 · 每张期望出现</dt><dd><b id="general">1.0</b> 次</dd><dt>指定通用图一次未出现的概率</dt><dd id="unseen">36.8%</dd></dl>
+        <small>试着把滑块移到 10%。两组单图的期望次数都会变成 1.8。条形左段代表专项组，右段代表通用组。</small></figure>
+        <p>如果采样器要求给每一张图一个相对权重，记为 <i>w</i><sub>S</sub> 和 <i>w</i><sub>G</sub>。组内权重求和后除以总权重，有</p>
+        <div class="eq">q = 100w<sub>S</sub> / (100w<sub>S</sub> + 900w<sub>G</sub>)<br>w<sub>S</sub> / w<sub>G</sub> = 9q / (1 − q)</div>
+        <p>所以 1∶1 的单图权重让专项组占 10%，9∶1 才是两组对半。这里可以对照 <a href="https://docs.pytorch.org/docs/main/data.html#torch.utils.data.WeightedRandomSampler">PyTorch 的加权采样器</a>，输入按样本索引给权重，还要确认是否放回。如果不放回并且把一千张都取完，最终每张仍各出现一次。想做到每个批次严格一半，还得显式地分组组批。独立抽样只约束长期比例。</p>
+        <h2 id="loss">频繁抽中，和抽中时乘一个大数</h2>
+        <p>另一种做法是维持原来的抽法，在算损失时才乘权重。写成式子就知道差异在哪。用 L<sub>S</sub>、L<sub>G</sub> 表示各组在当前参数下的平均损失。希望优化的目标为</p>
+        <div class="eq">J = 0.5L<sub>S</sub> + 0.5L<sub>G</sub></div>
+        <p>按 50% 抽组、直接平均损失是一种估计。若按原始比例 10% 和 90% 抽组，想让每组的期望系数仍是 0.5，就需要 0.1 × 5 = 0.5，0.9 × 5/9 = 0.5。所以专项样本乘 5，通用样本乘 5/9，最后除以批大小。若改成除以当批权重和，就换了估计方式。极端到批大小为 1 时，权重会和自己约掉。</p>
+        <p>拿某个参数的梯度做一次手算。假设在当前点每张专项图的梯度都是 2，通用图都是 0。对半抽时，单次梯度一半是 2，一半是 0，均值 1，方差为 (4 × 0.5) − 1² = 1。按原比例再加权，十分之一抽到 10，其他时候是 0，均值仍是 1，方差却到了 (100 × 0.1) − 1² = 9。两种方法在同一个参数点的平均方向相同，一步步走出的路径就未必相同。</p>
+        <p>还有一种容易重复计算的情况。已经把专项抽样率提到 50%，又沿用上面 5 和 5/9 的损失权重，两组期望系数之比就成了 9∶1。按系数占比看，专项达到 90%。这说的是目标函数里的系数，不能直接叫它「贡献了 90% 的参数更新」，因为各组梯度还有大小和方向。</p>
+        <h2 id="schedule">逐渐增加专项占比，怎样判断有没有用？</h2>
+        <p>这是我在随记里留下的一个问题。可以先把「总共多看了多少专项图」和「什么时候看到它们」拆开。仍用 1,800 次抽取，前后各 900 次。恒定组一直用 50%，递增组先 20% 后 80%，递减组反过来。三个方案专项期望总数相同，都是 900。若要只测顺序，先生成完全相同的一批抽取记录，按固定配额分段重排，连同一张图重复几次也保持一致。</p>
+        <table><thead><tr><th>拿什么去测</th><th>固定什么</th><th>要追查的现象</th></tr></thead><tbody>
+        <tr><td>专项新场景</td><td>第一次见到的椅子和背景，重复相同的触地与悬空要求。</td><td>是否真的听从关系词，还是只记得一个构图？</td></tr>
+        <tr><td>跨主体迁移</td><td>把围巾换成有流苏的披肩，保留一端触地的要求。</td><td>关系是否跟过去？围巾会不会跟着被画回来？</td></tr>
+        <tr><td>通用能力</td><td>与训练主题无关的原有任务，同一预算下和未微调底座比较。</td><td>无关任务的指令通过率、交付率分别变了多少？</td></tr>
+        </tbody></table>
+        <p>比较时还要固定初始权重、标注版本、总更新步数、批大小和学习率曲线，配对重复几组随机种子。若后段学习率很低，晚出现的专项图就处在更小的步长下。先用恒定学习率查顺序，再单独研究它与衰减的组合，解释起来更清楚。</p>
+        <p>我现在能回答「这个配比让每张图平均出现几次」。至于它能否防止通用能力下降，必须等上面三组留出任务给出结果。在那之前，我还想把梯度到底流向哪里弄清楚。<a href="2026-12-17-3.html#gradient">下一篇从两个小矩阵开始算</a>。</p>
+        <p class="source">复算一致率时可对照 <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html">Cohen’s κ 的定义和边际分布</a>。表里的 20 张和配比练习里的 1,000 张是相互独立的教学设定。</p>
+        <a href="#guide-2">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
+<a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
+<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

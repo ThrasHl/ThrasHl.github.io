@@ -1,5 +1,32 @@
 [
   {
+    "title": "好看的图，为什么交不了稿？我怎样搭摄影 Benchmark",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-1.html",
+    "lang": "zh-CN",
+    "categories": [
+      "internship"
+    ]
+  },
+  {
+    "title": "一条围巾该怎么标？从图像描述算到训练配比",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-2.html",
+    "lang": "zh-CN",
+    "categories": [
+      "internship"
+    ]
+  },
+  {
+    "title": "LoRA 到底在学什么？从一次加噪算到第一次更新",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-3.html",
+    "lang": "zh-CN",
+    "categories": [
+      "internship"
+    ]
+  },
+  {
     "title": "着手找日常实习的一些思绪",
     "date": "2026-12-02",
     "url": "posts/2026-12-02-1.html",

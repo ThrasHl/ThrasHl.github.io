@@ -5,7 +5,9 @@
     "url": "posts/2026-12-17-1.html",
     "lang": "zh-CN",
     "categories": [
-      "internship"
+      "Benchmark",
+      "计算美学",
+      "自动生成"
     ]
   },
   {
@@ -14,7 +16,9 @@
     "url": "posts/2026-12-17-2.html",
     "lang": "zh-CN",
     "categories": [
-      "internship"
+      "数据标注",
+      "LoRA",
+      "自动生成"
     ]
   },
   {
@@ -23,16 +27,42 @@
     "url": "posts/2026-12-17-3.html",
     "lang": "zh-CN",
     "categories": [
-      "internship"
+      "LoRA",
+      "自动生成"
     ]
   },
   {
-    "title": "着手找日常实习的一些思绪",
-    "date": "2026-12-02",
-    "url": "posts/2026-12-02-1.html",
+    "title": "初筛通过率变了，先查规则还是先查样本？",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-4.html",
     "lang": "zh-CN",
     "categories": [
-      "internship"
+      "数据标注",
+      "Benchmark",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "均分都是三分，为什么我想找回那十张票？",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-5.html",
+    "lang": "zh-CN",
+    "categories": [
+      "计算美学",
+      "Benchmark",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "画面里的那道光，是谁想出来的？",
+    "date": "2026-12-17",
+    "url": "posts/2026-12-17-6.html",
+    "lang": "zh-CN",
+    "categories": [
+      "提示词增强",
+      "视觉检索",
+      "LoRA",
+      "自动生成"
     ]
   }
 ]

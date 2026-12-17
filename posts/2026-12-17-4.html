@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用一套陶艺练习图算清判定迁移、来源构成和放行风险，看看通过率能回答什么。">
+  <title>初筛通过率变了，先查规则还是先查样本？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-4">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　04 / 06　方法复盘</span>
+        <h1>初筛通过率变了，先查规则还是先查样本？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8">#数据标注</a><a href="../blogs.html?category=Benchmark">#Benchmark</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4" aria-current="page">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>第一次看一批照片的筛选结果，我会先扫一眼通过率。换一批图，数字变了，最自然的反应是回头看规则改了哪一条。可如果规则一字没动，数字照样能从 38% 变成 62%。</p>
+        <p>我想把这个疑问拆开算一次。下面用自拟的陶艺课照片库，所有照片数量、判定和时间都为演算而设。拿纸笔就能重做，不需要有一套正在运行的审核系统。</p>
+        <nav class="contents" id="guide-4" aria-label="本篇目录">
+          <a href="#clay"><span>01</span>准备教人拉坯，哪些照片应该留下？</a>
+          <a href="#pairs"><span>02</span>同一批图换规则，先追那条对角线</a>
+          <a href="#composition"><span>03</span>同样的规则，只换照片来源</a>
+          <a href="#audit"><span>04</span>通过率、漏筛和人工工作量各算各的</a>
+          <a href="#pilot"><span>05</span>只有半天时间，我会怎样试跑</a>
+        </nav>
+        <h2 id="clay">准备教人拉坯，哪些照片应该留下？</h2>
+        <p>假设我要做一套练习，教初学者观察手指怎样改变陶坯的形状。我需要看见手和陶坯接触的位置。成品杯子拍得再漂亮，没有手，也回答不了这个问题。反过来，一张只有手指和泥壁的特写，连杯口都没拍全，却恰好拍到了食指从内侧往外推的动作。</p>
+        <p>第一稿规则只有四个字，「包含陶器」。这会留下大量成品照。第二稿改成「能指出手指和陶坯的接触位置」。我给复核者留三种选择，并要求指出依据。</p>
+        <table><thead><tr><th>决定</th><th>练习中的判断</th><th>后续动作</th></tr></thead><tbody>
+        <tr><td>通过</td><td>能看清手指压在泥壁上的位置，泥壁在接触处发生弯曲。</td><td>交给下一步标注动作方向。</td></tr>
+        <tr><td>筛出</td><td>整幅画面是烧好的杯子，没有手。</td><td>记录缺少动作示范，保留原图供抽查。</td></tr>
+        <tr><td>复核</td><td>有手也有陶坯，但轮盘边缘挡住关节，接触处被水花遮住。</td><td>交给人判断是否还有足够证据。</td></tr>
+        </tbody></table>
+        <p>现在有一张慢快门照片，轮盘转成一圈白线，指尖却清楚地按在泥壁上。要不要加一条「凡有拖影都排除」？我会把规则拿回这堂课上试一遍。若有拖影的位置不影响识别接触点，剔除它就额外替下一道工序做了一个决定。以后想研究转速在画面中怎样表现时，这类例子会先被我清掉。</p>
+        <h2 id="pairs">同一批图换规则，先追那条对角线</h2>
+        <p>给 100 张练习图各跑两遍，按同一张图的编号连接两次决定。行是旧规则，列是新规则。举例说，第一行第二列的 18，表示 18 张从通过变成了筛出。</p>
+        <table><thead><tr><th>旧 ＼ 新</th><th>通过</th><th>筛出</th><th>复核</th><th>旧合计</th></tr></thead><tbody>
+        <tr><td>通过</td><td>38</td><td>18</td><td>4</td><td>60</td></tr>
+        <tr><td>筛出</td><td>3</td><td>20</td><td>2</td><td>25</td></tr>
+        <tr><td>复核</td><td>4</td><td>5</td><td>6</td><td>15</td></tr>
+        <tr><td>新合计</td><td>45</td><td>43</td><td>12</td><td>100</td></tr>
+        </tbody></table>
+        <p>通过数净少 15。只看这个差额，我不知道是哪些图走了。第一行有 18 + 4 = 22 张离开通过区，第一列又有 3 + 4 = 7 张进入，两者相抵才得到 15。再沿对角线把没有改变的图加起来，38 + 20 + 6 = 64。总共有 36 张变了判定。</p>
+        <p>我会优先去看那 3 张由筛出转为通过的照片。如果两条规则构成严格的包含关系，执行也完全准确，新规则不会把原本不合要求的图救回来。现在出现了反向变化，值得逐张检查。是原来把半成品误当成无关照片，还是两次读取了不同裁切？表格告诉我先查哪里，原图和逐次理由才有机会回答原因。</p>
+        <h2 id="composition">同样的规则，只换照片来源</h2>
+        <p>接下来锁定规则。取两个来源，甲是拉坯近景，乙是工作室随拍。设甲每 10 张有 7 张通过，乙每 10 张有 3 张通过。第一批进来 20 张甲、80 张乙，第二批两者对调。试着拖动下面的滑块，看看总通过率会怎样变。</p>
+        <figure class="try"><figcaption>构成练习　每批共 100 张</figcaption>
+        <label for="clay-share">近景数量　<b id="clay-count">20</b> 张</label>
+        <input type="range" id="clay-share" min="0" max="100" step="10" value="20">
+        <div class="bars" aria-hidden="true"><i id="clay-bar" style="width:38%"></i></div>
+        <output id="clay-result" for="clay-share">近景通过 14 张，随拍通过 24 张，合计 38 张。</output>
+        <small>左段是通过的份额。两种来源各自的通过率固定为 70% 和 30%。</small></figure>
+        <p>设近景占比为 w。随机抽一张，通过有两条互斥的路径，抽中近景且通过，或者抽中随拍且通过。两条路径的概率相加，得到</p>
+        <div class="eq">P(通过) = 0.7w + 0.3(1 − w) = 0.3 + 0.4w</div>
+        <p>w 从 0.2 变到 0.8，总通过率就从 0.38 变到 0.62。两次分组内部的表现完全一样。想让两批站到相同的起跑线上，可以事先选定一个共同的构成，例如近景与随拍各一半，再分别代入两批的组内通过率。这个例子里，调整后都是 50%。</p>
+        <p>把它写成通用形式更好用。用 w 表示某来源的份额，r 表示该来源内的通过率，角标 1 和 2 表示批次。把第二批权重乘第一批通过率的和加上再减掉，得到</p>
+        <div class="eq">P₂ − P₁ = ∑ (w₂ − w₁)r₁ + ∑ w₂(r₂ − r₁)</div>
+        <p>第一项问的是保持第一批组内表现、仅换来源比例会怎样。第二项再把每组表现换成第二批的数。这个分解依赖选用的基准。某个来源只有第二批才有，第一批的 r₁ 没有观测值，不能填个零继续算。最好把新增来源单列，并明确共同来源覆盖了多少图。</p>
+        <h2 id="audit">通过率、漏筛和人工工作量各算各的</h2>
+        <p>假设人手只够看 30 张。我如果全部用来看自动程序举手说「拿不准」的图，忙完以后，依然不知道那些很有把握地被放行的图里混进了多少成品杯子。要估计自动放行的风险，必须在通过区内随机抽。要估计误删，还要去筛出区抽。复核队列则用来判断哪里最耗人力。</p>
+        <p>再做一道独立算例。自动通过 600 张，从中简单随机抽 60 张，由人按同一规则复判，发现 3 张不该放行。样本里的混入比例是 3/60 = 5%，据此估计整区约有 30 张。抽到的是样本，不能写成已经定位了 30 张错误。若要问「所有本应筛出的图里有多少被放过」，分母就换成了全库真正不合要求的图，还缺另外两个区的复判结果。</p>
+        <p>最后还有一个计数陷阱。同一张图既无手，又带有占满半幅的说明文字，它只从图库里离开一次。做工作量统计要数图，分析问题分布可以数两条证据。所有原因的比例加起来超过 100%，先查每张是否允许多选。</p>
+        <h2 id="pilot">只有半天时间，我会怎样试跑</h2>
+        <p>我会先找一张应通过的手部特写、一张应筛出的成品照和一张被遮挡的争议图。拿着这三张走完登记、判定、复核、回看原图的全过程。再把争议图换个文件名移到别的文件夹。只靠路径关联的记录此时就会断开。给原始内容留一份校验值，另存当前位置，迁移后可以核对内容是否相同。重新导出或重新压缩会改变字节，视觉近重复仍要另查。</p>
+        <p>做完这一步，我能演示一张图为什么留下，也能说清楚哪些图还没看过。接下来才轮到另一个问题。如果转动的轮盘正是这张照片最有意思的地方，淘汰它到底损失了什么？<a href="2026-12-17-5.html#votes">下一篇从两张均分相同的照片接着算。</a></p>
+        <a href="#guide-4">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4" aria-current="page">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -34,12 +34,18 @@
   <main class="reading-page article-page">
     <article class="post" id="start-3">
       <header class="post-header">
-        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　03 / 03　论文推导与实验设计</span>
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　03 / 06　论文推导与实验设计</span>
         <h1>LoRA 到底在学什么？从一次加噪算到第一次更新</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=LoRA">#LoRA</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
       </header>
-            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
       <div class="post-body" data-post-body>
         <p>一条围巾没按要求垂到地面。把这样的图和描述送进训练，模型究竟在哪一步知道自己画错了？我原来会把这个问题直接接到「怎么调 LoRA」上。等我把一轮训练写到纸上，才发现中间还漏了一个问题，谁来告诉它什么叫错？</p>
         <p>我接触 LoRA 的时间还短。这篇从论文和手算入手，选择一种具体的文生图训练方式来学。文中的矩阵是两三行的小例子，末尾是我想做的实验设计，没有把未跑过的训练写成心得。</p>
@@ -113,9 +119,14 @@
         <p>最终我要并排看三件事。损失下降说明这套训练目标在相应数据上拟合得怎样，双向通过率说明关系词是否管用，<a href="2026-12-17-1.html#denominator">交付率</a>才把版式和编辑选择带回来。就算前两项都改善，流苏触地了却又侵入标题区，编辑照样要退稿。到那时，下一篇就有了具体的问题可写。</p>
         <a href="#guide-3">↑ 回到本篇目录</a>
       </div>
-      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3" aria-current="page">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
     </article>
     <p><a href="../blogs.html">← Back to Blogs</a></p>
   </main>

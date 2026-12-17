@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用静物摄影的短委托，分开测试提示词增强、跨主体风格检索与 LoRA 的效果。">
+  <title>画面里的那道光，是谁想出来的？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-6">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　06 / 06　对照实验设计</span>
+        <h1>画面里的那道光，是谁想出来的？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%8F%90%E7%A4%BA%E8%AF%8D%E5%A2%9E%E5%BC%BA">#提示词增强</a><a href="../blogs.html?category=%E8%A7%86%E8%A7%89%E6%A3%80%E7%B4%A2">#视觉检索</a><a href="../blogs.html?category=LoRA">#LoRA</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6" aria-current="page">06　增强与检索</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>我想拍一只快要消失在夜色里的瓶子。改写器替我加了一句「瓶身与暗墙相接，只让瓶口接住一线光」。图出来了，我很满意。现在要给这套生图系统写评语，能不能说它自己想到了用一道亮边来表现夜色？</p>
+        <p>这个问题让我重新看待提示词增强。程序在生成前多写一句话，后面的测试题就能从「想一个拍法」变成「把指定的拍法做出来」。下面我用自拟的静物委托设计一次对照。所有分数都是为了验算而设，尚未做模型实验。</p>
+        <nav class="contents" id="guide-6" aria-label="本篇目录">
+          <a href="#rewrite"><span>01</span>先把改写前后的句子并排摆好</a>
+          <a href="#reverse"><span>02</span>倒着读一份图注，为什么不会得到唯一的提示词</a>
+          <a href="#retrieve"><span>03</span>找一张像它的图，究竟像在哪里？</a>
+          <a href="#factorial"><span>04</span>增强器和微调一起开，成绩该算给谁？</a>
+          <a href="#change"><span>05</span>换成白瓷以后，再问一次</a>
+        </nav>
+        <h2 id="rewrite">先把改写前后的句子并排摆好</h2>
+        <blockquote>为一篇写闭馆时刻的短文拍一张横版照片。只有一只深色陶瓶，背景也要深。别出现文字。希望瓶子像要消失在夜色里。</blockquote>
+        <p>我会把它抄进第一栏，原样保留。后一栏列出不能碰的条件，横版、一只、深色陶瓶、深背景、无文字。最后才单独写下还留给拍摄者的决定。瓶子在正中还是靠边？能看清整个轮廓，还是只能认出一处？要不要借助环境里的反光？</p>
+        <table><thead><tr><th>版本</th><th>实际送去生成的内容</th><th>多承担了什么工作</th></tr></thead><tbody>
+        <tr><td>原话</td><td>逐字使用上面的委托。</td><td>把如何表现夜色留给后续系统。</td></tr>
+        <tr><td>整理</td><td>横版无字照片，深色背景中只有一只深色陶瓶。表现闭馆时，陶瓶即将没入夜色的感觉。</td><td>重排约束和意图，没有另定光向。</td></tr>
+        <tr><td>设计</td><td>在整理版后增加「让瓶腹与暗墙接近同一明度，只让瓶口接住一线光，仍能辨认出陶瓶」。</td><td>指定遮隐的位置和仍要可见的证据。</td></tr>
+        </tbody></table>
+        <p>只检查有没有擅自加物体还不够。「通透」「大片感」「均匀照亮」看起来都像给画质加分的词，最后一个已经和让瓶腹消失的拍法冲突了。我会给每句新增内容标明来历，是用户说过的、从前文整理出的，还是改写器选择的。删掉第三类，应该还能读出原委托。</p>
+        <h2 id="reverse">倒着读一份图注，为什么不会得到唯一的提示词</h2>
+        <p>看着一张现成照片，我可以先写亮边停在瓶口，再写瓶腹和墙几乎连成一片，最后写我读到的感觉。做摄影方案时，手里先有的恰好是最后那句感受。我得从「消失」想到某种视觉关系，再决定往哪里放光。</p>
+        <p>这条路没有唯一逆解。可以让瓶身并入背景，也可以只让倒影逐渐断开。前者适合完整呈现器物的房间，后者需要可反光的表面。若用户已经写明「粗糙的哑光桌面」，第二条就不能悄悄换成玻璃桌。一个有用的增强器，需要同时知道自己补了什么，也知道什么时候放弃原本很喜欢的一招。</p>
+        <p>如果要准备训练材料，一种练习是用有权使用的照片写一份细致图注，再抽掉拍法细节，得到短委托。训练时让程序从短委托写出可执行方案。这里藏着两个漏洞。其一，若短句里留下了「只有瓶口有光」，练习就泄露了答案。其二，某张照片的详细方案只是一个可行解。用逐字重合率判另一份方案，很容易把另一种有效拍法罚掉。</p>
+        <p>所以我会同时留两套检查。先把增强文本和原始委托逐条比，检查数量、材质和禁令。再把每个方案真正画出来，交给只看过原委托的人判断。前者能抓出「把哑光桌换成玻璃」，后者才能发现「文字写了亮边，图里却是一圈白色描边」。</p>
+        <h2 id="retrieve">找一张像它的图，究竟像在哪里？</h2>
+        <p>从参考图里借拍法时，我会准备一张查询图和三张图库图。查询图是一只深色瓶子，边缘从暗墙里微微露出来。三张图库图分别只改主体、只改拍法、两者都改。下面的表格是一道检索练习，甲乙丙的属性事先给定。</p>
+        <table><thead><tr><th>图库</th><th>画面内容</th><th>同主体</th><th>同拍法</th></tr></thead><tbody>
+        <tr><td>甲</td><td>深色瓶子放在白底上，正面均匀布光。</td><td>是</td><td>否</td></tr>
+        <tr><td>乙</td><td>一把深色木椅融入暗墙，只露出椅背细窄的反光。</td><td>否</td><td>是</td></tr>
+        <tr><td>丙</td><td>白底上均匀布光的木椅。</td><td>否</td><td>否</td></tr>
+        </tbody></table>
+        <p>找同类物品，我希望先看到甲。找照明方案，我希望先看到乙。如果检索器只能吐出一个相似度，最好先告诉我它优先看什么。为此我给三个对象手填两列演示分数，一列表示主体接近程度 C，一列表示拍法接近程度 S。甲是 (0.9, 0.2)，乙是 (0.2, 0.9)，丙是 (0.1, 0.1)。</p>
+        <div class="eq">综合分 = λC + (1 − λ)S</div>
+        <figure class="try"><figcaption>检索练习　给「找同款」和「借拍法」不同权重</figcaption>
+        <label for="content-weight">主体权重 λ　<b id="content-value">0.30</b></label>
+        <input type="range" id="content-weight" min="0" max="100" step="5" value="30">
+        <output id="search-result" for="content-weight">甲 0.410，乙 0.690，丙 0.100。乙排在最前。</output>
+        <small>两列分数均为自设，未调用检索模型。移动滑块只改变参考图的用途。</small></figure>
+        <p>甲与乙相减，差为 1.4λ − 0.7。λ 大于 0.5 甲领先，小于 0.5 乙领先。恰好对半时两张并列。实际特征的两种相似度即使都落在零到一之间，也未必有相同的刻度，要先用人标过的图对检查排序。这里手填数字，只为把「相似」这个词里藏的偏好摊开。</p>
+        <p>如果图像和图注都要参与分组，我会分别用原图、只写物体的句子、只写光线关系的句子去检索，比较各自前几位返回了什么。把同一原片的裁切和翻拍留在同一边，另留整类没见过的主体作测试。若检索前五张里有三张主体不同且拍法正确，这次查询的前五项命中比例为 3/5。要衡量漏掉多少合适参考图，还得知道图库里符合条件的一共有多少。</p>
+        <h2 id="factorial">增强器和微调一起开，成绩该算给谁？</h2>
+        <p>接下来保留原话版和设计版。每道题先生成一次设计文本并锁定，它要原样喂给两种模型状态。每组用相同题目、输出预算、种子列表和选片办法。评审看原始要求与匿名成图。假设每种条件各有 40 份委托，每份只交一张。</p>
+        <table><thead><tr><th>固定同一底座</th><th>原话</th><th>设计版</th></tr></thead><tbody>
+        <tr><td>不加载 LoRA</td><td>16 / 40 = 40%</td><td>24 / 40 = 60%</td></tr>
+        <tr><td>加载同一份 LoRA</td><td>20 / 40 = 50%</td><td>25 / 40 = 62.5%</td></tr>
+        </tbody></table>
+        <p>从左上到右下，交付率高了 22.5 个百分点。但从左往右各看一次，设计版在底座上增加 20 个百分点，在加载 LoRA 后只增加 12.5 个百分点。把两段差再相减，得到这张表在交付率尺度上的交互项。</p>
+        <div class="eq">(62.5% − 50%) − (60% − 40%) = −7.5 个百分点</div>
+        <p>也可以竖着读。原话下加载 LoRA 多了 10 个百分点，设计版下只多 2.5 个百分点。两种算法得到相同的差。它提示我两个改动的收益没有简单相加。它不能告诉我内部机制，更不够证明两者互相妨碍。要找原因，先查是哪几题两种改动都救得回来，哪几题改写后反而违约，并把不同重复运行的波动报出来。</p>
+        <p>要进一步分清是表述更清楚还是摄影方案起作用，就把开头的整理版加回来。若某个服务还有无法关闭或查证的自动改写，也要把它算进被测系统，结论止于能观察到的输入输出。</p>
+        <h2 id="change">换成白瓷以后，再问一次</h2>
+        <p>我给自己留的最后一道题是，把瓶子换成白瓷，墙仍要深色，愿望仍是「像要消失」。继续套用把瓶腹压成暗墙颜色的句子，很容易连白瓷本来的样子一块儿丢掉。另一种办法是缩小受光范围，同时在一小块亮面里保住白瓷釉色。这个方案也要等出图才能判断。</p>
+        <p>复盘时我会按顺序找第一个出错的地方。参考图库找回来的是同款瓶子，还是合适的拍法？增强器有没有牺牲白瓷这个要求？生成器有没有做到它写的局部受光？即使都做到了，读者有没有读到闭馆的感觉？</p>
+        <p>回到开头，那道亮边是改写器写进去的。成片证明了这次组合可以把方案落地。若想知道底座自己会想出什么，我还得把那句话拿走，再用<a href="2026-12-17-1.html#ability">相同的评测委托</a>重做一次。</p>
+        <a href="#guide-6">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6" aria-current="page">06　增强与检索</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

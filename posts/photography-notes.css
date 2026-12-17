@@ -17,6 +17,15 @@
 .series a { color: #a3ddd6; }
 .series a[aria-current] { color: #f3d098; font-weight: 600; }
 .series a:hover { text-decoration: underline; }
+.series { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.topics { display: flex; gap: 7px 12px; flex-wrap: wrap; font-size: 13px; }
+.topics a { color: #edc996; text-decoration: none; }
+.topics a:hover { text-decoration: underline; }
+.study { display: block; width: 100%; margin-bottom: 15px; }
+.histogram, .starscale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4%; text-align: center; }
+.histogram { height: 110px; align-items: end; border-bottom: 1px solid #bf9f73; }
+.histogram i { background: #86c8bc; border-radius: 4px 4px 0 0; }
+.starscale { font-size: 13px; color: #dbc298; }
 .contents { display: grid; gap: 6px; border-left: 2px solid #daae69; padding: 0 0 0 16px; margin: 28px 0; }
 .contents a { text-decoration: none; }
 .contents span { display: inline-block; width: 2em; color: #d3bc96; font-variant-numeric: tabular-nums; }
@@ -56,7 +65,7 @@ summary { color: #a0e0d5; cursor: pointer; }
   .eq, .try, .pipeline, details { padding: 12px; }
   .eq { font-size: 1em; }
   .poll, .spreads { grid-template-columns: 1fr; }
-  .series { gap: 8px 12px; font-size: 13px; }
+  .series { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; font-size: 13px; }
   .post-body h2 { font-size: 1.21em; }
   .post-body ol, .post-body ul { padding-left: 1.36em; }
 }

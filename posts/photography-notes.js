@@ -40,4 +40,37 @@
     byId('rank-ratio').textContent = (100 * count / (4096 ** 2)).toFixed(3) + '%';
     byId('rank-bar').style.width = (rank / 2048 * 100) + '%';
   });
+  bind(['clay-share'], () => {
+    const close = Number(byId('clay-share').value);
+    const a = close * 7 / 10;
+    const b = (100 - close) * 3 / 10;
+    byId('clay-count').textContent = close;
+    byId('clay-bar').style.width = (a + b) + '%';
+    byId('clay-result').textContent = `近景通过 ${a} 张，随拍通过 ${b} 张，合计 ${a + b} 张。`;
+  });
+  bind(['light-shift'], () => {
+    const gap = Number(byId('light-shift').value);
+    byId('patch-light').setAttribute('x', 82 - gap);
+    byId('light-gap').textContent = gap;
+    byId('light-result').textContent = gap === 0
+      ? '瓶身左侧紧邻的一列是亮墙，灰度编码差为 153。'
+      : '瓶身左侧紧邻的一列是暗墙，灰度编码差为 17。';
+  });
+  bind(['spread-level'], () => {
+    const distance = Number(byId('spread-level').value);
+    const votes = [3 - distance, 3 - distance, 3, 3 + distance, 3 + distance];
+    byId('spread-value').textContent = distance;
+    document.querySelectorAll('.histogram i').forEach((bar, i) => {
+      bar.style.height = (votes.filter(v => v === i + 1).length * 20) + '%';
+    });
+    byId('spread-result').textContent = `乙的五票为 ${votes.join('、')}。均值 3，方差 ${4 * distance ** 2 / 5}。`;
+  });
+  bind(['content-weight'], () => {
+    const pct = Number(byId('content-weight').value);
+    byId('content-value').textContent = (pct / 100).toFixed(2);
+    const a = ((200 + 7 * pct) / 1000).toFixed(3);
+    const b = ((900 - 7 * pct) / 1000).toFixed(3);
+    const ranking = pct === 50 ? '甲乙并列第一。' : (pct > 50 ? '甲' : '乙') + '排在最前。';
+    byId('search-result').textContent = `甲 ${a}，乙 ${b}，丙 0.100。${ranking}`;
+  });
 })();

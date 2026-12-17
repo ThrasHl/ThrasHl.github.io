@@ -34,16 +34,22 @@
   <main class="reading-page article-page">
     <article class="post" id="start-1">
       <header class="post-header">
-        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　01 / 03　框架搭建记录</span>
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　01 / 06　框架搭建记录</span>
         <h1>好看的图，为什么交不了稿？我怎样搭摄影 Benchmark</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=Benchmark">#Benchmark</a><a href="../blogs.html?category=%E8%AE%A1%E7%AE%97%E7%BE%8E%E5%AD%A6">#计算美学</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
       </header>
-            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
       <div class="post-body" data-post-body>
         <p>假如杂志编辑说，两张照片里我更喜欢左边的，但明天交稿我会用右边的。那左边这张到底算赢了还是输了？我想搭一个评价生图模型的 Benchmark 时，最先卡住的就是这句话里的两个动词。</p>
         <p>我起初的想法挺直接。要看一个模型在时尚摄影上有没有更好的审美，自己搭个专项测试，比一比得分。写到「评分标准」的时候，问题又绕回来了。我得先知道什么样的表现值得多给一分，才能解释分高意味着什么。给测试取一个很大的名字，解决不了这件事。</p>
-        <p>这次实习里，我做到了调研和搭建评测框架这一步。下面用一条自拟委托把框架走一遍。示意图、票数和算例都是为讲清方法而构造的，题库和裁判还要经过实测。</p>
+        <p>这篇记录我调研和搭建评测框架的过程。下面用一条自拟委托把框架走一遍。示意图、票数和算例都是为讲清方法而构造的，题库和裁判还要经过实测。</p>
         <nav class="contents" id="guide-1" aria-label="本篇目录">
         <a href="#brief"><span>01</span>把两张图放回版面里</a>
         <a href="#ability"><span>02</span>谁决定怎么拍，题目就测到了谁的能力</a>
@@ -141,7 +147,7 @@
         <p>如果我今天要给二十个版面交稿，乙多交三张。如果我要研究两者在同样的合格题上谁更受欢迎，这张表根本答不了。甲通过的十题和乙通过的十八题难度未必相同。要取双方都合格的题，匿名成对评，再把交集占全部题的比例列出来。某一方一题也没过时，交付率是零，合格后的采用率没有定义。</p>
         <p>把预算改成每题出四张，还要另开三行。八十张里多少张合格，二十题里多少题至少有一张合格，二十次实际选片有多少次交出了合格图。第二行和第三行之差，就是明明有合格图却选丢了的题数占比。只有四次独立且各自成功率同为 <i>p</i> 时，至少一次成功的概率才是 1 − (1 − <i>p</i>)⁴，因为四次全失败的概率是 (1 − <i>p</i>)⁴。真实同题出图共享难点，直接数题更稳妥。</p>
         <h2 id="swap">裁判连选两次左边，到底投给了谁？</h2>
-        <p>我在复盘评测时最想保留的是原始票。把甲乙换位后，裁判两次都点左边，汇总程序要是写成「平局」，就会把一次前后冲突解释成两张一样好。下面可以自己投两次，看看哪一列发生了变化。</p>
+        <p>我会把每一次判断的原始票都留下来。把甲乙换位后，裁判两次都点左边，汇总程序要是写成「平局」，就会把一次前后冲突解释成两张一样好。下面可以自己投两次，看看哪一列发生了变化。</p>
         <figure class="try"><figcaption>换位练习　改一张票，看图号怎样变</figcaption><div class="poll"><label>第一轮　左甲，右乙<select id="first-vote"><option value="甲">选左</option><option value="乙">选右</option><option value="都能用">都能用</option><option value="都不用">都不用</option><option value="无法判断">无法判断</option></select></label><label>第二轮　左乙，右甲<select id="second-vote"><option value="乙">选左</option><option value="甲">选右</option><option value="都能用">都能用</option><option value="都不用">都不用</option><option value="无法判断">无法判断</option></select></label></div>
             <output id="vote-result" for="first-vote second-vote">第一轮选「甲」，第二轮选「乙」。两轮选中了不同的图。这是换位冲突，不能登记为两张同样好。</output></figure>
         <p>正式统计时，把每一轮的左右选择还原到图号。只在两轮都明确选了单张的图对里，计算两次选中同图的比例。比如 12 对里有 8 对两次都明确选择，其中 6 对一致，报告一致率 6/8 和覆盖率 8/12。另 4 对保留原始组合，区分两张都行、都不行、信息不足。连选左边只是一次冲突的证据。要查位置偏差，还得随机安排初始位置，分开统计连续选左、连续选右的次数，并用同顺序重测估计裁判本身的波动。</p>
@@ -152,9 +158,14 @@
         <p>下一次用这套框架时，我会先拿一条委托、一对图、两种顺序走完整个记录流程。等我能从一项失败率倒查到具体哪张图、哪条要求、哪一票，再去扩题。至于训练时怎样把「围巾落地」和「匆忙」写进数据，我把这两个词留给了<a href="2026-12-17-2.html#protocol">下一篇的标注练习</a>。</p>
         <a href="#guide-1">↑ 回到本篇目录</a>
       </div>
-      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1" aria-current="page">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
     </article>
     <p><a href="../blogs.html">← Back to Blogs</a></p>
   </main>

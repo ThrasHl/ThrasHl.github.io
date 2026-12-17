@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="挪动一块亮斑，改变五张评分，动手检验计算美学里被平均值藏起来的差异。">
+  <title>均分都是三分，为什么我想找回那十张票？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="photography-notes.css">
+  <script src="photography-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-5">
+      <header class="post-header">
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　05 / 06　交互练习</span>
+        <h1>均分都是三分，为什么我想找回那十张票？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E8%AE%A1%E7%AE%97%E7%BE%8E%E5%AD%A6">#计算美学</a><a href="../blogs.html?category=Benchmark">#Benchmark</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5" aria-current="page">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>有两张照片，五个人打完分，平均都是三分。编辑只剩一个版面。我想象自己拿着这张表去开会，第一件事大概是找回刚才被我求平均的那十张票。</p>
+        <p>今天学计算美学，我最想弄清楚的是，一张图里的明暗关系、一个人打出的分、最后有没有人愿意用图，中间隔了哪些判断。以下用自绘示意和虚构投票来做练习。</p>
+        <nav class="contents" id="guide-5" aria-label="本篇目录">
+          <a href="#edge"><span>01</span>先做一个不改颜色的实验</a>
+          <a href="#intent"><span>02</span>我需要的是瓶形，还是一种慢慢消失的感觉？</a>
+          <a href="#votes"><span>03</span>两张均分相同的照片</a>
+          <a href="#hardset"><span>04</span>如果只拿大家意见一致的图考试</a>
+          <a href="#cost"><span>05</span>一轮盲评需要几个人，几天？</a>
+        </nav>
+        <h2 id="edge">先做一个不改颜色的实验</h2>
+        <p>设想一只深色陶瓶站在展台上。墙面上有一块矩形亮斑。灯的颜色不变，照亮的墙面面积也不变。把亮斑移到瓶身旁边，停一下，再把它移远。试着只看瓶子左边那截笔直的边。</p>
+        <figure class="try"><figcaption>明暗练习　移动墙上的亮斑</figcaption>
+        <svg class="study" viewBox="0 0 360 190" role="img" aria-label="瓶身与深灰墙接近，浅灰亮斑水平移动，最右端与瓶身左边缘相接">
+        <rect width="360" height="190" fill="#444"/>
+        <rect x="82" y="72" width="68" height="80" id="patch-light" fill="#ccc"/>
+        <rect y="168" width="360" height="22" fill="#95928c"/>
+        <ellipse cx="207" cy="171" rx="83" ry="6" fill="#65635e"/>
+        <path d="M174 30H210V52C210 61 234 61 234 76V161Q234 171 224 171H160Q150 171 150 161V76C150 61 174 61 174 52Z" fill="#333"/>
+        <ellipse cx="192" cy="30" rx="18" ry="3" fill="#93908b"/>
+        <ellipse cx="192" cy="30" rx="15" ry="1.7" fill="#252525"/>
+        </svg>
+        <label for="light-shift">亮斑与瓶身的间隔　<b id="light-gap">0</b> 格</label>
+        <input type="range" id="light-shift" min="0" max="72" value="0" step="1">
+        <output id="light-result" for="light-shift">瓶身左侧紧邻的一列是亮墙，灰度编码差为 153。</output>
+        <small>按图形坐标计算相邻两列的灰度编码差。屏幕缩放会改变实际显示的像素，这里没有测量人眼感受到的亮度。</small></figure>
+        <p>取穿过瓶肚的一条水平线。瓶身是 51，暗墙是 68，亮斑是 204。这三个数是 0 到 255 的灰度编码。用两侧之差的绝对值来描述这条边，亮斑贴住时是 |204 − 51| = 153，远离后是 |68 − 51| = 17。</p>
+        <p>整张图里各种颜色各占多少面积没有变。只把相同的颜色计数交给一个程序，它就没办法分清两幅图。只要再告诉它「哪些位置互相挨着」，差别就出现了。反过来，亮斑挪开一格和挪开七十格，紧贴瓶边的那一列已经都变成暗墙，公式给出同一个 17。人看整幅图仍然看得出区别。刚才有用的量，现在又不够了。</p>
+        <h2 id="intent">我需要的是瓶形，还是一种慢慢消失的感觉？</h2>
+        <p>如果委托是给陶器目录拍摄，让读者看清直筒与收肩的交界，我会先看瓶肩能否一眼读出来。如果委托是给夜间闭馆写一张插图，我反倒愿意看看瓶身渐渐并入暗处，只留一道瓶口的版本。同样一个局部差值，两个用途给它的权重可以完全不同。</p>
+        <p>我会先隐藏题目，让读者指出第一眼看见哪里。记录完再出示其中一份委托，请他决定是否采用，并在图上指出原因。这样，第一问测到的是自发注意到的细节，第二问才有任务背景。若先告诉他我正在研究瓶肩，他从第一秒起就知道该找哪条边了。</p>
+        <p>「少即是多」也可以这样问。删掉展台上的一张小票后，瓶子是否更快被看见？读者还能否联想到闭馆前刚有访客离开？停留十秒后，他又愿意讲哪些细节？三个答案可以同时是「更快」「更难」「更少」。省下来的视觉干扰也可能是丢掉的叙事线索。</p>
+        <h2 id="votes">两张均分相同的照片</h2>
+        <p>今天读到 <a href="https://research.google/pubs/nima-neural-image-assessment/">NIMA</a> 的评分分布思路。借用保留整张分布的做法，把练习缩到一至五星。我会把评审与他的每一票对应保存，下面只展示去掉身份的两组数。</p>
+        <table><thead><tr><th>照片</th><th>五张票</th><th>均值</th><th>至少四星</th></tr></thead><tbody>
+        <tr><td>甲</td><td>3、3、3、3、3</td><td>3</td><td>0/5</td></tr>
+        <tr><td>乙</td><td>1、1、3、5、5</td><td>3</td><td>2/5</td></tr>
+        </tbody></table>
+        <p>先把五档评分暂按等距数字处理。每档的票数除以总票数记作 p<sub>k</sub>。均值是各档分值乘所占比例再求和。想知道意见散得多远，可以算各票与均值的距离平方，再取平均。</p>
+        <div class="eq">μ = ∑ k p<sub>k</sub><br>σ² = ∑ (k − μ)² p<sub>k</sub></div>
+        <p>甲的方差为 0。乙有四票离均值两分，一票刚好在均值，方差为 (4 + 4 + 0 + 4 + 4) / 5 = 3.2。这里描述的是眼前这五票，用 5 作分母。若觉得一星到二星和四星到五星之间的心理距离无法比较，最诚实的记录仍是各档原票。</p>
+        <figure class="try"><figcaption>投票练习　让两端的评分一起靠近中间</figcaption>
+        <label for="spread-level">距三分最远的票相差　<b id="spread-value">2</b> 分</label>
+        <input id="spread-level" type="range" min="0" max="2" step="1" value="2">
+        <div class="histogram" aria-hidden="true"><i style="height:40%"></i><i></i><i style="height:20%"></i><i></i><i style="height:40%"></i></div>
+        <div class="starscale" aria-hidden="true"><span>1 星</span><span>2 星</span><span>3 星</span><span>4 星</span><span>5 星</span></div>
+        <output id="spread-result" for="spread-level">乙的五票为 1、1、3、5、5。均值 3，方差 3.2。</output></figure>
+        <p>现在换一种问法。要把乙的五张票逐张搬到甲的分布，每移动一颗星付一份代价，平均要付多少？两个一星各上移两格，两个五星各下移两格，总共移动八格，平均每票 1.6 格。把乙改成 2、2、3、4、4，均值仍为 3，平均只搬 0.8 格。这个小例子给了我一个直觉，评价两组有序评分的差距，要看有多少票落错位置，也要看错了多远。</p>
+        <p>我仍不敢说乙更有创造力。两位给五星的人偏爱的可能是完全不同的细节。要验证「存在一群稳定喜欢这种拍法的人」，先在一组照片上记录匿名评审的选择，再看他们在未见过的同类作品里会不会重现这个偏好。只保存每张图的直方图，下一次就认不出是哪两位了。</p>
+        <h2 id="hardset">如果只拿大家意见一致的图考试</h2>
+        <p>试想有个裁判专门挑画面更清楚的那张。把断裂的轮廓、缺失的主体和失焦的照片放进考试，它很容易答对。把两张都拍清楚、构图却有细微差别的图放进去，这条捷径就失效了。最后剩下的一组更有意思，几位读者都看见了同一个细节，对它值不值得留下却各执一词。</p>
+        <p>我会把基础错误、常见委托、双方都合格的困难比较、合理争议分开记。第一组看裁判能否发现错，第二组看日常交付，第三组看细微选择，第四组先保存分歧和理由。删去第四组以后算出的一致率，只能描述留下的题。想知道多少难题被删掉，还得一起报告每组题数和入选标准。</p>
+        <h2 id="cost">一轮盲评需要几个人，几天？</h2>
+        <p>我原先想直接找一个公开评测的耗时当参照。后来发现，收票历时四天和评审投入四个人日，连单位都不同。于是先从一个最小的工作量模型算起。</p>
+        <p>设有 Q 道题，每题 R 个重复图对，每对做 O 种排列，每种排列由 J 人独立评，每次用 m 分钟。全部看完的评审人时为</p>
+        <div class="eq">H = Q × R × O × J × m / 60</div>
+        <p>取 12 题、每题两对、左右各呈现一次、每次三人、每人每票两分钟。一共 144 票，288 分钟，即 4.8 人时。若只有三位评审，每人每天能拿出一小时，均分后每人用 1.6 小时，需要跨两个工作日。换位时同一人会记住前一轮，若要查同一人的前后一致性，可以分场次混入别的题。若改由不同人评两种顺序，只能比较两组的总体偏好。</p>
+        <p>出题、校准、出图、返工、处理分歧和最后写报告都还没进这个乘法。最短的一轮演示，我会拿一对图，让别人从总分点回某一票，再根据那一票找回具体哪段瓶肩。能走通这条路，才值得扩大题量。至于那一块亮斑最初是谁决定加上去的，就要回到<a href="2026-12-17-6.html#rewrite">提示词改写之前</a>。</p>
+        <a href="#guide-5">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5" aria-current="page">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

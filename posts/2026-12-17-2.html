@@ -34,15 +34,21 @@
   <main class="reading-page article-page">
     <article class="post" id="start-2">
       <header class="post-header">
-        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　02 / 03　原理学习与手算</span>
+        <time datetime="2026-12-17">2026-12-17</time><span class="phase">摄影生成笔记　02 / 06　原理学习与手算</span>
         <h1>一条围巾该怎么标？从图像描述算到训练配比</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8">#数据标注</a><a href="../blogs.html?category=LoRA">#LoRA</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
       </header>
-            <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
       <div class="post-body" data-post-body>
         <p>「一条红围巾从椅面垂下来，流苏碰到了地板。主人走得很匆忙。」如果拿这两句话给一张照片做标注，我会留下第一句。第二句我也舍不得删，但得先想清楚该把它放在哪儿。</p>
-        <p>开始接触 LoRA 时，我只知道训练前有标注、配比这几件事。看到「短标注」三个字，我的第一反应是，到底该写多少个字？后来发现，同样删掉六个字，删去「流苏碰到地板」和删去「走得很匆忙」，留给模型的线索完全不同。</p>
+        <p>开始接触 LoRA 时，我只知道训练前有标注、配比这几件事。看到「短标注」三个字，我的第一反应是，到底该写多少个字？后来发现，同样删掉一个短语，删去「流苏碰到地板」和删去「走得很匆忙」，留给模型的线索完全不同。</p>
         <p>这一篇是我给自己补的基础课。下面另拟一套小规则，用虚构样本算训练时每张图片会出现几次。它能在纸上检验一个配比的含义，至于哪种写法能改善成片，要等对照实验。</p>
         <nav class="contents" id="guide-2" aria-label="本篇目录">
         <a href="#protocol"><span>01</span>一张照片，我愿意给哪句话签字</a>
@@ -113,7 +119,7 @@
         <p>拿某个参数的梯度做一次手算。假设在当前点每张专项图的梯度都是 2，通用图都是 0。对半抽时，单次梯度一半是 2，一半是 0，均值 1，方差为 (4 × 0.5) − 1² = 1。按原比例再加权，十分之一抽到 10，其他时候是 0，均值仍是 1，方差却到了 (100 × 0.1) − 1² = 9。两种方法在同一个参数点的平均方向相同，一步步走出的路径就未必相同。</p>
         <p>还有一种容易重复计算的情况。已经把专项抽样率提到 50%，又沿用上面 5 和 5/9 的损失权重，两组期望系数之比就成了 9∶1。按系数占比看，专项达到 90%。这说的是目标函数里的系数，不能直接叫它「贡献了 90% 的参数更新」，因为各组梯度还有大小和方向。</p>
         <h2 id="schedule">逐渐增加专项占比，怎样判断有没有用？</h2>
-        <p>这是我在随记里留下的一个问题。可以先把「总共多看了多少专项图」和「什么时候看到它们」拆开。仍用 1,800 次抽取，前后各 900 次。恒定组一直用 50%，递增组先 20% 后 80%，递减组反过来。三个方案专项期望总数相同，都是 900。若要只测顺序，先生成完全相同的一批抽取记录，按固定配额分段重排，连同一张图重复几次也保持一致。</p>
+        <p>要弄清这个问题，可以先把「总共多看了多少专项图」和「什么时候看到它们」拆开。仍用 1,800 次抽取，前后各 900 次。恒定组一直用 50%，递增组先 20% 后 80%，递减组反过来。三个方案专项期望总数相同，都是 900。若要只测顺序，先生成完全相同的一批抽取记录，按固定配额分段重排，连同一张图重复几次也保持一致。</p>
         <table><thead><tr><th>拿什么去测</th><th>固定什么</th><th>要追查的现象</th></tr></thead><tbody>
         <tr><td>专项新场景</td><td>第一次见到的椅子和背景，重复相同的触地与悬空要求。</td><td>是否真的听从关系词，还是只记得一个构图？</td></tr>
         <tr><td>跨主体迁移</td><td>把围巾换成有流苏的披肩，保留一端触地的要求。</td><td>关系是否跟过去？围巾会不会跟着被画回来？</td></tr>
@@ -124,9 +130,14 @@
         <p class="source">复算一致率时可对照 <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html">Cohen’s κ 的定义和边际分布</a>。表里的 20 张和配比练习里的 1,000 张是相互独立的教学设定。</p>
         <a href="#guide-2">↑ 回到本篇目录</a>
       </div>
-      <nav class="series" aria-label="摄影生成学习笔记"><a href="2026-12-17-1.html#start-1">01　评测框架</a>
-<a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
-<a href="2026-12-17-3.html#start-3">03　LoRA 微调</a></nav>
+      <nav class="series" aria-label="摄影生成学习笔记">
+        <a href="2026-12-17-1.html#start-1">01　评测框架</a>
+        <a href="2026-12-17-2.html#start-2" aria-current="page">02　标注与配比</a>
+        <a href="2026-12-17-3.html#start-3">03　LoRA 微调</a>
+        <a href="2026-12-17-4.html#start-4">04　初筛与抽样</a>
+        <a href="2026-12-17-5.html#start-5">05　计算美学</a>
+        <a href="2026-12-17-6.html#start-6">06　增强与检索</a>
+      </nav>
     </article>
     <p><a href="../blogs.html">← Back to Blogs</a></p>
   </main>

@@ -1,6 +1,30 @@
 [
   {
-    "id": "internship",
-    "name": "internship"
+    "id": "Benchmark",
+    "name": "Benchmark"
+  },
+  {
+    "id": "数据标注",
+    "name": "数据标注"
+  },
+  {
+    "id": "LoRA",
+    "name": "LoRA"
+  },
+  {
+    "id": "计算美学",
+    "name": "计算美学"
+  },
+  {
+    "id": "提示词增强",
+    "name": "提示词增强"
+  },
+  {
+    "id": "视觉检索",
+    "name": "视觉检索"
+  },
+  {
+    "id": "自动生成",
+    "name": "自动生成"
   }
 ]

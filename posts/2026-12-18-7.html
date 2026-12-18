@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用一条可运行的 SQL 解释文件去重、收件记录、副本核验与跨批次查图。">
+  <title>收了六份照片，为什么查出七行还漏了一张？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="album-notes.css">
+  <script src="album-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums" id="album-7">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">陶艺社的照片库　01 / 03</span>
+        <h1>收了六份照片，为什么查出七行还漏了一张？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%9B%BE%E5%83%8F%E6%95%B0%E6%8D%AE%E9%9B%86">#图像数据集</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7" aria-current="page">01　建库</a>
+        <a href="2026-12-18-8.html#album-8">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9">03　聚类</a></nav>
+      <div class="post-body" data-post-body>
+        <p>陶艺社要办展览。我把两次收来的照片放在一起，目录里有六个文件，查重以后只剩四份内容。等我把存放位置也查出来，结果竟然有七行。更麻烦的是，有一张照片根本没传上去。</p>
+        <p>我在学数据库时，最先想弄清楚的是“内容”和“来源”究竟差在哪里。这个例子把上传、去重和一次查错放在同一张纸上。陶艺社、文件代号和数字都是为这组练习编的，后面可以直接用 SQL 重算。</p>
+        <nav class="contents" id="album-toc-7" aria-label="本篇目录"><a href="#copies"><span>01</span>两张照片能不能删掉一张</a>
+          <a href="#schema"><span>02</span>先说清每行记录一件什么事</a>
+          <a href="#join"><span>03</span>七行查询结果里，哪张图失踪了</a>
+          <a href="#sql"><span>04</span>把漏掉的 C 查出来</a>
+          <a href="#storage"><span>05</span>一张图写进数据库之前，文件去了哪里</a>
+          <a href="#capacity"><span>06</span>一万条记录要留多大空间</a></nav>
+        <h2 id="copies">两张照片能不能删掉一张</h2>
+        <p>春季活动收来一张白瓷壶的正面照。秋季做海报，又有人把它改名发了一遍。第二个文件也有用处，编辑要知道它进入过哪次征集，还要查这次投稿附带的说明。两次提交的记录都得留下，原图可以合用一份。</p>
+        <table><thead><tr><th scope="col">收件编号</th><th scope="col">征集</th><th scope="col">提交的文件名</th><th scope="col">内容代号</th></tr></thead><tbody><tr><td>1</td><td>春季</td><td>白壶正面.jpg</td><td>A</td></tr><tr><td>2</td><td>春季</td><td>窑门.jpg</td><td>B</td></tr><tr><td>3</td><td>春季</td><td>修坯.jpg</td><td>C</td></tr><tr><td>4</td><td>秋季</td><td>封面选图.jpg</td><td>A</td></tr><tr><td>5</td><td>秋季</td><td>窑火.jpg</td><td>D</td></tr><tr><td>6</td><td>秋季</td><td>窑火备选.jpg</td><td>D</td></tr></tbody></table>
+        <p>这里的 A 到 D 是文件内容的简写。实际做精确去重时，我会逐块读取原文件的全部字节，计算完整的 SHA-256 摘要，同时保存字节数。相同文件换个名字，摘要不变。把照片重新导出一次，即使肉眼看不出区别，元数据和压缩结果也能改变。若摘要相同而大小等记录互相矛盾，就保留原件并逐字节复核。</p>
+        <p>这个条件也解释了为什么不能用照片里的物体做主键。“同一把壶”可以拍出许多张照片，同一张底片又可以导出许多文件。要找同一件作品，得另记作品身份。要在很多相近的拍法里选一张，还得去看构图和用光。</p>
+        <h2 id="schema">先说清每行记录一件什么事</h2>
+        <p>我给这个例子画了三张表。第一张每行登记一份内容。第二张每行登记一次收件，收件号能定位是哪次提交。第三张每行登记一个实际存放的副本，包括存放位置、用途和最近一次核验结果。</p>
+        <figure class="route-map"><figcaption>一份内容牵出两段历史</figcaption><div>春季收件 1、秋季收件 4</div><i aria-hidden="true">↓</i><div>都指向内容 A</div><i aria-hidden="true">↓</i><div>主副本存放点有一份 A，独立备份里还有一份 A</div></figure>
+        <p>主键负责让一行能被准确指认。外键允许收件表里的许多行指向同一行内容，也能拦住指向不存在内容的记录。若同一个批次不允许重复登记同一路径，可以再给“批次与相对路径”这个组合加唯一约束。数据库怎样处理这些关系，可查 <a href="https://www.postgresql.org/docs/17/ddl-constraints.html">PostgreSQL 的约束说明</a>。</p>
+        <p>假设收件 1 被选去做海报，收件 4 因为重复提交没有入选。如果把“入选”直接写在内容 A 上，两条记录里总有一条会失真。更稳妥的做法是把选择结果挂到这次收件和这轮征集上。下一轮改选时留下新决定，往后还能还原编辑为什么用过它。</p>
+        <p>还有一个容易省掉的字段。春季目录叫“摄影小组”，秋季目录叫“校刊编辑部”。我可以据此检索不同批次中的投稿分组。要给展签署名，还得核对是谁拍的。两人同名时，要靠各自的作者编号区分。有人合作拍摄时，一张照片也能对应多位作者。</p>
+        <h2 id="join">七行查询结果里，哪张图失踪了</h2>
+        <p>现在只把可读取的副本登记进来。A 有主副本和备份，B、D 各有一份主副本，C 还没传完。给每条收件找所有匹配的副本，相当于在同一内容下把左右两边的行两两配对。</p>
+        <table><thead><tr><th scope="col">内容</th><th scope="col">收件数</th><th scope="col">副本数</th><th scope="col">匹配出来的行</th></tr></thead><tbody><tr><td>A</td><td>2</td><td>2</td><td>4</td></tr><tr><td>B</td><td>1</td><td>1</td><td>1</td></tr><tr><td>C</td><td>1</td><td>0</td><td>0</td></tr><tr><td>D</td><td>2</td><td>1</td><td>2</td></tr></tbody></table>
+        <p>若第 i 份内容有 sᵢ 条收件、rᵢ 条副本，直接做内连接，行数就是下面这个和。</p>
+        <div class="eq">行数 = Σᵢ sᵢrᵢ = 2 × 2 + 1 × 1 + 1 × 0 + 2 × 1 = 7</div>
+        <p>C 没有可以配对的右侧记录，直接从结果中消失。A 在两侧都重复出现，恰好把行数撑起来了。按数量验收，七行看上去甚至比六个文件更让人放心。</p>
+        <figure class="try" data-album="join" hidden><figcaption>给同一批收件换几种存放状态</figcaption><label><input type="checkbox" checked>A 有额外备份</label><label><input type="checkbox" checked>B 的主副本可用</label><label><input type="checkbox">C 的主副本可用</label><output aria-live="polite"></output><div class="bars" aria-hidden="true"><i></i></div><small>A、D 的主副本始终可用。绿色部分表示能找到主副本的收件比例。</small></figure>
+        <p>试着让 C 的主副本可用，同时把 B 的主副本设为缺失。查询仍然返回七行，失踪的却换成了窑门那张照片。要回答“还有哪些文件找不到”，应从预期清单出发，给每条缺少匹配的记录留一个位置。</p>
+        <h2 id="sql">把漏掉的 C 查出来</h2>
+        <p>下面是完整的小练习，复制到 SQLite 或 PostgreSQL 的查询窗口即可执行。WITH 里的两个结果集只在本次查询里使用。第一个保存收件与内容的对应关系，第二个只列已核验的有效副本。</p>
+        <pre tabindex="0" aria-label="查找未登记主存的收件"><code>WITH submissions(ticket, photo) AS (
+  VALUES (1,'A'), (2,'B'), (3,'C'),
+         (4,'A'), (5,'D'), (6,'D')
+), copies(photo, purpose) AS (
+  VALUES ('A','main'), ('A','spare'),
+         ('B','main'), ('D','main')
+)
+SELECT s.ticket, s.photo
+FROM submissions AS s
+LEFT JOIN copies AS c
+  ON c.photo = s.photo
+ AND c.purpose = 'main'
+WHERE c.photo IS NULL;</code></pre>
+        <p>这条查询只返回收件 3、内容 C。<a href="https://www.postgresql.org/docs/17/tutorial-join.html">左连接</a>先把左边所有收件保留下来，找不到合适主副本的那一行，右侧各列都填成 NULL。最后用 WHERE 把它挑出来。</p>
+        <details><summary>把用途条件挪到 WHERE 里，还能找到 C 吗？</summary><p>找不到。右表没匹配时，C 的用途是 NULL，与“主副本”做等值比较得不到真值。若 C 只有一份备份，在连接时限定用途也能识别它缺主副本。只在连接完成后筛用途，连这条备份行也会被过滤掉。</p></details>
+        <p>还可以从反方向检查。把对象存储列出的清单放在左边，统计找不到登记的对象。正向检查能找出记录有、文件缺的情况，反向检查能找出传上去了却没入账的情况。两边都对上以后，再按完整摘要和字节数核对内容，并单独查同一内容有没有多份同时生效的主副本记录。</p>
+        <h2 id="storage">一张图写进数据库之前，文件去了哪里</h2>
+        <p><a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">对象存储</a>适合按对象名存取图片。关系数据库用来找出哪些对象符合条件。编辑点开“春季提交且入选过的白瓷壶”，程序先查出内容标识和有效存放位置，再按授权取图。训练程序也可以先读固定的样本清单，随后按需读取大文件。</p>
+        <p>我会先用一张小图走完整条路。在本地算摘要和大小，传到约定位置，从目标位置重新读取，核对字节后登记有效副本，再从数据库查一次能否沿原始收件找回它。放大到整批时，保留每个文件的预期值与回读结果。回读程序可以放在靠近存储的位置运行，个人电脑只需要拿到核验结果。文件依然发生了读取，读请求和流量要算进去。</p>
+        <p>中间要是断线，先判断哪一步已经发生。文件已在目标位置但登记还没写入，核实内容后补登记。写入后没收到回执，先按本次操作的唯一编号查提交结果，已成功就沿用原结果。这样重试同一次任务才不会多造一条记录。查询成功、内容完整、能从独立备份恢复，也分别要有证据。</p>
+        <h2 id="capacity">一万条记录要留多大空间</h2>
+        <p>假设有一万条收件，去重后剩八千份内容，每份内容平均 3 MB。主副本约占 24 GB，另留一套同样的独立备份又是 24 GB。若每份内容都要一张 100 KB 的缩略图，再加 0.8 GB。这里按十进制计算，合计约 48.8 GB，还没算历史版本。</p>
+        <p>如果数据库给每条收件保存两次、每次 5 KB 的文字标注，原始正文约 100 MB。要按一万条收件算，因为两次投稿附带的描述可以不同。数据库实际占用还有索引、行开销等。至于多大内存能让编辑翻图不卡，我要先把查询耗时与取图耗时分开测，再看并发人数、索引和缓存命中情况。</p>
+        <p>最后还有一关。展览同意用某张图，并不能代替作者同意将它用于模型训练。将来真要出一版训练集，还要根据具体用途核对许可、标注和分组，固定这次选中的版本。<a href="2026-12-18-8.html#question">下一篇从一张“入选”的照片继续追问，复核究竟能证明什么。</a></p>
+        <details><summary>自测　六份投稿随机分成训练和验证两组，有什么隐患？</summary><p>A 和 D 都各有两次投稿。按收件号随机拆，字节相同的图片能同时出现在两边。若目标是评估对新图的表现，先把同一内容的来源放在一起，再按组拆分。如果还要测对新作品的泛化，连同一件壶的不同拍法也要一起考虑。</p></details>
+        <a href="#album-toc-7">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7" aria-current="page">01　建库</a>
+        <a href="2026-12-18-8.html#album-8">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9">03　聚类</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用四张布光示意图追问 SigLIP 与文本向量的区别，手算聚类中心与交叉采样。">
+  <title>想找相同的光，为什么搜出来的全是壶？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="album-notes.css">
+  <script src="album-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums" id="album-9">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">陶艺社的照片库　03 / 03</span>
+        <h1>想找相同的光，为什么搜出来的全是壶？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%9B%BE%E5%83%8F%E6%95%B0%E6%8D%AE%E9%9B%86">#图像数据集</a><a href="../blogs.html?category=%E8%A7%86%E8%A7%89%E6%A3%80%E7%B4%A2">#视觉检索</a><a href="../blogs.html?category=%E8%AE%A1%E7%AE%97%E7%BE%8E%E5%AD%A6">#计算美学</a><a href="../blogs.html?category=%E5%A4%9A%E6%A8%A1%E6%80%81">#多模态</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7">01　建库</a>
+        <a href="2026-12-18-8.html#album-8">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9" aria-current="page">03　聚类</a></nav>
+      <div class="post-body" data-post-body>
+        <p>我给相册一张硬光下的白瓷壶，想找几张拍法相近的照片。结果它还给我一排白瓷壶。按购物网站的“找同款”来打分，这次检索挺有用。可我想找的是黑背景上那道又亮又窄的反光，哪怕它出现在一只玻璃杯上。</p>
+        <p>已经用图像向量找过一次相似照片，再把图片描述写成文字、编码成向量、重新聚类，究竟多做了什么？我会先把“拍了什么”和“怎么拍的”故意放到相反的两边，看检索结果倾向哪一边。</p>
+        <nav class="contents" id="album-toc-9" aria-label="本篇目录"><a href="#pairs"><span>01</span>只用四张照片，先让两种相似关系发生冲突</a>
+          <a href="#siglip"><span>02</span>SigLIP 做的是视觉去重，还是语义去重</a>
+          <a href="#caption"><span>03</span>为什么要专门写一段描述拍法的文字</a>
+          <a href="#mpnet"><span>04</span>一句话怎样变成 768 个数</a>
+          <a href="#centers"><span>05</span>质心代表哪一张图</a>
+          <a href="#levels"><span>06</span>连着聚三层，每一层学到了什么</a>
+          <a href="#balance"><span>07</span>怎么判断内容与风格两份信息值得保留</a></nav>
+        <h2 id="pairs">只用四张照片，先让两种相似关系发生冲突</h2>
+        <p>下面是给陶艺社图录设计的四幅布光示意。只改变主体和光影两项，暂时把构图、背景和拍摄距离固定。图中都是自绘示意，后面的小向量也都是手算数据。</p>
+        <figure class="light-grid"><div><svg viewBox="0 0 260 188" role="img" aria-label="A　瓷壶 · 硬光"><defs><linearGradient id="glazeA"><stop offset="0" stop-color="#b59871"/><stop offset=".23" stop-color="#fff5d7"/><stop offset=".51" stop-color="#e4cda6"/><stop offset=".53" stop-color="#776454"/><stop offset="1" stop-color="#403e44"/></linearGradient><filter id="blurA" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <rect width="260" height="188" fill="#19292e"/><path d="M0 125H260V188H0Z" fill="#475855"/>
+ <ellipse cx="164" cy="151" rx="81" ry="12" fill="#111b20" opacity=".86"/>
+ <path d="M151 93 C218 54 215 145 157 132" fill="none" stroke="#a58e72" stroke-width="12"/><path d="M85 103 Q59 103 39 69 L24 70 Q39 125 76 137Z" fill="url(#glazeA)"/>
+ <path d="M94 58 Q114 66 136 58 L139 78 C184 92 185 143 145 155 L89 155 C50 139 47 99 92 78 Z" fill="url(#glazeA)"/><ellipse cx="115" cy="58" rx="22" ry="6" fill="#efe1bd"/><ellipse cx="115" cy="58" rx="17" ry="4" fill="#836955"/><path d="M94 91 Q73 105 82 130" stroke="#fffce1" fill="none" stroke-width="6" stroke-linecap="round"/>
+ <text x="18" y="29" font-size="17" fill="#a4d9cc" font-family="Georgia">A</text></svg><span>A　瓷壶 · 硬光</span></div><div><svg viewBox="0 0 260 188" role="img" aria-label="B　瓷壶 · 柔光"><defs><linearGradient id="glazeB"><stop offset="0" stop-color="#c8aa83"/><stop offset=".27" stop-color="#fff3dc"/><stop offset=".76" stop-color="#c7ad89"/><stop offset="1" stop-color="#968269"/></linearGradient><filter id="blurB" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <rect width="260" height="188" fill="#19292e"/><path d="M0 125H260V188H0Z" fill="#475855"/>
+ <ellipse cx="164" cy="151" rx="81" ry="12" fill="#111b20" opacity=".48" filter="url(#blurB)"/>
+ <path d="M151 93 C218 54 215 145 157 132" fill="none" stroke="#a58e72" stroke-width="12"/><path d="M85 103 Q59 103 39 69 L24 70 Q39 125 76 137Z" fill="url(#glazeB)"/>
+ <path d="M94 58 Q114 66 136 58 L139 78 C184 92 185 143 145 155 L89 155 C50 139 47 99 92 78 Z" fill="url(#glazeB)"/><ellipse cx="115" cy="58" rx="22" ry="6" fill="#efe1bd"/><ellipse cx="115" cy="58" rx="17" ry="4" fill="#836955"/>
+ <text x="18" y="29" font-size="17" fill="#a4d9cc" font-family="Georgia">B</text></svg><span>B　瓷壶 · 柔光</span></div><div><svg viewBox="0 0 260 188" role="img" aria-label="C　杯子 · 硬光"><defs><linearGradient id="glazeC"><stop offset="0" stop-color="#b59871"/><stop offset=".23" stop-color="#fff5d7"/><stop offset=".51" stop-color="#e4cda6"/><stop offset=".53" stop-color="#776454"/><stop offset="1" stop-color="#403e44"/></linearGradient><filter id="blurC" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <rect width="260" height="188" fill="#19292e"/><path d="M0 125H260V188H0Z" fill="#475855"/>
+ <ellipse cx="164" cy="151" rx="81" ry="12" fill="#111b20" opacity=".86"/>
+ <path d="M158 92 C204 73 206 135 153 134" fill="none" stroke="#a58e72" stroke-width="12"/>
+ <path d="M72 79 L161 79 L151 145 Q148 157 116 157 Q85 157 82 145 Z" fill="url(#glazeC)"/><ellipse cx="116.5" cy="79" rx="44.5" ry="9" fill="#f9ecd0"/><ellipse cx="116.5" cy="79" rx="39" ry="6" fill="#96765c"/><path d="M93 88 L100 141" stroke="#fffce1" fill="none" stroke-width="6" stroke-linecap="round"/>
+ <text x="18" y="29" font-size="17" fill="#a4d9cc" font-family="Georgia">C</text></svg><span>C　杯子 · 硬光</span></div><div><svg viewBox="0 0 260 188" role="img" aria-label="D　杯子 · 柔光"><defs><linearGradient id="glazeD"><stop offset="0" stop-color="#c8aa83"/><stop offset=".27" stop-color="#fff3dc"/><stop offset=".76" stop-color="#c7ad89"/><stop offset="1" stop-color="#968269"/></linearGradient><filter id="blurD" x="-60%" y="-70%" width="220%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+ <rect width="260" height="188" fill="#19292e"/><path d="M0 125H260V188H0Z" fill="#475855"/>
+ <ellipse cx="164" cy="151" rx="81" ry="12" fill="#111b20" opacity=".48" filter="url(#blurD)"/>
+ <path d="M158 92 C204 73 206 135 153 134" fill="none" stroke="#a58e72" stroke-width="12"/>
+ <path d="M72 79 L161 79 L151 145 Q148 157 116 157 Q85 157 82 145 Z" fill="url(#glazeD)"/><ellipse cx="116.5" cy="79" rx="44.5" ry="9" fill="#f9ecd0"/><ellipse cx="116.5" cy="79" rx="39" ry="6" fill="#96765c"/>
+ <text x="18" y="29" font-size="17" fill="#a4d9cc" font-family="Georgia">D</text></svg><span>D　杯子 · 柔光</span></div><figcaption>横着看，主体不变，光影变化。竖着看，换了器物，光影条件相同。</figcaption></figure>
+        <p>把 A 作为查询图。B 仍然是一把壶，布光变成了柔光。C 换成了杯子，边缘高光和硬阴影还在。D 把两个条件都换掉。检索器给 B 更高的分数，说明这一题里“同一主体”占上风。给 C 更高的分数，才符合这次找拍法的需要。</p>
+        <p>一组四张图只能检查这一个冲突。我会让壶和杯子轮流做查询，再换一批器物、背景和摄影者。若所有硬光照片都恰好来自同一次拍摄，模型只要认出那次拍摄的布景就能答对。留出整次拍摄做测试，比从同一连拍里随机留几张更能检验跨场景的效果。</p>
+        <h2 id="siglip">SigLIP 做的是视觉去重，还是语义去重</h2>
+        <p>这句话把输入、训练信号和最后的决策揉在一起了。图像分支收到的是像素。训练时图像与文字配对，图像向量会携带能与语言匹配的内容。拿两份图像向量计算相似度，实际做的是比较两组特征。相似到哪一步算重复、重复后保留什么，得在模型之外另行规定。</p>
+        <p><a href="2026-12-18-3.html#loss">前面算 CLIP 时</a>，固定图像沿一行做 softmax，固定文字沿一列再算一次。<a href="https://arxiv.org/pdf/2303.15343">SigLIP 论文</a>改用逐对的 sigmoid 损失。把图文得分写成 sᵢⱼ = a · vᵢᵀtⱼ + b，其中 a 为正尺度，b 是偏置。令 yᵢⱼ 为 +1 或 −1，分别表示登记为匹配或不匹配。单对的损失为</p>
+        <div class="eq">ℓᵢⱼ = log(1 + exp(−yᵢⱼ sᵢⱼ))</div>
+        <p>分数为 2 时，正对的损失约 0.127，负对约 2.127。计算这一个格子的损失不需要先把整行的指数相加。实践中仍会构造很多配对。这个训练目标没有给出“相似度超过某个固定数值的两张图可以删掉”这样的结论。训练中的图文匹配分数，和图库里拿两个图像向量算出的余弦相似度，也不能直接共用阈值。</p>
+        <p><a href="2026-12-18-7.html#copies">文件级去重</a>先处理字节相同的副本。近重复可以包含同一底片的压缩、缩放、轻微裁切版本，需要拿真实配对检查误合并和漏合并。至于 A 和 C，恰恰是我想同时保留的跨题材同风格例子。若检索刚把它们拉到一起就删除一个，后面的选片反而少了一种有用的对照。</p>
+        <h2 id="caption">为什么要专门写一段描述拍法的文字</h2>
+        <p>试着给 A 写两份图注。完整描述写的是“黑背景上一把白瓷壶，左侧受光，壶身有一条狭长高光，右方投下边界清晰的暗影”。另一份只保留“左侧硬光，亮部窄，投影边缘清晰，明暗反差大”。同样处理 C，就能减少“壶”和“杯子”对文本相似度的直接影响。</p>
+        <p>但删掉名词也会付出代价。瓷器釉面、磨砂玻璃和粗陶受到同一盏灯照射，高光形状可以差很多。如果我只写“高光很窄”，模型会把材质的效果也算到拍法上。下一轮需要补一个控制变量，保持灯的位置和尺寸不变，只换表面材质，检查描述有没有跟着变。</p>
+        <p>我会同时保留图像向量、完整图注向量和拍法图注向量。用同一批冲突题比较三种检索的结果，再决定是否需要维护三份表示。只要两份图注在几乎所有题上都给出相同的排序，就得追问精简图注到底提供了多少额外信息。</p>
+        <h2 id="mpnet">一句话怎样变成 768 个数</h2>
+        <p>以 <a href="https://huggingface.co/sentence-transformers/all-mpnet-base-v2">all-mpnet-base-v2 的模型卡</a>为例。它标明面向英文，示例可以把“左侧硬光，投影轮廓清晰”写成英文输入。若实际资料是中文，需要在中文数据上另做检验。这里用它说明编码过程，不预设中文检索效果。</p>
+        <p><a href="https://arxiv.org/pdf/2004.09297">MPNet</a> 是预训练方法和模型的名称。这里选用的句向量模型在此基础上做过句对训练。文本先分词，编码器让每个有效位置结合上下文得到向量 hᵢ。接下来要把长度不一的向量序列压成固定宽度。模型卡示例用掩码均值池化，再作 L2 归一化。</p>
+        <div class="eq">u = (Σᵢ mᵢhᵢ) / (Σᵢ mᵢ)<br>z = u / ‖u‖₂</div>
+        <p>mᵢ 取 1 表示该位置参与平均，补齐位置取 0。为方便演算，设两行有效表示是 (2, 0) 和 (0, 1)，第三行是补齐项。先得到 (1, 0.5)，再除以 √1.25，得到约 (0.894, 0.447)。这里假设至少有一个有效位置且均值不为零。真正的模型输出是 768 维，维度编号并没有预先分配给“光”“构图”或“质感”。</p>
+        <p>两个单位向量 x、y 的平方欧氏距离是 2 − 2xᵀy。用它们找最近邻，与按余弦相似度从大到小排序相同。等到要用平均向量当中心，先检查中心的长度，这个等价关系有个很容易忽略的条件。</p>
+        <h2 id="centers">质心代表哪一张图</h2>
+        <p><a href="https://scikit-learn.org/stable/modules/clustering.html">普通 K-means</a> 给定簇数 K，交替执行两步。固定中心，把每个样本交给距离最近的中心。固定成员，重新计算每一簇的均值。整个过程要让每个点到所属中心的平方距离之和变小。</p>
+        <div class="eq">J = Σₖ Σ<sub>i∈Cₖ</sub> ‖xᵢ − μₖ‖²</div>
+        <p>为什么更新成均值？单看一个有 n 个点的非空簇，把它的损失对中心 μ 求导。每一项给出 2(μ − xᵢ)，全部相加得到 2nμ − 2Σᵢxᵢ。令它等于零，就得到 μ = Σᵢxᵢ / n。二阶导为 2nI，因此在成员固定时，这个中心使簇内平方和最小。更换初始化后整个分组仍能改变。</p>
+        <p>拿 (1, 0)、(1, 0)、(0, 1) 三个向量举例。它们都是单位长度，均值为 (2/3, 1/3)，长度是 √5 / 3。图库里没有一张图恰好落在这个点上。若改成每次更新后都把中心重新归一化，分配规则与普通欧氏 K-means 就有了区别。要展示一张代表图，可以找离中心最近的真实样本，再把边界上的几张一起摆出来检查。</p>
+        <figure class="try" data-album="center" hidden><figcaption>把 100 条描述分到坐标 0 和 10 的两组里</figcaption><label>坐标 0 的描述条数<b aria-hidden="true">90</b><input type="range" min="1" max="99" step="1" value="90"></label><output aria-live="polite"></output><div class="bars mid" aria-hidden="true"><i></i></div><small>左端为 0，右端为 10。绿色条的终点是按条数加权的中心，白线是两个簇等权的中心。</small></figure>
+        <h2 id="levels">连着聚三层，每一层学到了什么</h2>
+        <p><a href="https://arxiv.org/html/2609.01423v2">MegaStyle++ 的数据构建段落</a>先把结构化风格描述拼成提示，经过多种去重后留下约 150 万条提示。论文写明使用 MPNet 编码，对风格提示做自底向上的三级 K-means，三个 K 分别为 100000、5000、500。均衡采样得到约 100 万条风格提示，每条再配八条内容提示生成图像。这些是论文的公开规模，和本文四张示意图的练习分开看。</p>
+        <p>K 越小，分组越粗。给定三个 K，并没有自动把三层命名成“光线、构图、流派”。要给簇命名，得看里面的近中心样本、跨题材样本和容易分错的样本。仅凭论文这段描述，也不能把前面演示使用的具体模型检查点、每一级的权重或抽样配额当作已经确认的实现细节。</p>
+        <p>我想单独检验一个会影响复现的选择。假设第一层有个大簇，含 90 条描述，中心在一维坐标 0。另一个小簇只有 10 条，中心在 10。现在要把它们并成一簇。若两个中心各投一票，新中心在 5。若每条原始描述各投一票，新中心在 (90 × 0 + 10 × 10) / 100 = 1。前者让罕见的一组更有影响力，后者保留这批数据原来的数量比例。</p>
+        <p><a href="https://arxiv.org/html/2509.23951v1">HunyuanImage 3.0 技术报告</a>中，聚类还用于去重与挖掘图像对。去重关心冗余，图像对挖掘还要确认两张图之间有没有合适的编辑关系。报告中这两段没有给出与 MegaStyle++ 相同的三级风格处理配方。看见“聚类”两个字，我还得往下找作者最终选择了什么。</p>
+        <h2 id="balance">怎么判断内容与风格两份信息值得保留</h2>
+        <p>最后做一张交叉表。这里是假设的馆藏数，只用于说明采样。</p>
+        <table><thead><tr><th scope="col">题材</th><th scope="col">硬光</th><th scope="col">柔光</th><th scope="col">合计</th></tr></thead><tbody><tr><td>壶</td><td>45</td><td>5</td><td>50</td></tr><tr><td>杯</td><td>5</td><td>45</td><td>50</td></tr><tr><td>合计</td><td>50</td><td>50</td><td>100</td></tr></tbody></table>
+        <p>单独看题材和光线，两项都正好对半。可随机拿到一张壶的照片，它是硬光的比例为 45 / 50 = 90%。只要认出壶就猜硬光，认出杯就猜柔光，十次里平均能猜对九次。高分可以完全来自题材。在这种数据上验证拍法识别，我会另外留一份四个格子一样大的测试集。刚才那条只看题材的规则，在均衡测试集上就只剩一半正确。</p>
+        <p>若目的是训练时让四种组合有相同的抽取机会，可以先等概率选格，再在格内均匀有放回采样。只有 5 张的格里，每张被抽到的概率为 1/4 × 1/5 = 1/20。45 张的格里是 1/180。稀少组的单图被重复看到的机会高了九倍。需要同时记录独立作品数和重复次数，不能靠反复抽同一件壶补足题材变化。</p>
+        <p>这也让我更愿意把“拍出了指定风格”和“最后更愿意采用哪张”分开评。<a href="https://arxiv.org/html/2610.10003v1">ASTRA</a> 分别记录内容保留、风格忠实和整体偏好。如果委托要求突出壶嘴，一张图可以把光移到壶嘴上，另一张可以转动壶身，让壶嘴进入原有的光带。两者都实现了视觉重点。若我把评分项写成“灯有没有挪动”，就会提前排除第二种解法。</p>
+        <p>我会先拿四张图问一遍，检索器把 B 和 C 谁排在前面？再给出具体版面让编辑选图。<a href="2026-12-17-5.html#votes">把每张票留下来</a>，才能回头解释，为什么一张图和参考图很像，却没有被采用。</p>
+        <details><summary>自测　靠近质心的照片一定最值得选吗？</summary><p>质心由所选特征和样本分布决定。靠近它只能说明这张照片在这个表示下接近组内平均位置。若编辑要一张罕见的逆光细节图，最典型的照片反而没有优势。是否符合委托，需要再对照具体要求。</p></details>
+        <a href="#album-toc-9">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7">01　建库</a>
+        <a href="2026-12-18-8.html#album-8">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9" aria-current="page">03　聚类</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

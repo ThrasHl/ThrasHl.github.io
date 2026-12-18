@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从漏掉一只壶嘴的概率算到分层估计，分清找错、估计风险和复现判断。">
+  <title>抽查三十个版位没找到错，图录就能付印吗？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="album-notes.css">
+  <script src="album-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums" id="album-8">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">陶艺社的照片库　02 / 03</span>
+        <h1>抽查三十个版位没找到错，图录就能付印吗？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%9B%BE%E5%83%8F%E6%95%B0%E6%8D%AE%E9%9B%86">#图像数据集</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8">#数据标注</a><a href="../blogs.html?category=Benchmark">#Benchmark</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7">01　建库</a>
+        <a href="2026-12-18-8.html#album-8" aria-current="page">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9">03　聚类</a></nav>
+      <div class="post-body" data-post-body>
+        <p>给陶艺社排一本图录，编辑发现一张白瓷壶的壶嘴被裁掉了一小截。她问我，再随机抽三十张，没发现第二张，能不能放心印刷？我想先知道，手里那张是怎么找到的，接下来三十张又要从哪里抽。</p>
+        <p>这是接着<a href="2026-12-18-7.html#copies">陶艺社照片库</a>做的另一道练习。为了能算出概率，这次虚构一册有 600 个印刷版位的图录。每个版位都已通过初选。这里的统计单位是排好版的一次用图，同一底片若裁成两种尺寸，可以出现两次。</p>
+        <nav class="contents" id="album-toc-8" aria-label="本篇目录"><a href="#question"><span>01</span>找出一处错误以后，先确定要回答什么</a>
+          <a href="#probability"><span>02</span>有六处裁切问题，三十次抽查能碰到几处</a>
+          <a href="#stratify"><span>03</span>为什么特意多看难图，最后还要给它较小权重</a>
+          <a href="#overlap"><span>04</span>专项排查又找来一叠照片，放在哪张表里</a>
+          <a href="#verdict"><span>05</span>谁来定义一张裁切图是错的</a></nav>
+        <h2 id="question">找出一处错误以后，先确定要回答什么</h2>
+        <p>“白壶的边缘被裁掉了”，这件事有三种查法。我把三张任务单分别交给不同的人。</p>
+        <table><thead><tr><th scope="col">任务</th><th scope="col">从哪里找</th><th scope="col">交回来什么</th></tr></thead><tbody><tr><td>修好这本书</td><td>查窄版位、满版出血图、贴边的器物</td><td>具体要重排的页码</td></tr><tr><td>估计余下风险</td><td>从定义好的版位总体随机抽取</td><td>抽取概率、已审数量和裁决</td></tr><tr><td>检查规则能否复现</td><td>把同样的图独立交给两位编辑</td><td>各自的原始判断和分歧</td></tr></tbody></table>
+        <p>第一位编辑要尽量多找错，看到壶嘴贴边就会优先检查。第二位要让每个纳入范围的版位都有已知的入样机会。第三位还得避免被上一次的答案带着走。用同一套界面接这三项任务，界面上一个很有用的提示就会成为另一项任务的干扰。</p>
+        <p>比如“只看已通过”非常适合回查误放。但若按原来的判定结果分组，再把具体判定那一栏遮住，组名依然会把答案告诉复核者。需要观察独立判断时，我会先把样本打散，用新编号展示，提交个人意见后才展开原判与理由。复核员之间的意见也应分开保存。</p>
+        <h2 id="probability">有六处裁切问题，三十次抽查能碰到几处</h2>
+        <p>先做一个可以知道真相的假想实验。把开头那次发现放在一边，在另一份有 600 个版位的校样里预先放进 6 个明确错误。检查人每次看到错误都认得出，等概率、不放回抽 30 个版位。能找到至少一个的概率有多大？</p>
+        <p>第一次错过的概率是 594 / 600。已知第一次错过，剩下 599 个版位中有 593 个正常。第二次继续错过的条件概率就是 593 / 599。按这个顺序一直乘到第 30 次。</p>
+        <div class="eq">P(全部错过) = (594 / 600) × (593 / 599) × … × (565 / 571)<br>= C(594, 30) / C(600, 30) ≈ 73.41%</div>
+        <p>也可以直接数抽法。C(N, n) 表示从 N 个对象里不计顺序地取 n 个的组合数。分母从所有版位里抽，分子只从没有错误的版位里抽。一般地，若 N 个版位中有 M 个错误，抽取 n 个，错误数 X 服从<a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.hypergeom.html">超几何分布</a>。</p>
+        <div class="eq">P(X ≥ 1) = 1 − C(N − M, n) / C(N, n)<br>E[X] = nM / N</div>
+        <p>本例里，平均每次抽查会找到 0.3 处，至少找到一处的概率约为 26.59%。前者是许多次重复抽样后找到的错误个数的平均值。后者只数这一轮有没有找到。一次找到两处，在前者里记 2，在后者里只记一次成功。</p>
+        <figure class="try" data-album="sample" hidden><figcaption>固定 600 个版位，改变检查数与实际错误数</figcaption><label>抽查版位数<b aria-hidden="true">30</b><input type="range" min="1" max="600" step="1" value="30"></label><label>实际错误数<b aria-hidden="true">6</b><input type="range" min="1" max="24" step="1" value="6"></label><output aria-live="polite"></output><div class="bars" aria-hidden="true"><i></i></div><small>绿色部分表示至少发现一处错误的概率。按等概率、不放回抽样计算。</small></figure>
+        <p>反过来，若书里只有一个遗漏，抽 30 个版位的命中机会就是 30 / 600。要让发现这个唯一遗漏的概率达到 95%，得抽到 570 个。这里说的是设定了错误总数以后，抽样程序有多大机会碰到错误。给我一份没查出错的记录，不能把上面的数字倒过来解释为“这本书有多大概率干净”。</p>
+        <p>开头那张已经确认的错图若计入这本书，抽样框也要随之改动。可以把它单独修正，再从其余 599 个版位抽查。若想报告修正前整本书的问题总数，就要把这个已知错误单列，不能把它伪装成一次随机抽中。</p>
+        <h2 id="stratify">为什么特意多看难图，最后还要给它较小权重</h2>
+        <p>假设看完版式后，先按排版信息把 600 个版位分成两层。540 个常规版位，60 个窄版位。窄版位较少，完全随机抽样时常常只抽到几张。我希望仔细看看窄版位，于是每层分别等概率抽 30 个。以下是假设的裁决结果，与上面预埋 6 个错误的实验互相独立。</p>
+        <table><thead><tr><th scope="col">版式</th><th scope="col">总数</th><th scope="col">检查数</th><th scope="col">确认错误</th><th scope="col">层内错误率</th></tr></thead><tbody><tr><td>常规</td><td>540</td><td>30</td><td>1</td><td>3.33%</td></tr><tr><td>窄版</td><td>60</td><td>30</td><td>6</td><td>20%</td></tr></tbody></table>
+        <p>把检查表上的数字直接相加，7 / 60 = 11.67%。这个比例描述这次复核桌上的样本。桌上的窄版位占了一半，书里却只占十分之一。要估计整本书，先算各层的错误数，再相加。</p>
+        <div class="eq">常规版位估计错误数 = 540 × 1 / 30 = 18<br>窄版位估计错误数 = 60 × 6 / 30 = 12<br>整册估计比例 = (18 + 12) / 600 = 5%</div>
+        <p>抽中的常规版位每个代表 18 个版位，窄版位每个只代表 2 个。这两个数都等于入样概率的倒数。对一般的<a href="https://online.stat.psu.edu/stat506/Lesson06">分层抽样</a>，设第 h 层共有 Nₕ 个，随机抽 nₕ 个，其中 eₕ 个经裁决确实有错。各层互不重叠并覆盖总体，所有样本都完成判读时，估计式为</p>
+        <div class="eq">p̂ = Σₕ (Nₕ / N) × (eₕ / nₕ)</div>
+        <p>这里的 5% 仍然是估计值。只要再把一个常规样本改判为错误，整册估计就会增加 18 / 600 = 3 个百分点。只改一个窄版样本则增加 2 / 600 ≈ 0.33 个百分点。把更多名额给少见版式，有利于研究那一层，同时会影响整册估计的精度。</p>
+        <details><summary>如果常规组先看完最容易判断的十张，能把分母 30 改成 10 吗？</summary><p>可以写“已看十张，其中几张有错”，但那十张经过人为选择，不能直接套用整层随机抽样的推算。应保留未完成状态，补齐原抽样清单，或专门分析无法判读的原因与范围。</p></details>
+        <h2 id="overlap">专项排查又找来一叠照片，放在哪张表里</h2>
+        <p>换一轮练习。随机抽查 30 个版位，专项工具按“器物轮廓离画框很近”另挑 12 个版位。其中有 3 个也在随机样本里。需要打开多少个不同的版位？30 + 12 − 3 = 39。若同一个版位被两个人各看了一遍，工作量与不同版位数还要分开。</p>
+        <p>有人顺手写下“随机抽查里有 3 个错误”。这少了一次判断。三个重合版位只说明它们也被工具挑中了。壶嘴被裁断、釉面反光贴边、作者有意展示局部纹理，都能触发相同的几何条件。看清任务要求后才知道要不要改图。</p>
+        <p>我会给每个版位分别记录三个事实。它从哪份抽样清单来，工具为什么把它挑出来，最后按哪一条规则判定。这样专项工作可以直接推动修图，随机样本也保留了原来的抽取过程。两个队列即使有交集，也不用把专项新增的九个版位硬塞回随机样本。</p>
+        <h2 id="verdict">谁来定义一张裁切图是错的</h2>
+        <p>如果图录是器型目录，读者要看清完整的壶嘴和把手，边缘少一截就得重排。如果这一页讲的是釉面开片，同一张照片裁得更紧，反而便于阅读。最后的裁决必须同时带着用途和图像证据。</p>
+        <p>假设有 20 个已放行版位，两位编辑独立复核。其中 15 个两人都同意放行，3 个两人都要求重排，剩下 2 个意见相反。两人的一致率是 (15 + 3) / 20 = 90%。最后裁决保留那 15 个，又在争议的 2 个中保留 1 个。初选与裁决的一致率是 16 / 20 = 80%。同一批版位，两个数字都算对了，差别在于拿谁和谁比。原来的两份意见应该留下，裁决另记依据。</p>
+        <p>要是编辑现在问我能否印刷，我会先确认已知错误有没有逐页改正，再说明抽查覆盖了哪些版式、还有哪些未判读、对少量遗漏有多大的发现机会。至于哪种裁切更值得采用，得让读者看到不同拍法。<a href="2026-12-18-9.html#pairs">下一篇试着从照片库里找到题材不同、拍法相近的图。</a></p>
+        <details><summary>自测　只抽初选通过的版位，能估计有多少好照片被拒掉吗？</summary><p>被拒的照片没有机会进入这份抽样清单。若关心误拒，须回到被拒总体里另外抽样、复判。若要估计所有合格照片中有多少被拒，还得把其他组里真正合格的数量一起估出来。</p></details>
+        <a href="#album-toc-8">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="陶艺社的照片库"><a href="2026-12-18-7.html#album-7">01　建库</a>
+        <a href="2026-12-18-8.html#album-8" aria-current="page">02　抽样</a>
+        <a href="2026-12-18-9.html#album-9">03　聚类</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

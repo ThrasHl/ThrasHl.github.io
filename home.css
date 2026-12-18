@@ -37,7 +37,10 @@ a{-webkit-tap-highlight-color:transparent}
 .speech-bubble::after{content:'';position:absolute;bottom:-20px;left:calc(42% + 3px);width:24px;height:29px;background:#f5e8c9;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(-14deg)}
 .speech-bubble span{display:block;font-size:25px}
 .speech-bubble strong{display:block;font-size:38px;font-weight:400;color:#791f2c;margin:5px 0}
-.stage-caption{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);margin:0;font-style:italic;font-size:13px;letter-spacing:.07em;color:#c1b29566;white-space:nowrap}
+.stage-footer{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.stage-caption{margin:0;font-style:italic;font-size:13px;letter-spacing:.07em;color:#c1b29588}
+.site-stats{margin:0 0 8px;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:.045em;color:#dbbf85;text-shadow:0 1px 3px #000}
+#site-visitors:not([hidden]) + #site-views::before{content:'✦';margin:0 12px;color:#a87b42;font-size:10px;vertical-align:2px}
 @keyframes twinkle{from{opacity:var(--twinkle-low,.4)}to{opacity:var(--twinkle-high,.95)}}
 @keyframes constellation-shimmer{from{opacity:.68}to{opacity:1}}
 @keyframes actor-breathe{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
@@ -57,7 +60,9 @@ a{-webkit-tap-highlight-color:transparent}
   .speech-bubble::before{left:auto;right:-17px;bottom:8px;transform:rotate(-65deg)}
   .speech-bubble::after{left:auto;right:-12px;bottom:12px;transform:rotate(-65deg)}
   .stage-floor{top:85%}
-  .stage-caption{bottom:6%;font-size:10px}
+  .stage-footer{bottom:2.5%}
+  .stage-caption{font-size:10px}
+  .site-stats{font-size:12px;margin-bottom:6px}
   .constellations{width:180%;left:-40%;opacity:.58}
   .dipper{transform:translate(385px,-85px) scale(.65)}
 }

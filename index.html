@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="curtains.css">
   <script src="curtain-transition.js" data-home></script>
   <script src="home.js" defer></script>
+  <script src="stats.js" defer></script>
 </head>
 <body>
   <main class="theatre" aria-label="ThrasHl's homepage">
@@ -55,7 +56,13 @@
         <img src="assets/home/actor.png" width="1169" height="1345" alt="A smiling cartoon actor in a burgundy tailcoat points toward the three wooden signs." fetchpriority="high">
       </div>
       <p class="speech-bubble"><span>welcome to</span><strong>ThrasHl's</strong><span>homepage</span></p>
-      <p class="stage-caption">A little corner of the universe.</p>
+      <div class="stage-footer">
+        <p class="site-stats" aria-label="Site statistics" hidden>
+          <span id="site-visitors" title="Estimated unique browsers" hidden></span>
+          <span id="site-views" hidden></span>
+        </p>
+        <p class="stage-caption">A little corner of the universe.</p>
+      </div>
     </div>
     <div class="curtain-frame curtain-frame-home" aria-hidden="true">
       <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>

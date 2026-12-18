@@ -109,6 +109,7 @@ async function loadFeed() {
     }
     filters.hidden = false;
     applyFilter();
+    document.dispatchEvent(new Event('feed:ready'));
     window.addEventListener('popstate', applyFilter);
     let failed = 0;
     await Promise.all(posts.map(async (post, index) => {

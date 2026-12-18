@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从旋转矩阵推导相对位置，再按字节计算 MHA、GQA 和 MQA 的缓存。">
+  <title>位置变了，哪些计算能留下？从 RoPE 到 KV Cache | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="model-notes.css">
+  <script src="model-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-2">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">从一张时刻表读懂大模型　02 / 06</span>
+        <h1>位置变了，哪些计算能留下？从 RoPE 到 KV Cache</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">#大模型原理</a><a href="../blogs.html?category=Transformer">#Transformer</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2" aria-current="page">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>先把时刻表抄在纸上，再在最前面添一段一百个 token 的说明。“白鹭号”和“08:40”一起往后挪了，彼此却没离得更远。换一种改法，只在末尾追加一个问号，前面的内容连位置都没变。这两次编辑，一次适合用来理解 RoPE，一次适合用来理解 KV Cache。</p>
+        <figure class="timetable"><figcaption>出发时刻表　/　虚构示例</figcaption><table><thead><tr><th scope="col">车次</th><th scope="col">发车时间</th><th scope="col">站台</th></tr></thead><tbody><tr><td>青禾号</td><td>08:10</td><td>3</td></tr><tr><td>白鹭号</td><td>08:40</td><td>5</td></tr></tbody></table></figure>
+        <nav class="contents" id="guide-2" aria-label="本篇目录">
+          <a href="#order"><span>01</span>把两行调换，注意力看得出来吗</a>
+          <a href="#rotate"><span>02</span>RoPE 怎样让绝对角度相消</a>
+          <a href="#length"><span>03</span>算得出第八千个位置，就能读懂八千个词元吗</a>
+          <a href="#cache"><span>04</span>追加一个问号时，哪些行能复用</a>
+          <a href="#bytes"><span>05</span>一条长对话占几 GiB</a>
+        </nav>
+        <h2 id="order">把两行调换，注意力看得出来吗</h2>
+        <p>先做一个受限的思想实验。去掉所有位置信息，允许所有位置互相看，关闭随机失活。把 X 的行按置换矩阵 P 重新排列，Q、K、V 也会按相同方式重排。分数矩阵的行和列一起换位，逐行 softmax 只是把权重跟着挪动。</p>
+        <div class="eq">S′ = (PQ)(PK)<sup>T</sup> / √d<sub>k</sub> = PSP<sup>T</sup><br>Y′ = (PAP<sup>T</sup>)(PV) = PY</div>
+        <p>这叫置换等变。换序后各行输出跟着换序。如果把问号留在原位，交换两个时间 token，问号那一行的结果会原样保留。要分清哪趟车对应哪个时间，就得给模型提供次序线索。因果掩码本身也会引入方向限制，上面的推导只针对没有这种限制的情形。</p>
+        <p>一种办法是给位置 p 查一行可学习的向量，加到词嵌入上。超出表长后没有现成的行可查。<a href="https://arxiv.org/pdf/1706.03762">原始 Transformer</a> 用固定函数生成位置向量。以 0 为起点，宽度 d 为偶数，每两维共享一个频率。</p>
+        <div class="eq">ωᵢ = 10000<sup>−2i/d</sup>　　0 ≤ i &lt; d/2<br>PE(p, 2i) = sin(pωᵢ)<br>PE(p, 2i + 1) = cos(pωᵢ)<br>zₚ = xₚ + PE(p)</div>
+        <p>当 d = 4 时，两组频率是 1 和 0.01。向后挪一格，第一对转过 1 弧度，第二对只转 0.01 弧度。更有意思的是，同一对位置分量做内积，按余弦差角公式正好得到 cos((p − q)ωᵢ)。即使输入给的是绝对位置，也能从中读出相对距离。把位置向量加回内容后，还会出现内容和位置的交叉项。</p>
+        <h2 id="rotate">RoPE 怎样让绝对角度相消</h2>
+        <p>有的相对位置方法直接给注意力分数加一项与距离有关的偏置。<a href="https://arxiv.org/pdf/2104.09864">RoPE</a> 把操作放在点积之前。选出 Q、K 的一对通道，暂时写成二维列向量。把这对通道想成平面上的箭头，位置每增加 1，箭头就逆时针转过 θ。</p>
+        <div class="eq">R(φ) = <span class="mat"><span>cos φ　−sin φ</span><span>sin φ　　cos φ</span></span></div>
+        <div class="eq">q̃ₘ = R(mθ)qₘ　　k̃ₙ = R(nθ)kₙ<br>q̃ₘ<sup>T</sup>k̃ₙ = qₘ<sup>T</sup>R(mθ)<sup>T</sup>R(nθ)kₙ<br>= qₘ<sup>T</sup>R((n − m)θ)kₙ</div>
+        <p>第二行到第三行只用了两件事。旋转矩阵的转置等于反方向旋转，两次平面旋转的角度可以相加。多个通道对各自使用一个频率，最后把各对的点积求和。</p>
+        <p>试着让两个原始箭头都指向右方，长度均为 1，每格转 30°。位置 3 和 5 的夹角为 60°，点积得 0.5。换成位置 103 和 105，两个箭头一起多转了 3000°，点积仍为 0.5。这个例子固定了内容向量。在真实模型里，把新说明插在前面也会改变可读上下文，深层的 qₘ 和 kₙ 会跟着变。</p>
+        <details><summary>只用余弦，能区分在左边还是在右边吗？</summary><p>刚才的特例中两个原始箭头相同，cos(60°) 和 cos(−60°) 相等。改成 q = (1, 0)、k = (0, 1)，点积就变成 −sin((n − m)θ)，交换方向会变号。一般情形同时含有正弦项和余弦项。</p></details>
+        <h2 id="length">算得出第八千个位置，就能读懂八千个词元吗</h2>
+        <p>若训练只见过最长 2048 个 token，推理却交给模型 8192 个，位置函数仍然能返回数值。问题出在新的距离组合、相位和更多相互竞争的键上。若要评估长度外推，我会固定最后的问题，分别将白鹭号那行放在开头、中间和末尾，再逐档增加无关行。每一档都换掉正确时间，防止一直答 08:40 也能得分。</p>
+        <p>还能加一个对照，只在目标行附近插入几条车名相近、时间不同的记录。这样可以分开观察“距离拉远时找不到”和“在附近选错行”。记录正确率时同时记下实际输入长度、截断方式及位置缩放配置。若预处理先把目标行截掉，再高的上下文上限也无法找回它。</p>
+        <p>图像还带来另一种位置问题。宽度为 40 格的图像按行展平后，第 39 格和第 40 格编号相邻，却分属第一行末端和第二行开头。第 0 格与第 40 格在图上正好上下相邻。<a href="2026-12-18-5.html#time">MRoPE 把行、列和时间单独编码</a>，正好可以表达这层关系。</p>
+        <h2 id="cache">追加一个问号时，哪些行能复用</h2>
+        <p>回到第二次编辑。在权重、位置编号、掩码规则都保持不变的标准因果模型里，旧位置看不到新添的问号。第一层旧位置的输入没变，输出就没变。逐层往上推，每一层旧位置的 K、V 都能沿用。把说明插在最前面就失去了这个前提。</p>
+        <figure class="route-map"><figcaption>自回归推理的两步</figcaption><div>预填充　整段前缀并行计算，逐层存入 K、V</div><i aria-hidden="true">↓</i><div>末位输出预测新 token，把选出的 token 送回模型</div><i aria-hidden="true">↓</i><div>增量解码　每层算新 q、k、v，把 k、v 追加到本层</div><i aria-hidden="true">↓</i><div>新 q 读取该层全部可见的 K、V，继续向上计算</div></figure>
+        <p><a href="https://huggingface.co/docs/transformers/en/cache_explanation">缓存的计算过程</a>可以直接从注意力公式读出。算最新一行只需要 q<sub>新</sub>K<sup>T</sup> 以及权重所乘的 V。旧查询已经完成了旧行的计算，下一行的式子里没有它。预填充时仍要算各行的 Q，否则下一层得不到完整的前缀表示。</p>
+        <p>拿 1000 个可见位置举例。重跑全部前缀会形成一个 1000 × 1000 的逻辑分数矩阵，其中因果可见部分有 500500 项。已有前 999 个位置的缓存时，只需最后一行的 1000 项。固定头数、头维和层数，单步密集注意力的工作量由重跑前缀的 O(n²) 变成 O(n)。初次预填充仍有二次项，生成许多步还要把每步的代价加起来。整个模型的运行时间也包括前馈网络、投影、读取缓存和调度。</p>
+        <h2 id="bytes">一条长对话占几 GiB</h2>
+        <p>设批量为 B，层数为 L，每条序列都缓存 n 个位置，每层有 H<sub>KV</sub> 个键值头，键和值的头宽都为 d<sub>h</sub>，每个元素占 b 字节。键和值各一份，用连续紧凑的存储估计容量。</p>
+        <div class="eq">字节数 = 2 × B × L × n × H<sub>KV</sub> × d<sub>h</sub> × b</div>
+        <p>取一条序列、32 层、8192 个位置、头宽 128、每个元素 2 字节。保持查询头数为 32，只改键值头数。</p>
+        <table><thead><tr><th scope="col">结构</th><th scope="col">每组共享的查询头数</th><th scope="col">每层 KV 头数</th><th scope="col">缓存总量</th></tr></thead><tbody><tr><td>MHA</td><td>1</td><td>32</td><td>4 GiB</td></tr><tr><td>GQA</td><td>4</td><td>8</td><td>1 GiB</td></tr><tr><td>MQA</td><td>32</td><td>1</td><td>128 MiB</td></tr></tbody></table>
+        <p><a href="https://arxiv.org/pdf/2305.13245">GQA</a> 在多个查询头之间分组共享键和值，每个查询头仍然独立算自己的权重。共享得越多，缓存越小。实际吞吐和生成质量还要结合模型训练与推理实现测量。</p>
+        <figure class="try" data-demo="cache" hidden><figcaption>固定 32 个查询头，改一改缓存长度和共享方式</figcaption><label>已缓存的位置数，范围 1024 到 65536<input type="range" min="1024" max="65536" step="1024" value="8192"></label><label>键值头数<select><option value="8">GQA · 8</option><option value="32">MHA · 32</option><option value="1">MQA · 1</option></select></label><output aria-live="polite"></output><div class="bars" aria-hidden="true"><i></i></div><small>绿色部分表示相同长度下占 MHA 缓存的比例。</small></figure>
+        <p>取表里的 GQA 配置，每增加一个 token，32 层就要多存 131072 字节，也就是 128 KiB。把前缀从 8192 加到 16384，缓存多出整整 1 GiB。这个数字没算权重、临时张量、分配器预留和分页碎片。分页管理改善分配与复用，低比特缓存改变每个元素的存储开销，GQA 改变头数。三种办法改动的地方各不相同。</p>
+        <p>等时刻表以图片形式进入对话，还得先弄清它在模型里占多少个位置。也有任务只要整张图的一个向量就够了。<a href="2026-12-18-3.html#matrix">下一篇先从找图开始。</a></p>
+        <details><summary>自测　把前缀中间的 08:40 改成 08:55，还能复用多少缓存？</summary><p>先重新分词，找出从头开始连续相同、位置编号也一致的最长前缀。标准因果解码可以复用这一段。修改点之后即使字面内容相同，它们的隐状态也会受前面的改动影响，应从首次差异处重新计算。</p></details>
+        <a href="#guide-2">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2" aria-current="page">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

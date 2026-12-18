@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="算清长条图的分辨率、窗口、图块和缓存，再看视频时间坐标与视觉路由。">
+  <title>一张长图占多少个 token？对照 Qwen2.5-VL 和 InternVL3.5 | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="model-notes.css">
+  <script src="model-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-5">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">从一张时刻表读懂大模型　05 / 06</span>
+        <h1>一张长图占多少个 token？对照 Qwen2.5-VL 和 InternVL3.5</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">#大模型原理</a><a href="../blogs.html?category=%E5%A4%9A%E6%A8%A1%E6%80%81">#多模态</a><a href="../blogs.html?category=Transformer">#Transformer</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5" aria-current="page">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>一张 1920 × 480 的横幅时刻表，车次在最左端，站台在最右端。我想知道，把它交给 Qwen2.5-VL 和 InternVL3.5，两边各要给这张图留多少个位置？只看原图有多少像素，还算不出答案。</p>
+        <figure class="timetable"><figcaption>出发时刻表　/　虚构示例</figcaption><table><thead><tr><th scope="col">车次</th><th scope="col">发车时间</th><th scope="col">站台</th></tr></thead><tbody><tr><td>青禾号</td><td>08:10</td><td>3</td></tr><tr><td>白鹭号</td><td>08:40</td><td>5</td></tr></tbody></table></figure>
+        <p>下面所有尺寸都按宽 × 高写。只计算单张静态图送入语言模型的视觉向量，另行说明视频。文本、图片边界标记、批量补齐和生成的答案都不计入图像的行数。</p>
+        <nav class="contents" id="guide-5" aria-label="本篇目录">
+          <a href="#grid"><span>01</span>Qwen2.5-VL 怎样得到 1173 个位置</a>
+          <a href="#window"><span>02</span>为什么窗口注意力和合并模块都要有</a>
+          <a href="#time"><span>03</span>时间轴上，两帧究竟相隔多久</a>
+          <a href="#tiles"><span>04</span>InternVL3.5 把同一张图切成几块</a>
+          <a href="#flash"><span>05</span>Flash 版怎样决定哪里值得多花 token</a>
+          <a href="#recipe"><span>06</span>怎样看懂报告里的训练阶段</a>
+        </nav>
+        <h2 id="grid">Qwen2.5-VL 怎样得到 1173 个位置</h2>
+        <p>先定一个可复算的条件。允许的像素范围覆盖这张图，宽高分别取最接近的 28 的倍数。1920 / 28 ≈ 68.57，480 / 28 ≈ 17.14。取整后得到 69 × 17 的网格，对应输入尺寸 1932 × 476。原来的长宽比是 4，现在约为 4.06。只做了这一步，已经发生重采样。</p>
+        <p><a href="https://arxiv.org/pdf/2502.13923">Qwen2.5-VL 技术报告第 2 节</a>给出了 28 的由来。视觉编码器以 14 × 14 为一个空间块。进入语言模型前，合并模块将空间相邻的 2 × 2 组特征拼接，再经 MLP 映射到语言模型的宽度。每行每列都要能分成两两相邻的组，所以尺寸按 14 × 2 对齐。</p>
+        <figure class="route-map"><figcaption>一张长条图的形状变化</figcaption><div>1932 × 476 像素</div><i aria-hidden="true">↓</i><div>138 × 34 = 4692 个视觉编码器位置</div><i aria-hidden="true">↓</i><div>每 2 × 2 个位置合并成一行向量</div><i aria-hidden="true">↓</i><div>69 × 17 = 1173 个语言模型位置</div></figure>
+        <p>设预处理完成的宽、高是 W、H，都是 28 的正整数倍。下面计算的是位置数量，单个向量可以通过前面的注意力吸收更大范围的信息。</p>
+        <div class="eq">P<sub>视觉编码器</sub> = (W / 14)(H / 14)<br>N<sub>语言模型</sub> = P / 4 = WH / 784</div>
+        <p>动态分辨率允许不同图片产生不同长度的序列。<a href="https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct">7B 指令模型的说明</a>列出了每图 4 到 16384 个视觉 token 的默认范围，也演示了用 <code>min_pixels</code>、<code>max_pixels</code> 将范围调到 256 至 1280 的设置。像素预算收紧后，先看处理器实际输出的尺寸，再代公式。直接拿原文件面积除以 784 会漏掉尺寸对齐和预算限制。</p>
+        <figure class="try" data-demo="image" hidden><figcaption>输入已经对齐的尺寸，估算 7B 版本的图像开销</figcaption><label>宽 × 高<select><option value="1932x476">1932 × 476</option><option value="896x224">896 × 224</option><option value="1792x448">1792 × 448</option><option value="896x896">896 × 896</option><option value="1792x896">1792 × 896</option></select></label><output aria-live="polite"></output><div class="bars" aria-hidden="true"><i></i></div><small>以 2048 个视觉位置为满格，每个位置按 56 KiB 估算。</small></figure>
+        <h2 id="window">为什么窗口注意力和合并模块都要有</h2>
+        <p>如果把 4692 个位置两两比较，一个头一层就有 4692² = 22014864 对关系。即使用了无需保存完整分数矩阵的实现，仍要完成相应的密集交互。等到视觉编码结束才压缩 token，这部分计算已经完成，无法再省掉。</p>
+        <p>报告表 1 中的视觉编码器共有 32 层。按从 0 开始的编号，第 7、15、23、31 层使用全局注意力，其余层在最大 112 × 112 像素的窗口内计算。一个窗口最多 8 × 8 = 64 个位置，每个查询最多比较 64 个键。对本例，局部层每头有效比较数至多为 4692 × 64 = 300288，边缘小窗口还会少一些。</p>
+        <div class="eq">全局层比较次数 = P²<br>局部层比较次数 = Σⱼ pⱼ² ≤ 64P</div>
+        <p>pⱼ 表示第 j 个窗口内的有效位置数。窗口大小固定时，局部层这部分随面积线性增长。四个全局层仍有二次项，负责让相隔较远的区域直接交换信息。视觉主干还用了二维旋转位置编码、RMSNorm 和 SwiGLU。合并模块随后缩短语言模型读取的序列，影响的是下一段的预填充和缓存。</p>
+        <p>拿报告表 1 的 7B 版本估算。语言模型有 28 层，4 个 KV 头，头宽 128。按每元素 2 字节，单个位置缓存为 2 × 28 × 4 × 128 × 2 = 57344 字节，恰好 56 KiB。仅这 1173 行就占约 64.15 MiB。<a href="2026-12-18-2.html#bytes">缓存公式</a>中的第一个 2 来自 K 和 V，这里没算视觉编码器运行时的临时显存。</p>
+        <h2 id="time">时间轴上，两帧究竟相隔多久</h2>
+        <p><a href="https://arxiv.org/abs/2409.12191">Qwen2-VL</a> 已经采用动态分辨率与多模态旋转位置编码。Qwen2.5-VL 沿用这条路线，在视觉编码器加入窗口注意力，并让视频的时间位置与实际时间间隔对齐。这里要把视觉编码器内的二维位置与语言主干里的多模态位置分开看。</p>
+        <p>在语言主干中，MRoPE 把参与旋转的通道对分给时间 T、高度 H、宽度 W 三个轴。文本位置的三组编号一致，就能按一维顺序旋转。同一张静态图的时间坐标一致，行列各自递增。视频还要让时间坐标随经过的时长推进。每组通道仍然按<a href="2026-12-18-2.html#rotate">旋转角之差</a>产生相对位置效应。</p>
+        <p>设一段视频分别按每秒 2 帧和每秒 4 帧均匀采样。相隔 4 个采样间隔，在前者经过 2 秒，在后者只经过 1 秒。如果只记帧的序号，两个位置差都写成 4。带入采样间隔后，模型才有区分这两段时长的依据。视觉端还会把相邻的两帧分在同一时间组里，算位置时要区分帧序号与组序号。</p>
+        <p>动态 FPS 允许采样帧率变化，同一段视频内部依然可以等间隔采样。若站台号只闪现了 0.1 秒，恰好落在两次采样之间，再精确的时间坐标也无法还原那一帧。排查视频问答时，我会先看实际抽到了哪些帧，再核对这些帧的时间，最后检查模型给出的答案。</p>
+        <h2 id="tiles">InternVL3.5 把同一张图切成几块</h2>
+        <p>沿着 <a href="https://huggingface.co/OpenGVLab/InternVL3_5-14B/blob/main/README.md?code=true">InternVL3.5-14B 的示例预处理代码</a>读一遍。它在允许的图块数量里找合适的宽高比，把图片缩放到网格所需的尺寸，再切出 448 × 448 的局部图块。启用缩略图且局部图块多于一张时，还会附加一张整图缩略图。</p>
+        <p>本例选 4 列 1 行，先把 1920 × 480 缩放到 1792 × 448。四张局部图保留分区细节，整图缩略图提供左右两端属于同一张表的线索。若时间正跨越切缝，局部图未必能单独读全，缩略图又未必看得清小字。这里保留了两种尺度的证据。</p>
+        <figure class="tiling"><div class="divisions" aria-hidden="true"><span><b>01</b></span><span><b>02</b></span><span><b>03</b></span><span><b>04</b></span><span><b>全图</b></span></div><figcaption>四张局部图沿原图从左到右排列，下方另附一张全图缩略图。每个方块都是 448 × 448。</figcaption></figure>
+        <p><a href="https://arxiv.org/pdf/2508.18265">InternVL3.5 报告的图 2 和表 1</a>给出从 InternViT、连接器到语言主干的结构。标准版每个 448 方块在视觉端有 1024 个位置，经过 pixel shuffle 的空间重排与 MLP 投影，送入语言模型时是 256 个位置。四张局部图加一张缩略图，共 5 × 256 = 1280。不同型号的语言主干包括 Qwen3 和 GPT-OSS，算显存还需逐个查层数和头宽。</p>
+        <table><thead><tr><th scope="col">这次演算</th><th scope="col">视觉端位置数</th><th scope="col">送入语言模型的行数</th></tr></thead><tbody><tr><td>Qwen2.5-VL</td><td>4692</td><td>1173</td></tr><tr><td>InternVL3.5 标准版，含缩略图</td><td>5120</td><td>1280</td></tr><tr><td>同样切图但关闭缩略图</td><td>4096</td><td>1024</td></tr></tbody></table>
+        <p>关掉缩略图，两个模型的长度排名就反过来了。这些数字只比较所列预处理下的序列长度。要评估读表能力，还得看相同照片上车名、时间和站台的逐格正确率。</p>
+        <p>另有一条研究路线直接调整 patch 大小。<a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/2e936c33952e9370f863c0b0410c09c1-Abstract-Conference.html">AdaPatch</a> 根据图像分辨率和信息密度选择块的尺度。改变输入尺寸、增加局部图块、改变每块覆盖的像素数，都会改动序列长度，作用的位置各有区别。</p>
+        <h2 id="flash">Flash 版怎样决定哪里值得多花 token</h2>
+        <p><a href="https://arxiv.org/html/2508.18265v1">InternVL3.5 的第 2.1 与 2.3 节</a>里，ViR 路由器为图块在 256 行和 64 行两种表示间选择。这里说的图块是先前的 448 方块。若五块中三块按 256 行、两块按 64 行，合计 896 行，比标准版的 1280 行少 30%。这是指定路由结果后的演算，实际比例依输入决定。</p>
+        <p>ViCO 先做一致性训练。把标准版冻结为参考模型，让待训练模型在不同压缩率下给出的回答分布靠近参考分布。用 KL 散度衡量两个分布的差异，某个重要数字的概率在压缩后明显降低，就会体现在分布差距里。然后冻结视觉、投影和语言主干，用不同压缩率造成的损失差异构造监督，训练二分类路由器。这样选择压缩率时有了任务信号，仅凭背景面积难以判断小字有多重要。</p>
+        <p>部署上还有一种独立的改动。DvD 将视觉编码和语言模型安排在不同 GPU 上处理。服务多个请求时，后一张图的编码可以与前一条回答的生成重叠。单个请求内部依然要先得到所需的视觉特征，跨设备传输与排队也要计时。</p>
+        <h2 id="recipe">怎样看懂报告里的训练阶段</h2>
+        <p>我会先问视觉与语言模块从哪里初始化、哪一步联合更新、损失算在哪些位置。只用“原生”或“外接”给模型分类，回答不了这三个问题。Qwen2.5-VL 报告列出了重新训练视觉编码器、图文对齐和端到端微调。InternVL3.5 同样能复用已有语言权重，同时在多模态预训练时联合更新各模块。</p>
+        <p>按 InternVL3.5 报告图 3，标准版先用约 2500 亿 token 预训练，再用约 1300 亿 token 做监督微调，随后是标为 27 万条样本的 Cascade RL。前两项按词元计，后一项按样本计。Flash 版另加约 300 亿 token 的 ViCO，包含一致性训练和路由训练。</p>
+        <p>级联训练先做离线 MPO，把偏好、质量和生成三种损失加权相加，分别采用 DPO、BCO 和语言建模损失。再做在线 GSPO，根据当前策略对同一问题生成的多条回答计算组内相对奖励，并在序列层面控制策略更新。前一段能复用已有回答，后一段需要重新采样。</p>
+        <p>这些阶段说明学习信号来自哪里。若我只有一小套读表样本，另一个更实际的问题是<strong>训练时究竟让哪些参数改变</strong>。<a href="2026-12-18-6.html#task">下一篇用同一道题比较几种微调方案。</a></p>
+        <details><summary>自测　长图宽高各减半，缓存和全局注意力各省多少？</summary><p>从已对齐的 1792 × 448 缩到 896 × 224，送入语言模型的行数由 1024 变成 256。固定模型和精度，图片对应的缓存剩四分之一。视觉端位置数也变为四分之一，所以每个全局注意力头要比较的位置对数量剩十六分之一。</p></details>
+        <a href="#guide-5">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5" aria-current="page">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从一道读表题区分训练信号与参数更新，推导 LoRA 梯度并比较几种高效微调方法。">
+  <title>读对了却答错了格式，该怎样微调？从 SFT 到 LoRA | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="model-notes.css">
+  <script src="model-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-6">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">从一张时刻表读懂大模型　06 / 06</span>
+        <h1>读对了却答错了格式，该怎样微调？从 SFT 到 LoRA</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">#大模型原理</a><a href="../blogs.html?category=LoRA">#LoRA</a><a href="../blogs.html?category=%E5%8F%82%E6%95%B0%E9%AB%98%E6%95%88%E5%BE%AE%E8%B0%83">#参数高效微调</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6" aria-current="page">06　训练目标与微调</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>给模型看时刻表，要求“只输出白鹭号的发车时间”。它答“白鹭号将于 08:40 从五站台出发”。我知道它读对了，批量填表的程序却没法直接收下这一整句。换成只答“08:10”，程序倒是收下了，乘客却要提前半小时到站。两种失败，该怎样教？</p>
+        <figure class="timetable"><figcaption>出发时刻表　/　虚构示例</figcaption><table><thead><tr><th scope="col">车次</th><th scope="col">发车时间</th><th scope="col">站台</th></tr></thead><tbody><tr><td>青禾号</td><td>08:10</td><td>3</td></tr><tr><td>白鹭号</td><td>08:40</td><td>5</td></tr></tbody></table></figure>
+        <p>面对这种问题，常有人同时提到 SFT 和 LoRA。把训练样本摊开，SFT 决定拿哪段回答给模型打分。把网络参数摊开，LoRA 决定哪些参数能顺着这个分数发生变化。同一次训练完全可以同时用上两者。</p>
+        <nav class="contents" id="guide-6" aria-label="本篇目录">
+          <a href="#task"><span>01</span>先给一条样本定清楚得分规则</a>
+          <a href="#stages"><span>02</span>从预测下一项到按要求回答</a>
+          <a href="#sft"><span>03</span>损失只算回答，问题还有用吗</a>
+          <a href="#preference"><span>04</span>两份答案怎样组成偏好信号</a>
+          <a href="#lowrank"><span>05</span>只更新一个投影矩阵，要训练多少个数</a>
+          <a href="#alternatives"><span>06</span>省下的参数、显存和推理时间分别在哪里</a>
+        </nav>
+        <h2 id="task">先给一条样本定清楚得分规则</h2>
+        <p>我会先写一个比训练更小的测试。问题要求严格的两位小时、冒号、两位分钟，正确答案为 <code>08:40</code>。把“是否提到了正确时间”“能否直接交给程序”“整条回答是否合格”分开记。</p>
+        <table><thead><tr><th scope="col">回答</th><th scope="col">时间正确</th><th scope="col">格式正确</th><th scope="col">整条合格</th></tr></thead><tbody><tr><td>08:40</td><td>是</td><td>是</td><td>是</td></tr><tr><td>白鹭号八点四十开。</td><td>是</td><td>否</td><td>否</td></tr><tr><td>08:10</td><td>否</td><td>是</td><td>否</td></tr></tbody></table>
+        <p>再造一张把两个时间互换的表，车名、字体、布局和问题都不动。若仍然回答 08:40，就得追查模型依赖的是图片还是熟悉的车名。训练集和测试集按原表分组，同一张表的裁剪、转拍和压缩副本留在同一组，避免把记住原图当成迁移。</p>
+        <h2 id="stages">从预测下一项到按要求回答</h2>
+        <p>纯文本预训练常把一段序列的联合概率按条件概率连乘。取负对数，连乘变成求和，每个位置都在问同一个问题，给定前面这些 token，真实的下一个 token 有多大概率？</p>
+        <div class="eq">P(x₁, …, xₙ) = ∏ₜ P(xₜ | x<sub>&lt;t</sub>)<br>L<sub>预训练</sub> = −Σₜ log P(xₜ | x<sub>&lt;t</sub>)</div>
+        <p>图文预训练的选择更多。CLIP 让批内图文配对得分提高，BLIP 同时训练对比、匹配和生成。生成式视觉语言模型可以把视觉向量放进上下文，让它们影响后续文字的概率。视觉位置即使不直接承担文字标签，也能通过后面文字的损失接收到梯度。</p>
+        <p>以<a href="https://arxiv.org/pdf/2412.15115">纯文本 Qwen2.5 技术报告</a>为例，报告把预训练数据规模从 Qwen2 的 7 万亿 token 扩展到 18 万亿，并描述了数据过滤、质量控制和后训练。其稠密主干采用因果解码器、Pre-RMSNorm、RoPE、带偏置的 Q/K/V 投影、GQA 和 SwiGLU。把这些组件放回前两篇看，就能指出每一处改变发生在哪一步。这里的文本数据量不能直接当作视觉语言模型的图文数据量。</p>
+        <p>Base 指预训练得到的基础检查点。它也能根据上下文示例回答一些问题。Instruct 版本进一步用指令与反馈数据塑造应答行为。报告提到超过百万条监督微调样本以及后续偏好与强化学习。具体配方随模型而变，不能仅凭名字推断所有训练细节。</p>
+        <h2 id="sft">损失只算回答，问题还有用吗</h2>
+        <p>令 c 表示图片和问题，y 表示示范回答。把整条对话送进模型，在一个常见的 SFT 设置中，只给助手回答和规定的结束标记计损失。设参与计分的位置集合为 R，下面按目标 token 数取平均。</p>
+        <div class="eq">L<sub>SFT</sub> = −(1 / |R|) Σ<sub>t∈R</sub> log P<sub>θ</sub>(yₜ | c, y<sub>&lt;t</sub>)</div>
+        <p>问题和图像构成条件 c，注意力还要读它们。损失掩码规定哪些位置直接计分，注意力掩码规定每一行能看谁。把问题从损失中去掉，与让回答看不到问题，是两次完全不同的操作。</p>
+        <p>为方便演算，假设答案切成“08”“:”“40”三个目标，再加结束标记。真实切分要看分词器。给定正确前缀时，模型给这四项的概率依次为 0.8、0.9、0.5、0.2。四项联合概率只有 0.072，平均损失为 −ln(0.072) / 4 ≈ 0.658。最后一项贡献 −ln(0.2) ≈ 1.609，恰好提醒我去查示范里有没有时而写解释、时而直接结束的情况。</p>
+        <p>如果数据里同样的指令一半要求解释、一半只给时间，模型会学到这种分歧。整理数据时应明确把任务区分为读表、说明理由、提取结构化字段，分别给出一致的示范。想同时教会两种回答方式，可以直接在指令中标明需要哪一种。</p>
+        <h2 id="preference">两份答案怎样组成偏好信号</h2>
+        <p>若两个回答都提到了正确时间，标注者更喜欢只写时间的版本，可以把短回答记为 y⁺、冗长回答记为 y⁻。<a href="https://arxiv.org/pdf/2305.18290">DPO</a> 对比当前模型与固定参考模型给两段回答的相对概率。以下写单个偏好对，令 σ 为 sigmoid，β 为正的尺度系数。</p>
+        <div class="eq">u(y) = log P<sub>θ</sub>(y | c) − log P<sub>参考</sub>(y | c)<br>L<sub>DPO</sub> = −log σ(β [u(y⁺) − u(y⁻)])</div>
+        <p>初始模型若与参考模型完全一样，两个 u 都是 0，损失为 ln 2。随着偏好回答相对参考的优势拉大，损失下降。只比较长短会留下漏洞，模型也可以干脆输出一个错误的短时间。因此还要安排等长、仅时间正误不同的偏好对。</p>
+        <p><a href="https://arxiv.org/pdf/2203.02155">经典 RLHF 流程</a>会用人类比较训练奖励模型，再让策略采样回答并据此更新。像时间这样的可核验字段，也可以直接写判分函数。<a href="https://arxiv.org/pdf/2402.03300">GRPO</a> 对同一问题采样一组回答，用组内奖励的相对高低估计优势。若全组都得满分或全组都答错，组内没有相对差异可用。DPO、奖励建模和在线强化学习是不同的训练选择，无须依次全部做一遍。</p>
+        <h2 id="lowrank">只更新一个投影矩阵，要训练多少个数</h2>
+        <p>上面选定了学习信号，现在决定让它改哪里。全参数微调允许主干各层共同适应，优化器通常也要为大量参数保存状态。参数高效微调（PEFT）冻结大部分权重，只更新指定的小部分。拿一个线性层来算，以下用列向量，忽略偏置。</p>
+        <figure class="route-map"><figcaption>同一个输入分两路</figcaption><section class="branches"><div>固定主路　x → W₀x</div><div>可训练分支　x → Ax → BAx → 乘 α/r</div></section><i aria-hidden="true">↓</i><div>两路相加　y = W₀x + (α/r)BAx</div></figure>
+        <p><a href="https://arxiv.org/pdf/2106.09685">标准 LoRA</a> 令 A 的形状为 r × d<sub>in</sub>，B 为 d<sub>out</sub> × r。中途只通过 r 个分量，所以 BA 的秩至多为 r。这项约束施加在更新量 ΔW 上，预训练矩阵 W₀ 仍能是满秩的。</p>
+        <div class="eq">ΔW = (α/r) BA<br>参数占比 = r(d<sub>in</sub> + d<sub>out</sub>) / (d<sub>in</sub>d<sub>out</sub>)</div>
+        <p>取 d<sub>in</sub> = d<sub>out</sub> = 4096、r = 8，单个矩阵从 16777216 个可训练参数变成 65536 个，占 1/256，约 0.391%。如果 K、V 因为分组查询而只有 1024 维输出，同样的 r 用在一个这样的矩阵上就只有 8 × (4096 + 1024) = 40960 个参数。把所有层都按方阵乘一次会高估。</p>
+        <figure class="try" data-demo="lora" hidden><figcaption>固定输入宽度 4096，看看不同矩阵的参数量</figcaption><label>秩 r<select><option value="8">8</option><option value="4">4</option><option value="16">16</option><option value="32">32</option><option value="64">64</option></select></label><label>输出宽度<select><option value="4096">4096</option><option value="1024">1024</option><option value="11008">11008</option></select></label><output aria-live="polite"></output></figure>
+        <p>为什么论文让 A 随机初始化、B 从零开始？先记 G = ∂L/∂y。用链式法则，对单个样本有下面两式。</p>
+        <div class="eq">∂L/∂B = (α/r) G (Ax)<sup>T</sup><br>∂L/∂A = (α/r) B<sup>T</sup> G x<sup>T</sup></div>
+        <p>初始时 BA = 0，主路输出保持原样。对 A 的数据梯度为零，对 B 的梯度却可以非零。若两者同时清零，两式都会给出零，学习就启动不了。想把具体数值代进这两式，可以接着算<a href="2026-12-17-3.html#gradient">摄影生成笔记里的第一次更新</a>。</p>
+        <p>选择目标层时，可以先只改 Q、V，再对照增加 K、O 或 FFN。记录 <code>target_modules</code> 实际命中的层与形状。r 控制秩上界，<code>lora_alpha</code> 和 r 共同决定标准缩放，学习率控制优化器的更新步长，<code>lora_dropout</code> 调节训练时分支上的随机失活。固定 α 把 r 加倍，会同时改动容量和缩放比例。若要单独看容量，我会先保持 α/r 不变，并控制训练数据和更新次数。</p>
+        <h2 id="alternatives">省下的参数、显存和推理时间分别在哪里</h2>
+        <p><strong>QLoRA。</strong>少训练参数以后，冻结的基座权重仍要放得下。<a href="https://arxiv.org/pdf/2305.14314">QLoRA</a> 用 4 位 NF4 存储基座权重，按权重分布设计量化等级，再对分块量化常数做二次量化。计算时把需要的权重还原到较高的计算精度，梯度通过冻结主干传回可训练的 LoRA 分支。分页优化器用来缓解显存峰值。激活、适配参数和优化器状态各自还占空间，运行速度还取决于解量化和矩阵乘法的实现。</p>
+        <p><strong>Adapter。</strong>在层内插入带非线性的瓶颈网络。若把 768 维降到 64 维再升回去，单个模块两块矩阵需要 2 × 768 × 64 = 98304 个参数，未计偏置和归一化。<a href="https://arxiv.org/pdf/1902.00751">原始 Adapter 论文</a>还更新了层归一化参数等。具体插入点和训练范围取决于所用结构。</p>
+        <div class="eq">Adapter(x) = x + W<sub>up</sub> σ(W<sub>down</sub>x)</div>
+        <p>这里 σ 表示非线性激活。标准 LoRA 在关闭随机失活后，可以预先把线性增量加进同形状的浮点权重。Adapter 中间有非线性，通常需要保留额外的前向计算。量化基座合并 LoRA 还涉及重新量化与误差，需要另测。</p>
+        <p><strong>Prompt Tuning。</strong>冻结主干，把 m 个可学习向量 P₁ 到 Pₘ 放在输入嵌入前面。若宽度为 4096，20 个软提示向量就有 81920 个可训练参数。<a href="https://arxiv.org/pdf/2104.08691">软提示</a>由反向传播学出来，每行不必对应词表中的一个词。切换任务只需换这组向量，同时要给它们留出输入位置。</p>
+        <p>我会先拿原表和交换过发车时间的新表，分别测试未微调的模型。如果时间一直读对，只有解释太长，就先试明确输出约束及统一示范。若换表后答案不跟着变，先检查图像预处理和训练样本的配对。确认输入保留了需要的数字，才值得花预算比较不同微调范围。</p>
+        <p>最后一张实验记录里，我会分别写下<strong>时间正确率、严格格式通过率、两项同时通过率和换表后两次都答对的比例</strong>，再附上峰值显存与首字延迟。这样，下次看到一份更小的适配权重，就能具体追问它给哪一项带来了改善。</p>
+        <details><summary>自测　格式和时间的正确率都达到 90%，整条回答的通过率是多少？</summary><p>还要看两类错误是否重合。以 100 道题为例，若错时间的 10 道恰好也都错格式，就有 90 道通过。若两组完全不重合，只剩 80 道通过。只有在两项独立的假设下，才能把两个 90% 直接相乘得到 81%。</p></details>
+        <a href="#guide-6">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6" aria-current="page">06　训练目标与微调</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

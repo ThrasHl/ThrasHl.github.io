@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用三张照片和三句图注手算双向对比损失，检查假负例、温度与零样本分类。">
+  <title>两句都对的图注，为什么在 CLIP 里成了负例？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <link rel="stylesheet" href="model-notes.css">
+  <script src="model-notes.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post" id="start-3">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">从一张时刻表读懂大模型　03 / 06</span>
+        <h1>两句都对的图注，为什么在 CLIP 里成了负例？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%8E%9F%E7%90%86">#大模型原理</a><a href="../blogs.html?category=%E5%A4%9A%E6%A8%A1%E6%80%81">#多模态</a><a href="../blogs.html?category=%E8%A7%86%E8%A7%89%E6%A3%80%E7%B4%A2">#视觉检索</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3" aria-current="page">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+      <div class="post-body" data-post-body>
+        <p>手机相册里有两张站台时刻表，一张拍到了整块牌子，另一张只拍了白鹭号那一行。搜“列车时刻表”，两张都该找到。可在一次标准的 CLIP 训练里，第一张照片配上第二张的说明，恰好会被当成负例。这是怎么发生的？</p>
+        <figure class="timetable"><figcaption>出发时刻表　/　虚构示例</figcaption><table><thead><tr><th scope="col">车次</th><th scope="col">发车时间</th><th scope="col">站台</th></tr></thead><tbody><tr><td>青禾号</td><td>08:10</td><td>3</td></tr><tr><td>白鹭号</td><td>08:40</td><td>5</td></tr></tbody></table></figure>
+        <nav class="contents" id="guide-3" aria-label="本篇目录">
+          <a href="#towers"><span>01</span>图片和文字怎样进入同一张表</a>
+          <a href="#matrix"><span>02</span>同一个格子，为什么有两个概率</a>
+          <a href="#loss"><span>03</span>一次训练为什么要算两份交叉熵</a>
+          <a href="#negatives"><span>04</span>为什么两句真话也会互相排斥</a>
+          <a href="#zero"><span>05</span>零样本分类为什么能临时换类别</a>
+        </nav>
+        <h2 id="towers">图片和文字怎样进入同一张表</h2>
+        <p>把检索任务拆成两次计算。入库时，把每张照片编码成一个向量。搜索时，只编码刚刚输入的文字，再去库里找方向最接近的图像向量。成千上万张照片可以提前算好，这正是双塔结构在检索里很有用的地方。</p>
+        <p><a href="https://arxiv.org/pdf/2103.00020">CLIP 论文图 1 和图 3</a>分别给出了训练示意和伪代码。原论文试过 ResNet 和视觉 Transformer 等图像编码器。用 ViT 时，图像先切成许多小块，块在视觉分支内部交换信息，最终取一份整图表示。文本分支把离散 token 编号映射为嵌入，再经 Transformer 得到一句话的表示。</p>
+        <figure class="route-map"><figcaption>一次图文比较</figcaption><section class="branches"><div>图像 → 图像编码器 → 图像投影 → 单位向量 v</div><div>句子 → 文本编码器 → 文本投影 → 单位向量 t</div></section><i aria-hidden="true">↓</i><div>比较两个方向　vᵀt = cos θ</div></figure>
+        <p>两端的特征宽度可以不同。设原始行向量分别是 fᵢ、gⱼ，图像投影 W<sub>I</sub> 与文本投影 W<sub>T</sub> 各自学习，输出宽度相同。只考虑非零的投影结果，归一化用向量长度作分母。</p>
+        <div class="eq">vᵢ = fᵢ W<sub>I</sub> / ‖fᵢ W<sub>I</sub>‖₂<br>tⱼ = gⱼ W<sub>T</sub> / ‖gⱼ W<sub>T</sub>‖₂<br>cᵢⱼ = vᵢ · tⱼ　　sᵢⱼ = cᵢⱼ / τ</div>
+        <p>原版两套投影不共享权重。向量归一化以后，长度优势消失，c 落在 −1 到 1 之间。τ 是正温度，论文实现学习的是等效的对数尺度参数，指数化后充当 1 / τ。下文把它固定下来，单独观察尺度的影响。</p>
+        <h2 id="matrix">同一个格子，为什么有两个概率</h2>
+        <p>设训练批里有三对样本。图 A 是完整时刻表，配文甲是“站台上的列车时刻表”。图 B 是局部特写，配文乙是“白鹭号八点四十出发”。图 C 是车窗外的桥，配文丙是“河面上有一座桥”。为方便手算，给出一组自拟的余弦相似度。</p>
+        <table class="matrix" aria-label="自拟的余弦相似度矩阵，对角线为登记的配对"><thead><tr><th scope="col">图 / 文</th><th scope="col">甲</th><th scope="col">乙</th><th scope="col">丙</th></tr></thead><tbody><tr><th scope="row">A</th><td class="can-read"><strong>0.8</strong></td><td>0.6</td><td>0.1</td></tr><tr><th scope="row">B</th><td>0.5</td><td class="can-read"><strong>0.7</strong></td><td>0.0</td></tr><tr><th scope="row">C</th><td>0.0</td><td>0.1</td><td class="can-read"><strong>0.9</strong></td></tr></tbody></table>
+        <p>训练数据把 A 和甲、B 和乙、C 和丙配在一起。固定 A 横着看，三段文字哪段最配这张图？固定甲竖着看，三张图哪张最配这段文字？这两道题都把左上角视为正确格，竞争对手却变了。</p>
+        <p>取 τ = 0.1，第一行的分数为 (8, 6, 1)。为了让指数小一些，可以同时减去最大值 8，分子分母同除以 e⁸，概率保持不变。第一列的分数则是 (8, 5, 0)。</p>
+        <div class="eq">P(甲 | A) = 1 / (1 + e<sup>−2</sup> + e<sup>−7</sup>) ≈ 0.8801<br>P(A | 甲) = 1 / (1 + e<sup>−3</sup> + e<sup>−8</sup>) ≈ 0.9523</div>
+        <p>只看对角线的原始数值，会漏掉分母里正在竞争的配对。乙那一列中，A 得 0.6、B 得 0.7，差得很少。按同样的办法算，P(B | 乙) 只有约 0.7297，尽管 B 在自己的行里也有 0.8801 的正确概率。</p>
+        <h2 id="loss">一次训练为什么要算两份交叉熵</h2>
+        <p>一般地，批内有 N 对样本。固定图 i，沿第 i 行归一化，取正确位置的负对数。再固定文 i，沿第 i 列重复。用自然对数，两个方向各自取平均，最后再平均一次。</p>
+        <div class="eq">L<sub>图→文</sub> = −(1/N) Σᵢ log [e<sup>sᵢᵢ</sup> / Σⱼ e<sup>sᵢⱼ</sup>]<br>L<sub>文→图</sub> = −(1/N) Σᵢ log [e<sup>sᵢᵢ</sup> / Σⱼ e<sup>sⱼᵢ</sup>]<br>L = (L<sub>图→文</sub> + L<sub>文→图</sub>) / 2</div>
+        <p>对上表三行三列的六个正确概率分别取负对数再平均，得到约 0.1034。如果每一行、每一列都分不出高低，正确概率只有 1/3，损失就会是 ln 3 ≈ 1.0986。</p>
+        <figure class="try" data-demo="clip" hidden><figcaption>保持九个相似度不变，改变温度</figcaption><label>温度 τ，以百分之一为单位<input type="range" min="5" max="100" step="1" value="10"></label><output aria-live="polite"></output><div class="bars" aria-hidden="true"><i></i></div><small>绿色部分表示第一行中甲的概率。</small></figure>
+        <p>当所有正确项都排第一，降低温度会让概率更集中在正确项上。若把某行两个分数对调，让错误项领先，降温就会放大错误的代价。固定向量、统一使用正温度时，分数的大小顺序始终不变。因此检索排名和训练损失可以表现得很不一样。</p>
+        <h2 id="negatives">为什么两句真话也会互相排斥</h2>
+        <p>看第一行的损失 −s<sub>A甲</sub> + log Σⱼ exp(s<sub>Aⱼ</sub>)。对非配对项 s<sub>A乙</sub> 求偏导，得到 P(乙 | A)，是个正数。若能单独调整这个分数，梯度下降会把它往下推。但完整的照片上也确实写着“白鹭号 08:40”。<strong>对角线记录的是数据里登记的配对关系，语义上成立的组合还包括别的格子。</strong></p>
+        <p>这类假负例值得专门回看。两张图由同一张照片裁出时，可以先把它们归组，采样时减少同批碰撞。若人工确认甲和乙都能描述 A，也可以重新定义目标。例如把 A 行目标从 (1, 0, 0) 改成 (0.5, 0.5, 0)，该行损失变成两项负对数的平均值。此时对乙的导数是 P(乙 | A) − 0.5。列方向还得根据每段文字实际对应的图片重新构造目标。这是修改后的多正例训练设计。</p>
+        <p>批量从 N 变成 2N，每个锚点能比较的其他样本从 N − 1 增至 2N − 1，完整相似度表却扩大到四倍。多出的格子里有多少真正难分又标得正确的负例，决定了这笔计算花得是否值得。</p>
+        <h2 id="zero">零样本分类为什么能临时换类别</h2>
+        <p>让文本塔分别编码“一张列车时刻表的照片”“一座桥的照片”“一张车票的照片”，把三个单位向量排成矩阵的列。图像向量左乘这个矩阵，就得到三个分类分数。取最大值即可分类。类别更换后只要重算相应的文本向量，无需为这次分类额外拟合一个监督分类头。</p>
+        <p>这里的“零样本”说的是下游任务没有用标注样本重新训练。换一组类别或改写描述，归一化后的数字都会改变。即使照片与所有类别都不符，三选一仍会给出第一名。要允许拒答，得用独立样本校验拒答规则。</p>
+        <p>如果把类别改成“白鹭号 08:40 开”和“白鹭号 08:10 开”，两个文本只差一个数字。整图与整句直到最后才比较，训练也未必提供过足够多只差数字的监督。计数、否定和空间关系都有类似的难点，网络图文里的错配还会把错误关联带进来。</p>
+        <p>我会把照片检索与读表拆成两道测验。先问正确照片能否进入前五，再把同一张正确照片直接交给读表模型，核对车名、时间和站台。<a href="2026-12-17-6.html#retrieve">摄影笔记里用近邻检查图像相似性</a>，这里还多了一步，<a href="2026-12-18-4.html#med">让文字在生成答案时读到局部图像证据。</a></p>
+        <details><summary>自测　三对图文中只把两个配文交换，损失会怎样？</summary><p>以这里的矩阵为例，交换甲、乙两列但仍把对角线当正确配对。第一、二行的正确分数分别从 8、7 降到 6、5，各行分母不变。列方向分母只是换了顺序。两个方向的平均损失都增加 4/3，最终从约 0.1034 升到 1.4367。</p></details>
+        <a href="#guide-3">↑ 回到本篇目录</a>
+      </div>
+      <nav class="series" aria-label="从一张时刻表读懂大模型">
+        <a href="2026-12-18-1.html#start-1">01　注意力与归一化</a>
+        <a href="2026-12-18-2.html#start-2">02　位置与缓存</a>
+        <a href="2026-12-18-3.html#start-3" aria-current="page">03　CLIP 图文检索</a>
+        <a href="2026-12-18-4.html#start-4">04　BLIP 与查询</a>
+        <a href="2026-12-18-5.html#start-5">05　视觉 token 预算</a>
+        <a href="2026-12-18-6.html#start-6">06　训练目标与微调</a>
+      </nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

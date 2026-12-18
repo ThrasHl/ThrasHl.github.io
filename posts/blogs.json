@@ -1,5 +1,75 @@
 [
   {
+    "title": "Transformer 怎样读一行字？从三个位置算起",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-1.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "Transformer",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "位置变了，哪些计算能留下？从 RoPE 到 KV Cache",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-2.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "Transformer",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "两句都对的图注，为什么在 CLIP 里成了负例？",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-3.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "多模态",
+      "视觉检索",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "从找对照片到读对时间，BLIP 的三代模型做了什么？",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-4.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "多模态",
+      "视觉检索",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "一张长图占多少个 token？对照 Qwen2.5-VL 和 InternVL3.5",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-5.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "多模态",
+      "Transformer",
+      "自动生成"
+    ]
+  },
+  {
+    "title": "读对了却答错了格式，该怎样微调？从 SFT 到 LoRA",
+    "date": "2026-12-18",
+    "url": "posts/2026-12-18-6.html",
+    "lang": "zh-CN",
+    "categories": [
+      "大模型原理",
+      "LoRA",
+      "参数高效微调",
+      "自动生成"
+    ]
+  },
+  {
     "title": "好看的图，为什么交不了稿？我怎样搭摄影 Benchmark",
     "date": "2026-12-17",
     "url": "posts/2026-12-17-1.html",

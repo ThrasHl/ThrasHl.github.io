@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从读懂一行记录到写出第一条 SQL。在网页里改查询、建表和回滚，再用 Python 建 SQLite 文件，给 PostgreSQL 配置本机连接与读者权限。">
+  <title>从零学数据库，给六份投稿建一个能查的照片库 | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="sql-lab/lesson.css">
+  <script src="sql-lab/lesson.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums sql-note">
+      <header class="post-header">
+        <time datetime="2026-12-18">2026-12-18</time><span class="phase">数据库入门　·　SQLite 与 PostgreSQL</span>
+        <h1>从零学数据库，给六份投稿建一个能查的照片库</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <div class="post-body" data-post-body>
+        <p>今天第一次学数据库，我被“实例”两个字卡住了。开了一个 PostgreSQL 实例，我的照片就有地方放了吗？如果我只想知道秋季收到的稿子里还有哪张没选完，为什么要填端口、建账号，还要学一门叫 SQL 的语言？</p>
+        <p>先把服务器放到一边。陶艺社把春秋两季的投稿记在同一张表里。今天轮到我接手选片，交接时只要说清一件事，<strong>下一张该打开哪个文件？</strong></p>
+        <p>人名、文件和数字全是为这篇入门笔记编的。可以先在网页上跑第一条查询，读到后半篇再把库建到电脑里。两边用的是同一份数据。</p>
+        <div class="jump"><a href="#practice">试写第一条 SQL</a><a href="#local">在电脑上建库</a><a href="#server">配置 PostgreSQL</a><a href="sql-lab/clay-lab.zip" download="clay-lab.zip">下载练习包　Python · SQL · psql</a></div>
+        <nav id="db-toc" class="contents" aria-label="本篇目录"><a href="#first"><span>01</span>先用眼睛查一次，再把问题写成 SQL</a><a href="#layer"><span>02</span>数据库、软件、SQL 和管理页面各管什么</a><a href="#build"><span>03</span>从空库建出第一张表</a><a href="#design"><span>04</span>为什么把一张收件表拆成三张</a><a href="#join"><span>05</span>怎样把两季里同一个人的稿子找齐</a><a href="#count"><span>06</span>“选中了两张”，分母究竟是多少</a><a href="#changes"><span>07</span>写错一行以后，怎样退回去</a><a href="#local"><span>08</span>在 Windows 上建一个能关掉再打开的库</a><a href="#server"><span>09</span>PostgreSQL 实例开好以后，还差什么</a><a href="#index"><span>10</span>数据量大了，怎样看数据库在做什么</a><a href="#close"><span>11</span>留给自己的一道题</a></nav>
+        <h2 id="first"><span>01</span>先用眼睛查一次，再把问题写成 SQL</h2>
+        <figure class="ledger"><table><caption>收件表　·　一次投稿占一行</caption><thead><tr><th scope="col">编号</th><th scope="col">季节</th><th scope="col">文件名</th><th scope="col">内容</th><th scope="col">入选</th></tr></thead><tbody><tr><td>1</td><td>春季</td><td>白壶正面.jpg</td><td>A</td><td>1</td></tr><tr><td>2</td><td>春季</td><td>窑门.jpg</td><td>B</td><td>0</td></tr><tr><td>3</td><td>春季</td><td>修坯.jpg</td><td>C</td><td class="unknown">NULL</td></tr><tr><td>4</td><td>秋季</td><td>封面选图.jpg</td><td>A</td><td>0</td></tr><tr><td>5</td><td>秋季</td><td>窑火.jpg</td><td>D</td><td>1</td></tr><tr><td>6</td><td>秋季</td><td>窑火备选.jpg</td><td>D</td><td class="unknown">NULL</td></tr></tbody></table></figure>
+        <p>先看第二列。秋季只剩 4、5、6 三行。再看最后一列，<code>1</code> 表示入选，<code>0</code> 表示已看过、没选，<code>NULL</code> 表示还没记下决定。所以交接纸条上只要写“6 号，窑火备选.jpg”。4 号也没入选，为什么不交给下一班？因为那张已经看过了。</p>
+        <p>这一遍手工筛选，就是我想让数据库做的事。表名叫 <code>submissions</code>，读作“收件记录”。下面可以直接点“运行 SQL”。再点“修改”，把“秋季”换成“春季”，先在表里找一遍，再运行。</p>
+        <figure class="example" data-exercise="seed" id="practice"><figcaption>01 秋季待定<span>SQLite</span></figcaption><pre><code>SELECT ticket, filename
+FROM submissions
+WHERE season = '秋季'
+  AND picked IS NULL
+ORDER BY ticket;</code></pre></figure>
+        <p>把查询拆开读，先找中间的 <code>FROM</code>，它说去收件表里找。<code>WHERE</code> 写每一行要满足的条件。<code>AND</code> 要求两个条件同时成立。最后回到开头看 <code>SELECT</code>，只取收件号 <code>ticket</code> 和文件名 <code>filename</code> 两列。<code>ORDER BY ticket</code> 让多条结果按收件号从小到大排列。没有写排序时，不要根据屏幕上的先后断定谁先交稿。</p>
+        <p><code>season</code> 和 <code>picked</code> 是列名，<code>'秋季'</code> 是要比较的一段文字。SQL 中的字符串用英文单引号包住。逗号分开两列，语句末尾用英文分号。换行和缩进是为了让人看清每个条件。</p>
+        <p><strong>把 <code>IS NULL</code> 改成 <code>= NULL</code> 会怎样？</strong> 此时连 6 号也找不到。等号比较两个值，碰到未知值时，比较结果也是未知。WHERE 只留下结果为真的行。换成 <code>IS NULL</code>，问的就是这个位置有没有值。空字符串 <code>''</code> 也有值，只是长度为零。至于缺一个决定究竟代表没看、漏填还是暂缓，表本身说不清，这里事先把它约定成待定。</p>
+        <details><summary>再试一遍　去掉季节条件，只找明确没选的稿件</summary><p>把两行条件一起换成 <code>WHERE picked = 0</code>，会得到 2 号和 4 号。若交接要求把未选和待定一起列出，写 <code>WHERE picked = 0 OR picked IS NULL</code>，结果是 2、3、4、6。加回季节约束时，把这两个备选条件放在同一对括号内。</p></details>
+        <small>每个练习框都用 <a href="https://github.com/sql-js/sql.js">sql.js</a> 在浏览器内运行 SQLite，首次点击才加载引擎。每次点击都从初始数据重新开始，想连续观察几步，就写在同一个框里。练习不把输入发给服务器，最多展示 50 行，单次等待上限 15 秒。无脚本环境也能阅读代码和结果。</small>
+        <h2 id="layer"><span>02</span>数据库、软件、SQL 和管理页面各管什么</h2>
+        <p>一张纸上，横着读完一行，能说出“谁在什么时候做了什么”里的若干件事。竖着读一列，看到的是所有记录的同一种属性。比如 6 号这一行记一次投稿，<code>filename</code> 这一列都放文件名。列也常叫字段。行通常叫记录。行与列交叉的地方放一个值。</p>
+        <p>如果只为交接这一次，一张电子表格已经够用。麻烦从下一次征稿开始。有人把一张老图换了名字再投，有人和另一位摄影师同名，两个编辑又恰好都在修改 6 号的结果。我要给每件事一个可以引用的编号，还要规定什么样的修改能被接受。</p>
+        <p><strong>数据库</strong>是按结构组织、可以持续查询和修改的数据集合。这篇只谈关系型数据库，把同类事实放进表里，用共同的值把几张表关联起来。<strong>数据库管理系统</strong>是执行查询、检查规则、管理读写的软件。SQLite 和 PostgreSQL 都能做这件事。<strong>SQL</strong> 是发给它们的语言。刚才那句话只描述想要的行和列，至于逐行读还是走索引，由数据库在执行时选择。</p>
+        <figure class=""><table><caption>同一条 SQL 可以走两条路</caption><thead><tr><th scope="col">经过哪里</th><th scope="col">本地 SQLite</th><th scope="col">PostgreSQL 服务</th></tr></thead><tbody><tr><td>谁提问</td><td>网页练习或 Python</td><td>psql 或应用程序</td></tr><tr><td>怎样到达</td><td>进程内调用 SQLite 库</td><td>通过连接发送 SQL</td></tr><tr><td>谁读写</td><td>SQLite 引擎</td><td>PostgreSQL 服务端</td></tr><tr><td>数据在哪</td><td>这里用内存或本机文件</td><td>服务器管理的数据库</td></tr></tbody></table></figure>
+        <p>本页用的 SQLite 跟网页代码一起在浏览器里运行，练习库在内存里。换到电脑，Python 也可以把 SQLite 库放进一个文件。到了 <a href="https://www.postgresql.org/docs/17/tutorial-arch.html">PostgreSQL 的客户端与服务端结构</a>，负责读写的进程单独运行。打开一个管理网页、在终端运行 <code>psql</code>、写一段 Python，都可以充当客户端。关掉查询页面，服务器仍能为别的连接工作。</p>
+        <p>再看开头那张表。<code>filename</code> 只记了几个字。运行下面这条语句，把表里五列全拿出来，也找不到能还原窑火画面的像素。</p>
+        <figure class="example" data-exercise="seed" id="sql-2"><figcaption>02 全部收件<span>SQLite</span></figcaption><pre><code>SELECT ticket, season, filename, photo, picked
+FROM submissions
+ORDER BY ticket;</code></pre></figure>
+        <p>数据库也能存二进制数据。这里特意把照片和目录分开。真要做一个看图页面，程序先用收件号查到内容代号，再根据它查找经核验的存放位置，取得读权限后才去磁盘或对象存储取图。<strong>库里查得到一行、文件取得回来、取回的内容正确</strong>，需要分别验证。</p>
+        <h2 id="build"><span>03</span>从空库建出第一张表</h2>
+        <p>现在倒回第一条查询之前。先做一张只登记两次收件的小表，看看“建表”和“往表里放数据”中间隔了哪一步。下面这个框从空库开始。</p>
+        <figure class="example" data-exercise="empty"><figcaption>从空表到两条收件<span>SQLite · 空库</span></figcaption><pre><code>CREATE TABLE inbox (
+    ticket INTEGER PRIMARY KEY,
+    filename TEXT NOT NULL
+);
+SELECT COUNT(*) AS total FROM inbox;
+
+INSERT INTO inbox (ticket, filename) VALUES
+    (1, '白壶正面.jpg'),
+    (4, '封面选图.jpg');
+SELECT * FROM inbox ORDER BY ticket;</code></pre></figure>
+        <p><code>CREATE TABLE</code> 只把表名、列名和规则写进库里。第一次查询应该得到 0。<code>INSERT INTO</code> 先列出要填的两列，<code>VALUES</code> 后每对括号写一行，按列名出现的顺序填。第二次查询才会看到两条记录。<code>SELECT *</code> 中的星号表示取所有列。</p>
+        <p><code>INTEGER</code> 用来记整数，<code>TEXT</code> 用来记文字。收件号能做整数排序。假如展签编号是“004”，前面的零也有意义，就应当把这串编号当文字存。SQLite 的普通表使用<a href="https://www.sqlite.org/datatype3.html">类型亲和性</a>，会尝试转换适合转换的值。想限制一列只接受几个状态，还得把规则写出来。</p>
+        <p><code>PRIMARY KEY</code> 叫主键。它让“改 4 号”能定位到唯一的一行。把第二个编号也改成 1，数据库会拒绝重复的键。<code>NOT NULL</code> 表示必须有值。把文件名换成不带引号的 <code>NULL</code>，会触发另一个错误。若要禁止空文件名，还要另外检查长度。</p>
+        <h2 id="design"><span>04</span>为什么把一张收件表拆成三张</h2>
+        <p>编辑突然说，“阿禾想看自己两季的投稿。”我在收件表旁边补一列作者，遇到了两个麻烦。白壶的正面照在 1 号和 4 号各交了一遍，改署名要改两处。更糟的是，社里有两个人都用“阿禾”这个笔名。按名字搜索，窑火也会被送到拍白壶的那个人手上。</p>
+        <p>先给这次练习限定范围。每份内容只登记一位作者，作者能拍多份内容，同一份内容能投稿多次。两人合拍的情形留到后面。为了让每个事实只改一个地方，我把“这一行到底指谁”分别写在三张表的开头。</p>
+        <figure class=""><table><caption>authors　·　作者登记</caption><thead><tr><th scope="col">作者编号</th><th scope="col">笔名</th></tr></thead><tbody><tr><td>11</td><td>阿禾</td></tr><tr><td>12</td><td>小满</td></tr><tr><td>13</td><td>阿禾</td></tr><tr><td>14</td><td>小雨</td></tr></tbody></table></figure><figure class=""><table><caption>photos　·　照片内容</caption><thead><tr><th scope="col">内容代号</th><th scope="col">题材</th><th scope="col">作者编号</th></tr></thead><tbody><tr><td>A</td><td>白瓷壶</td><td>11</td></tr><tr><td>B</td><td>窑门</td><td>12</td></tr><tr><td>C</td><td>修坯</td><td>11</td></tr><tr><td>D</td><td>窑火</td><td>13</td></tr></tbody></table></figure>
+        <p><code>authors</code> 一行是一位作者。11 号和 13 号可以叫同一个笔名。<code>photos</code> 一行是一份照片内容，A 到 D 代替已核对的内容标识。<code>submissions</code> 一行是一次投稿。收件 1 和 4 指向同一份 A，一次被选中，一次落选。把 <code>picked</code> 写进照片表就只剩一个位置，放不下这两个决定。</p>
+        <figure class="trail"><div><small>收件表</small><b>4 号</b>封面选图.jpg</div><span aria-hidden="true">→</span><div><small>照片表</small><b>A</b>白瓷壶</div><span aria-hidden="true">→</span><div><small>作者表</small><b>11 号</b>阿禾</div><figcaption>从一次投稿查到署名。沿着内容代号 A 找照片，再沿着作者编号 11 找人。</figcaption></figure>
+        <p>更短的记法是三个决定关系。作者编号决定当前笔名，内容代号决定题材和署名作者，收件号决定这次的文件名、季节、内容代号和选片决定。数据库课上把“给定左边，右边只能有一个值”叫作<strong>函数依赖</strong>。反向一般不成立。给出“阿禾”得不到唯一的作者编号，给出 A 也得不到唯一的收件号。</p>
+        <pre><code>CREATE TABLE authors (
+    author_id INTEGER PRIMARY KEY,
+    pen_name TEXT NOT NULL
+);
+
+CREATE TABLE photos (
+    photo TEXT NOT NULL PRIMARY KEY,
+    subject TEXT NOT NULL,
+    author_id INTEGER NOT NULL
+        REFERENCES authors(author_id)
+);
+
+CREATE TABLE submissions (
+    ticket INTEGER PRIMARY KEY,
+    season TEXT NOT NULL
+        CHECK (season IN ('春季', '秋季')),
+    filename TEXT NOT NULL,
+    photo TEXT NOT NULL
+        REFERENCES photos(photo),
+    picked INTEGER CHECK (picked IN (0, 1)),
+    UNIQUE (season, filename)
+);</code></pre>
+        <p><code>REFERENCES</code> 写的是外键。收件表里的 <code>photo</code> 必须能在照片表里找到，照片表里的 <code>author_id</code> 同理。许多行可以引用同一个键。这就是“一对多”里的“多”。这里先登记作者，再登记照片，再收件，让每个被引用的编号都先存在。</p>
+        <p><code>CHECK</code> 限定季节与状态。对 <code>picked</code>，0 和 1 能通过，2 会被拒绝。NULL 使这个检查表达式得出未知，检查没有得到假，所以也能通过。季节那一列另外写了 <code>NOT NULL</code>，因此不能缺。这两条规则解决不同的事。</p>
+        <p><code>UNIQUE (season, filename)</code> 是这个例子特有的约定，每季只有一个收件目录，目录里的文件不能重名。换一季可以同名，换一家允许不同投稿人都交 <code>IMG_001.jpg</code> 的社团，就得重新确定唯一范围。把命名习惯写成硬规定之前，要看得出哪种合法的投稿会被挡住。</p>
+        <pre><code>INSERT INTO authors (author_id, pen_name) VALUES
+    (11, '阿禾'), (12, '小满'),
+    (13, '阿禾'), (14, '小雨');
+
+INSERT INTO photos (photo, subject, author_id) VALUES
+    ('A', '白瓷壶', 11), ('B', '窑门', 12),
+    ('C', '修坯', 11), ('D', '窑火', 13);
+
+INSERT INTO submissions
+    (ticket, season, filename, photo, picked)
+VALUES
+    (1, '春季', '白壶正面.jpg', 'A', 1),
+    (2, '春季', '窑门.jpg', 'B', 0),
+    (3, '春季', '修坯.jpg', 'C', NULL),
+    (4, '秋季', '封面选图.jpg', 'A', 0),
+    (5, '秋季', '窑火.jpg', 'D', 1),
+    (6, '秋季', '窑火备选.jpg', 'D', NULL);</code></pre>
+        <p>这里是整份练习数据。<code>seed.sql</code> 把建表和这些写入一起放在一次事务里。网页已预先装好它们。试着往收件表登记一份没有对应照片的投稿，看看<a href="https://www.sqlite.org/foreignkeys.html">外键检查</a>在哪一步拦住了它。</p>
+        <figure class="example" data-exercise="seed"><figcaption>试着交一张尚未登记的照片<span>SQLite</span></figcaption><pre><code>INSERT INTO submissions
+    (ticket, season, filename, photo, picked)
+VALUES (7, '秋季', '新投稿.jpg', 'Z', NULL);
+SELECT ticket, photo FROM submissions
+WHERE ticket = 7;</code></pre></figure>
+        <p>会看到 <code>FOREIGN KEY constraint failed</code>。先给照片表补上 Z 的真实登记，或者查明抄错的是哪个代号。可以先在练习里把 Z 换成已有的 B，观察查询多出来的第 7 行。外键只能保证 B 存在，不能证明新收到的文件就是 B。</p>
+        <details><summary>合拍时，怎样给 A 再添一位作者？</summary><p>另建一张署名表，每行只记一对“内容代号、作者编号”，两个字段分别引用原表，两列合起来做主键。A 可以同时有 (A, 11) 和 (A, 12)，同一对不能重复。把已有的署名迁过去并核对完整以后，再移除照片表里那一列单人署名。以后若一份收件联到两位作者，查到两行是两条署名关系。统计投稿时要重新认准收件号。</p></details>
+        <h2 id="join"><span>05</span>怎样把两季里同一个人的稿子找齐</h2>
+        <p>现在要找的是 11 号阿禾。先在作者表圈出 11，去照片表找这个编号，得到 A 和 C。拿它们回收件表查，A 接出 1、4，C 接出 3。按收件号排好，应当正好是 1、3、4。</p>
+        <figure class="example" data-exercise="seed" id="sql-3"><figcaption>03 两季中同一作者的收件<span>SQLite</span></figcaption><pre><code>SELECT s.ticket, s.filename, p.subject
+FROM submissions AS s
+JOIN photos AS p ON p.photo = s.photo
+JOIN authors AS a ON a.author_id = p.author_id
+WHERE a.author_id = 11
+ORDER BY s.ticket;</code></pre></figure>
+        <p><code>AS s</code> 给表起了一个只在这条查询里使用的简称。<code>s.photo</code> 是收件表的内容代号，<code>p.photo</code> 是照片表的内容代号。<code>JOIN</code> 让两张表的行配对，<code>ON</code> 后的条件决定哪两行能放在一起。顺着 4 号读，先拼到 A 的题材“白瓷壶”，再拼到 11 号的作者资料。文件虽然叫“封面选图”，也能找回题材。</p>
+        <p>把 <code>WHERE a.author_id = 11</code> 换成 <code>WHERE a.pen_name = '阿禾'</code>，就会多出 5、6 两行。两个结果都符合各自的 SQL。这里出错的是把笔名当成了唯一身份。</p>
+        <p>如果已经知道编号，而且不需要笔名，直接筛 <code>p.author_id = 11</code> 就足够，可以把作者表的连接也去掉。下面的 Python 就用这个短写法。</p>
+        <h2 id="count"><span>06</span>“选中了两张”，分母究竟是多少</h2>
+        <figure class="example" data-exercise="seed" id="sql-4"><figcaption>04 三个分母<span>SQLite</span></figcaption><pre><code>SELECT COUNT(*) AS received,
+       COUNT(DISTINCT photo) AS works,
+       COUNT(picked) AS reviewed,
+       SUM(picked) AS chosen
+FROM submissions;</code></pre></figure>
+        <p>按表一行一行地划掉重复项，四个数字很好验算。<a href="https://www.sqlite.org/lang_aggfunc.html"><code>COUNT(*)</code></a> 数行，得到 6。<code>COUNT(DISTINCT photo)</code> 只数不同的非空内容代号，A、B、C、D 共 4 份。<code>COUNT(picked)</code> 跳过空值，却会把写了 0 的决定也数进去，恰好也是 4。<code>SUM(picked)</code> 把已填写的 1、0、0、1 加起来，得到 2。</p>
+        <div class="eq">已有决定的投稿中，入选比例为 2 ÷ 4 = 50%<br>全部投稿中，目前确定入选的比例为 2 ÷ 6 ≈ 33.3%</div>
+        <p>这两个 4 相等纯属巧合。假如 6 号也落选，已决定数从 4 变成 5，内容数仍是 4。已审稿件的入选率变成 40%。如果一条都没审，分母为零，我会把这个比例留空。用 SQL 写就是 <code>1.0 * SUM(picked) / NULLIF(COUNT(picked), 0)</code>，乘 1.0 保留小数，<code>NULLIF</code> 把零分母换为空值。</p>
+        <figure class="example" data-exercise="seed" id="sql-5"><figcaption>05 按季统计<span>SQLite</span></figcaption><pre><code>SELECT season, COUNT(*) AS received,
+       COUNT(picked) AS reviewed
+FROM submissions
+GROUP BY season
+HAVING COUNT(picked) &gt;= 2
+ORDER BY MIN(ticket);</code></pre></figure>
+        <p><code>GROUP BY</code> 先把收件分成春季和秋季两堆，每堆各算一次。<code>HAVING</code> 只保留已经做过至少两个决定的组。两季都是收 3 份、审 2 份。把条件改成至少 3 个决定，结果就空了。<code>MIN(ticket)</code> 取各组最小收件号，春季的 1 排在秋季的 4 之前。</p>
+        <p>如果把 <code>WHERE picked IS NOT NULL</code> 写在分组前，待定的两份会提前消失。此时每组的收件数也只剩 2。<strong>WHERE 决定哪些行参加计算，HAVING 决定算完以后展示哪些组。</strong></p>
+        <figure class="example" data-exercise="seed" id="sql-6"><figcaption>06 没交过照片的作者也占一行<span>SQLite</span></figcaption><pre><code>SELECT a.author_id, a.pen_name,
+       COUNT(s.ticket) AS received,
+       COUNT(DISTINCT s.photo) AS works
+FROM authors AS a
+LEFT JOIN photos AS p ON p.author_id = a.author_id
+LEFT JOIN submissions AS s ON s.photo = p.photo
+GROUP BY a.author_id, a.pen_name
+ORDER BY a.author_id;</code></pre></figure>
+        <p>最后这张报表要发给所有登记过的人。14 号小雨还没有作品。普通内连接找不到匹配，整个人就消失了。<a href="https://www.postgresql.org/docs/17/tutorial-join.html">左连接</a>保留左表的每一行，没配上时用 NULL 补右边的位置。小雨会得到一行，收件号却是空的。</p>
+        <p>因此要数右边的 <code>s.ticket</code>。11、12、13、14 号依次交了 3、1、2、0 份。试着把 <code>COUNT(s.ticket)</code> 换成 <code>COUNT(*)</code>，小雨凭空多了一份投稿。那一份其实是报表为了留下她的名字补出来的空行。</p>
+        <h2 id="changes"><span>07</span>写错一行以后，怎样退回去</h2>
+        <p>现在假设编辑认定 6 号入选，又误以为 4 号是多余的重复稿，顺手把收件记录删了。先假定还没点最后的确认。让这两步在同一个练习框里发生，再把它们一起撤回。</p>
+        <figure class="example" data-exercise="seed" id="sql-7"><figcaption>07 修改和删除都可以在提交前撤销<span>SQLite</span></figcaption><pre><code>BEGIN;
+UPDATE submissions SET picked = 1
+WHERE ticket = 6 AND picked IS NULL;
+DELETE FROM submissions WHERE ticket = 4;
+SELECT ticket, picked FROM submissions
+WHERE ticket IN (4, 6) ORDER BY ticket;
+ROLLBACK;
+SELECT ticket, picked FROM submissions
+WHERE ticket IN (4, 6) ORDER BY ticket;</code></pre></figure>
+        <p><code>UPDATE</code> 指定要改哪张表，<code>SET</code> 写新值，<code>WHERE</code> 限制要动的行。<code>DELETE FROM</code> 删除满足条件的记录。去掉它的 WHERE，表里的每一行都会被选中。实际改数据前，我会先把同样的条件交给 SELECT，确认返回的编号和行数。</p>
+        <p>第一份结果只剩 6 号，状态是 1。<code>BEGIN</code> 到 <code>ROLLBACK</code> 这段称为一次<a href="https://www.postgresql.org/docs/17/tutorial-transactions.html">事务</a>。同一连接能先读到自己做的改动。回滚以后，第二份结果里 4 号回来了，6 号又变成 NULL。把 ROLLBACK 换成 <code>COMMIT</code>，第二次查询就会看到两处改动都保留下来。网页下一次运行会另建一个库，所以要比较的是这次运行里的两份结果。</p>
+        <p>事务让需要一起完成的数据库改动可以整体提交或撤销。已经提交的事务不能再靠后补一句 ROLLBACK 退回。若 4 号的删除已经提交，就要靠有依据的更正记录或备份恢复。更重要的是，这里的 SQL 从来没删过磁盘上的图片。外部存储也不会替数据库自动执行回滚。</p>
+        <p>还有一处细节。为什么改 6 号时多写 <code>AND picked IS NULL</code>？两个人都打开过待选列表，第一人刚填完结果，第二人的页面还没刷新。只按编号写，旧页面也能改掉刚刚的决定。多加条件后，如果数据库检查时已有决定，就匹配不到这行。程序还要检查实际更新行数。得到 0 时，重新查看这条投稿是否还在、是否已有决定，再请人判断。</p>
+        <h2 id="local"><span>08</span>在 Windows 上建一个能关掉再打开的库</h2>
+        <p><a href="sql-lab/clay-lab.zip" download="clay-lab.zip">下载练习包　Python · SQL · psql</a>。包含虚构数据、完整查询、Python 源码、PostgreSQL 初始化与验收脚本，以及一份逐步说明。</p>
+        <p>先把整个压缩包解压，在能同时看到 <code>lab.py</code> 和 <code>seed.sql</code> 的文件夹中打开 PowerShell。下面使用带 <code>sqlite3</code> 标准库的 Python 3.12 或更新版本。先检查解释器，再跑两次。缺少 Python 时可以从 <a href="https://www.python.org/downloads/windows/">Python 的 Windows 下载页</a>安装，重新打开终端后复查版本。</p>
+        <pre><code>python --version
+python -X utf8 lab.py
+python -X utf8 lab.py --author 13</code></pre>
+        <p>第一次应该显示待定的 6 号，还有 11 号作者交的 1、3、4。第二次仍然是 6 号待定，作者的记录变成了 5 和 6。<code>--author</code> 是这个小程序定义的选项。<code>-X utf8</code> 让 Python 使用 UTF-8 模式。这里不需要买云服务，也不需要给 SQLite 另开网络端口。</p>
+        <p>如果想看清程序怎样发出第一条查询，可以打开同一目录里的 <code>first.py</code>，对照下面的代码。它只需要旁边那份 <code>seed.sql</code>。运行 <code>python -X utf8 first.py</code>，输出应当只有 <code>6 窑火备选.jpg</code>。</p>
+        <pre><code>import sqlite3
+from pathlib import Path
+
+seed = Path(__file__).with_name("seed.sql")
+db = sqlite3.connect(":memory:", autocommit=True)
+try:
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(seed.read_text(encoding="utf-8"))
+    rows = db.execute("""
+        SELECT ticket, filename
+        FROM submissions
+        WHERE season = ? AND picked IS NULL
+        ORDER BY ticket
+    """, ("秋季",))
+    for ticket, name in rows:
+        print(ticket, name)
+finally:
+    db.close()</code></pre>
+        <p><a href="https://docs.python.org/zh-cn/3.12/library/sqlite3.html"><code>connect</code></a> 创建连接，<code>:memory:</code> 把这个库放在内存里，关闭连接后这份库就消失了。<code>autocommit=True</code> 让 SQLite 在没有显式事务时自行提交，这里建表和插入的事务由 <code>seed.sql</code> 里的 BEGIN 和 COMMIT 控制。<code>finally</code> 中的关闭动作在读文件失败时也会执行。</p>
+        <p><code>PRAGMA foreign_keys = ON</code> 在当前 SQLite 连接上打开外键检查，放在开始事务之前。每次新建连接都要设置并核实。<code>executescript</code> 一次执行这份自己检查过的多语句脚本。<code>execute</code> 只发一条语句，返回能逐行读取结果的游标。</p>
+        <p>注意问号和 <code>("秋季",)</code>。问号给值留一个位置，后面那个带逗号的括号是只含一个元素的 Python 元组。驱动把值单独绑定进去。哪怕文件名里带英文单引号，也不用自己拼接 SQL 处理引号。占位符用于值，表名和列名仍由程序确定。</p>
+        <pre><code>python -X utf8 lab.py --save
+python -X utf8 -m sqlite3 clay.sqlite3 "SELECT COUNT(*) FROM submissions;"</code></pre>
+        <p>第一条命令先建好内存库，再把它备份到脚本旁边的 <code>clay.sqlite3</code>。已有同名文件时会停止另存。第二条命令启动另一个 Python 进程，重新打开刚才的文件。看到 <code>(6,)</code> 才证明结束上一个程序以后还能读到六份投稿。</p>
+        <details><summary>接下来怎么自己写一条查询？</summary><p>在刚才的目录运行 <code>python -X utf8 -m sqlite3 clay.sqlite3</code>。出现 SQLite 的提示符后，先执行 <code>PRAGMA foreign_keys = ON;</code>，再执行 <code>PRAGMA foreign_keys;</code>，应当看到 <code>(1,)</code>。打开 <code>queries.sql</code>，每次粘贴一组完整语句，按回车。第 07 组要连同回滚一起执行。结束时单独输入 <code>.quit</code>。</p><p>如果看到 <code>no such table: submissions</code>，先输入 <code>PRAGMA database_list;</code> 检查实际打开的文件。SQLite 打开一个还不存在的文件名时可以新建空库，所以路径写错也能“连接成功”。</p></details>
+        <h2 id="server"><span>09</span>PostgreSQL 实例开好以后，还差什么</h2>
+        <p>假如照片目录需要让好几台电脑同时查，给每人发一份数据库文件会产生几份各自变化的名单。用 PostgreSQL 时，可以让大家各自建立连接，把查询和修改送到同一个服务端。这时安装程序或云控制台问的那几个问题就有了具体含义。</p>
+        <figure class=""><table><caption>这次本机练习的连接信息</caption><thead><tr><th scope="col">要填什么</th><th scope="col">这里的示例</th><th scope="col">决定了什么</th></tr></thead><tbody><tr><td>主机</td><td>127.0.0.1</td><td>连接本机</td></tr><tr><td>端口</td><td>5432</td><td>找本机上哪个监听端口</td></tr><tr><td>数据库</td><td>clay_lab</td><td>这次会话进入哪个库</td></tr><tr><td>登录角色</td><td>clay_reader</td><td>以谁的身份查询</td></tr><tr><td>密码</td><td>交互输入</td><td>按服务端要求验证身份</td></tr><tr><td>模式</td><td>pottery</td><td>在库内到哪里找表</td></tr></tbody></table></figure>
+        <p>我现在会把“PostgreSQL 17 实例”读成一套正在运行的 PostgreSQL 服务和它所管理的数据。17 是软件的主版本。一个实例能管理多个数据库。一次连接先选定其中一个数据库，库中还可以按 <a href="https://www.postgresql.org/docs/17/ddl-schemas.html">schema</a> 分组存放表。这里的 <code>pottery.submissions</code>，点左边是模式名，右边是表名。</p>
+        <h3>第一步　先确认连到的是自己电脑上的练习实例</h3>
+        <p>下面是可选的第二条练习路线。用一套单独的、本机新建的 PostgreSQL 17，保留 UTF8 编码，只在本机练习。<a href="https://www.postgresql.org/download/windows/">Windows 下载页</a>提供安装程序入口。需要服务端和命令行工具。安装时记录自己的端口和管理角色，设置只用于这套练习环境的密码。已装好的人可以直接核对下面两条命令。</p>
+        <pre><code>psql --version
+psql -X -h 127.0.0.1 -p 5432 -U postgres -d postgres -W -c "SELECT version(), current_database(), current_user, inet_server_addr(), inet_server_port();"</code></pre>
+        <p>这些命令在 PowerShell 里运行。<code>psql --version</code> 显示客户端版本。第二条命令才真正向服务端提问，检查版本、当前库、当前角色、服务端地址和端口。练习假定地址是本机，端口 5432，初始管理角色和维护库都叫 <code>postgres</code>。以自己安装时的实际设置为准。没有 <code>psql</code> 命令时先确认已经安装命令行工具，把实际安装目录下包含该程序的 bin 目录加入当前终端的搜索路径。</p>
+        <p><code>-h</code> 指主机，<code>-p</code> 指端口，<code>-U</code> 指登录角色，<code>-d</code> 指数据库，<code>-W</code> 提示输入密码。<code>-c</code> 执行引号内的一条命令，<code>-f</code> 从文件读取，<code>-X</code> 让这次练习不读取个人的 psql 启动脚本。详细选项见 <a href="https://www.postgresql.org/docs/17/app-psql.html">psql 手册</a>。</p>
+        <h3>第二步　把拥有表的角色和日常查表的角色分开</h3>
+        <p>只在刚才核实过的独立练习实例上执行。先在终端确认 <code>clay_lab</code>、<code>clay_owner</code> 和 <code>clay_reader</code> 这三个练习名称都还没有被占用。下面这条检查应返回零行。</p>
+        <pre><code>psql -X -h 127.0.0.1 -p 5432 -U postgres -d postgres -W -c "SELECT datname FROM pg_database WHERE datname = 'clay_lab' UNION ALL SELECT rolname FROM pg_roles WHERE rolname IN ('clay_reader','clay_owner');"</code></pre>
+        <p>解压目录里的 <code>setup.psql</code> 写了这些内容。先读完再运行，整个脚本只需初始化一次。</p>
+        <pre><code>\set ON_ERROR_STOP on
+\encoding UTF8
+CREATE ROLE clay_owner NOLOGIN;
+CREATE ROLE clay_reader LOGIN;
+\password clay_reader
+CREATE DATABASE clay_lab OWNER clay_owner;
+\connect clay_lab
+\encoding UTF8
+SET ROLE clay_owner;
+CREATE SCHEMA pottery;
+SET search_path TO pottery;
+\ir seed.sql
+GRANT CONNECT ON DATABASE clay_lab TO clay_reader;
+GRANT USAGE ON SCHEMA pottery TO clay_reader;
+GRANT SELECT ON authors, photos, submissions TO clay_reader;
+RESET ROLE;</code></pre>
+        <p><code>clay_owner</code> 拥有练习库，<code>NOLOGIN</code> 让它不能直接登录。<code>clay_reader</code> 可以登录。<code>\password</code> 让 psql 单独提示设置密码。<code>\connect</code> 切换到刚建好的库。<code>SET ROLE</code> 切到所有者身份，让建出的表也归这个角色。带反斜杠的是 psql 自己的命令，要交给 psql 读取。</p>
+        <p>接着创建名为 <code>pottery</code> 的模式。<code>SET search_path TO pottery</code> 让这次会话在这里找没有写前缀的表。<code>\ir seed.sql</code> 从脚本所在目录读取那份建表和插入语句。表定义可以复用，SQLite 专有的 PRAGMA 则留在 Python 里。</p>
+        <p>三条 <a href="https://www.postgresql.org/docs/17/sql-grant.html">GRANT</a> 分别对应连接库、使用模式、读取指定表。它们没有授予修改这些表的权限。PostgreSQL 还会把角色继承和 PUBLIC 已有的权限算进去，所以要换到实际读者身份再验一遍。这里也没有给以后新建的表自动授权。</p>
+        <pre><code>psql -X -h 127.0.0.1 -p 5432 -U postgres -d postgres -W -f setup.psql
+psql -X -h 127.0.0.1 -p 5432 -U clay_reader -d clay_lab -W -f check.psql</code></pre>
+        <p>第一条命令先用本机管理角色连接，再按提示给 <code>clay_reader</code> 设置一份不同的密码。第二条命令重新登录，使用读者密码。两个脚本都不保存密码。<code>ON_ERROR_STOP</code> 会在遇错时停止继续执行。建库命令<a href="https://www.postgresql.org/docs/17/sql-createdatabase.html">不能放入事务块</a>，所以中途失败，前面已经创建的角色和库仍会留下。先检查报错行和当前已有的对象。</p>
+        <h3>第三步　用读者账号查一次，也检查它能不能改</h3>
+        <pre><code>\set ON_ERROR_STOP on
+SET search_path TO pottery;
+SELECT current_database(), current_user, current_schema();
+SELECT COUNT(*) AS received FROM submissions;
+SELECT has_table_privilege('pottery.submissions', 'SELECT') AS can_read,
+       has_table_privilege('pottery.submissions', 'UPDATE') AS can_edit;</code></pre>
+        <p>期望的第一行是 <code>clay_lab</code>、<code>clay_reader</code>、<code>pottery</code>，第二组数字是 6。最后两列应当分别为 <code>t</code> 和 <code>f</code>，即这位读者能读收件表、不能更新它。这一步只检查了这张表的这两项<a href="https://www.postgresql.org/docs/17/functions-info.html">实际权限</a>。</p>
+        <pre><code>psql -X -h 127.0.0.1 -p 5432 -U clay_reader -d clay_lab -W</code></pre>
+        <p>想继续查，在 PowerShell 里运行上面这行。进入 psql 后先执行 <code>SET search_path TO pottery;</code>，再粘贴 <code>queries.sql</code> 里的第 01 至 06 组或第 08 组。第 07 组包含写操作，留给网页或本地 SQLite。输入 <code>\q</code> 退出。</p>
+        <details><summary>连接失败、找不到表、权限不足，分别从哪里查？</summary><p>提示连接被拒绝，先核对服务有没有运行，以及主机和端口是否与安装设置相符。提示密码认证失败，核对正在连接的实例、登录角色和该角色的密码。两者要分开查。</p><p>能执行 <code>SELECT 1;</code> 却提示找不到表，先查 <code>SELECT current_database(), current_user, current_schema();</code>，再试带模式名的 <code>SELECT COUNT(*) FROM pottery.submissions;</code>。能查全名时，检查当前会话的 <code>SHOW search_path;</code>。若明确提示权限不足，要针对报错提到的模式或表核对授权。</p><p>切换到云上时，<code>127.0.0.1</code> 仍指运行客户端的那台机器。连接地址、网络范围、证书和认证设置要依据所用服务的实际配置重新核对。本例没有对外开放数据库的步骤。</p></details>
+        <h2 id="index"><span>10</span>数据量大了，怎样看数据库在做什么</h2>
+        <p>只问“A 在哪几次投稿里出现过”，没有合适索引时，可以依次查看六行里的 <code>photo</code>。换成一份先按内容代号、再按收件号排列的目录，键的顺序会变成下面这样。</p>
+        <div class="eq">(A, 1)　(A, 4)　(B, 2)　(C, 3)　(D, 5)　(D, 6)</div>
+        <p>我要的是开头连续的两项。B 树索引把有序的键分布在许多页上。可以从上层页判断该去哪个子页，逐层缩小范围，到达第一项后再沿着相邻的匹配项读取。这里要的收件号就在索引里，数据库有机会省去另一次查表。换成只按收件号找 4，它在这份目录里没有独立的全局顺序，原来的主键更合适。</p>
+        <figure class="example" data-exercise="seed"><figcaption>比较建索引前后的执行计划<span>SQLite</span></figcaption><pre><code>BEGIN;
+EXPLAIN QUERY PLAN
+SELECT ticket FROM submissions
+WHERE photo = 'A' ORDER BY ticket;
+
+CREATE INDEX by_photo_ticket
+ON submissions (photo, ticket);
+
+EXPLAIN QUERY PLAN
+SELECT ticket FROM submissions
+WHERE photo = 'A' ORDER BY ticket;
+ROLLBACK;</code></pre></figure>
+        <p><a href="https://www.sqlite.org/eqp.html">EXPLAIN QUERY PLAN</a> 让 SQLite 展示打算怎样找数据。对这组数据，本地 SQLite 3.42.0 第一次给出 <code>SCAN submissions</code>，第二次给出 <code>SEARCH submissions USING COVERING INDEX by_photo_ticket (photo=?)</code>。前者扫表，后者能按内容定位，所需列都能从索引中读出。最后回滚建索引的操作，方便重试。</p>
+        <p>执行计划会随版本、数据分布和统计信息变化。六行数据扫一遍非常便宜，不能由这两行计划推断节省了多少时间。索引也要占空间，写入时还得维护它。迁到 PostgreSQL 后，用它自己的 <a href="https://www.postgresql.org/docs/17/using-explain.html">EXPLAIN</a> 看计划，再根据常用的筛选和排序条件决定<a href="https://www.postgresql.org/docs/17/indexes-multicolumn.html">多列索引的顺序</a>。</p>
+        <p>这也让我知道该怎么问“要买几核、多少内存”。假设有 8 位编辑，每人每 10 秒翻一页，每页取 12 张缩略图，程序每页只查一次清单。平均每秒要做 8 ÷ 10 = 0.8 次清单查询，同时要读 0.8 × 12 = 9.6 张缩略图。每张按 150 KB、没有缓存来算，光图片就是 1.44 MB/s。八人同时翻页，短时间内又会集中到 8 次查询和 96 次取图。</p>
+        <p>要是每张图再单独查一次作者，查询量就会从每页 1 次涨到 13 次，平均变成 10.4 次每秒。先试一次连接查齐，再分别计时清单查询和图片读取。把十万张照片的原图大小相加能估算文件容量，CPU 和内存还要结合同时访问的人数、查询计划、缓存命中和实测等待时间来定。</p>
+        <h2 id="close"><span>11</span>留给自己的一道题</h2>
+        <p>哪份内容在春秋两季都交过？先只看原始表，A 有两次，D 也有两次。写 <code>HAVING COUNT(*) = 2</code> 会把两者一起选出来。想想两次投稿和两个季节差在哪里，再展开下面的答案。</p>
+        <details><summary>展开答案，改一行再验证</summary>
+        <figure class="example" data-exercise="seed" id="sql-8"><figcaption>08 哪些内容被两季都征集过<span>SQLite</span></figcaption><pre><code>SELECT photo
+FROM submissions
+GROUP BY photo
+HAVING COUNT(DISTINCT season) = 2
+ORDER BY photo;</code></pre></figure>
+        <p>要在每份内容内部数不同的季节。A 的两个值是春季、秋季，D 的两个值都是秋季，所以只有 A。这里一共就两季。以后增加冬季时，单纯数到两个季节就不够了，可以在分组前加 <code>WHERE season IN ('春季', '秋季')</code>，再按原条件筛选。</p>
+        </details>
+        <p>回到交接纸条，6 号是一次投稿，D 是它指向的内容，13 号是这份内容的作者。要催下一班看图，我会写 6 号。要确认原图有没有存好，我会拿 D 去核对副本。要把作者的稿子找齐，我会查 13 号。</p>
+        <p>下一步可以把“存放位置”也接进来。<a href="2026-12-18-7.html#join">同样六份投稿，怎么会查出七行，还漏掉一张照片？</a> 先试着画出每一行能够和右边的哪几行配对，再去看那张乘法表。</p>
+        <div class="jump"><a href="#practice">试写第一条 SQL</a><a href="#local">在电脑上建库</a><a href="#server">配置 PostgreSQL</a><a href="sql-lab/clay-lab.zip" download="clay-lab.zip">下载练习包　Python · SQL · psql</a></div>
+        <a href="#db-toc">↑ 回到本篇目录</a>
+        <script id="seed" type="text/plain">BEGIN;
+
+CREATE TABLE authors (
+    author_id INTEGER PRIMARY KEY,
+    pen_name TEXT NOT NULL
+);
+
+CREATE TABLE photos (
+    photo TEXT NOT NULL PRIMARY KEY,
+    subject TEXT NOT NULL,
+    author_id INTEGER NOT NULL
+        REFERENCES authors(author_id)
+);
+
+CREATE TABLE submissions (
+    ticket INTEGER PRIMARY KEY,
+    season TEXT NOT NULL
+        CHECK (season IN ('春季', '秋季')),
+    filename TEXT NOT NULL,
+    photo TEXT NOT NULL
+        REFERENCES photos(photo),
+    picked INTEGER CHECK (picked IN (0, 1)),
+    UNIQUE (season, filename)
+);
+
+INSERT INTO authors (author_id, pen_name) VALUES
+    (11, '阿禾'), (12, '小满'),
+    (13, '阿禾'), (14, '小雨');
+
+INSERT INTO photos (photo, subject, author_id) VALUES
+    ('A', '白瓷壶', 11), ('B', '窑门', 12),
+    ('C', '修坯', 11), ('D', '窑火', 13);
+
+INSERT INTO submissions
+    (ticket, season, filename, photo, picked)
+VALUES
+    (1, '春季', '白壶正面.jpg', 'A', 1),
+    (2, '春季', '窑门.jpg', 'B', 0),
+    (3, '春季', '修坯.jpg', 'C', NULL),
+    (4, '秋季', '封面选图.jpg', 'A', 0),
+    (5, '秋季', '窑火.jpg', 'D', 1),
+    (6, '秋季', '窑火备选.jpg', 'D', NULL);
+
+COMMIT;</script>
+      </div>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

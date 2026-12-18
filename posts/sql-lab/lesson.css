@@ -1,0 +1,58 @@
+@import url("../album-notes.css");
+
+.sql-note :is(h2, h3, figure, nav, details, #practice) { scroll-margin-top: 5.5rem; }
+.sql-note .post-body h2 { display: flex; align-items: baseline; gap: .6em; }
+.sql-note h2 span { font: 500 .73em/1.4 Georgia,serif; color: #e5b770; flex: none; white-space: nowrap; }
+.sql-note .contents { row-gap: 9px; }
+.sql-note .contents a { display: flex; gap: .6em; align-items: baseline; }
+.sql-note .contents span { flex: none; width: auto; }
+.sql-note .post-body pre, .sql-note textarea {
+  font: 14px/1.67 Consolas, monospace; tab-size: 4; white-space: pre-wrap;
+  overflow-wrap: anywhere; color: #c2e8e1;
+}
+.sql-note .post-body pre code { font: inherit; }
+.sql-note .post-body .example { border: 1px solid #81caba55; background: #0f191ce8; border-radius: 8px; overflow: hidden; }
+.sql-note .example figcaption { display: flex; flex-wrap: wrap; gap: 3px 1em; justify-content: space-between; align-items: baseline; padding: 10px 16px; color: #f3d7a8; background: #213133; }
+.sql-note .example figcaption span { color: #93ccc2; font: .91em/1.4 Consolas, monospace; }
+.sql-note .post-body .example pre { background: transparent; border: 0; margin: 0; }
+.sql-note .example textarea { display: block; width: 100%; background: #09171a; border: none; border-left: 3px solid #9de1d7; padding: 13px; resize: vertical; min-height: 5em; outline-offset: -2px; font-size: 16px; }
+.sql-note .example [hidden] { display: none; }
+.sql-tools { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 14px 14px; }
+.sql-note .example textarea:not([hidden]) + .sql-tools { padding-top: 14px; }
+.sql-tools button { font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.2; cursor: pointer; background: #142429; border: 1px solid #93ccc266; color: #b9d9d9; border-radius: 5px; min-height: 38px; padding: 6px 13px; }
+.sql-tools button:first-child { color: #0c2325; background: #94d9c8; font-weight: 600; }
+.sql-tools button:hover { border-color: #fff0c5; color: #ffedc7; background: #324240; }
+.sql-result:not(:empty) { border-top: 1px solid #81caba55; padding: 12px 16px; color: #c0deda; font-size: .92em; background: #141e1e; }
+.sql-result.sql-error { color: #ffb7a0; }
+.sql-result .result-scroll { overflow-x: auto; }
+.sql-note .post-body .sql-result table { display: table; width: 100%; table-layout: auto; margin: 0 0 .5em; }
+.sql-note .post-body .sql-result :is(th,td) { min-width: 0; padding: .33em .6em; white-space: pre; }
+.sql-note .post-body caption { text-align: left; color: #f0d098; padding: .25em 0 .5em; }
+.sql-note .post-body .unknown { color: #f6c888; font-family: Consolas,monospace; }
+.sql-note .post-body .ledger table { display: table; width: 100%; margin: 0; }
+.sql-note .post-body .ledger :is(th,td) { min-width: 0; padding: .46em .44em; vertical-align: middle; }
+.sql-note .post-body .ledger tr:last-child td { background-color: #326c6140; }
+.sql-note .post-body .ledger td:first-child { font-variant-numeric: tabular-nums; }
+.sql-note .trail { border-block: 1px solid #c3a16a69; padding: 16px 0; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; }
+.sql-note .trail div { text-align: center; border-radius: 5px; background: #18302f; padding: 14px 5px; line-height: 1.7; }
+.sql-note .trail b, .sql-note .trail small { display: block; }
+.sql-note .trail span { color: #9bdecf; }
+.sql-note .trail figcaption { grid-column: 1 / -1; }
+.sql-note .jump { margin: 1.25em 0; display: flex; gap: .6em 1.4em; flex-wrap: wrap; font-size: .95em; }
+@media(max-width:700px) {
+  .sql-note .phase { display: block; }
+  .sql-note .post-body pre { font-size: 12.5px; padding: 12px; }
+  .sql-note .post-body .ledger :is(th,td) { padding: .4em .21em; font-size: 12px; }
+  .sql-note .ledger th:nth-child(3) { width: 35%; }
+  .sql-note .example figcaption, .sql-note .sql-result:not(:empty) { padding: 9px; }
+  .sql-tools { gap: 5px; padding: 0 8px 10px; }
+  .sql-tools button { font-size: 13px; min-height: 40px; padding: 5px 9px; }
+  .sql-note .trail { grid-template-columns: 1fr; gap: 5px; }
+  .sql-note .trail span { transform: rotate(90deg); justify-self: center; line-height: 1.2; }
+  .sql-note .trail div { padding: 6px; }
+}
+@media print {
+  .sql-tools, .example textarea, .jump { display: none !important; }
+  .sql-note .example pre[hidden] { display: block; }
+  .sql-note figure.example { break-inside: auto; }
+}

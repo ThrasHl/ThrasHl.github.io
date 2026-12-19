@@ -17,16 +17,18 @@ html { scroll-padding-top: calc(var(--stage-top) + 90px); }
 .reading-page { --reading-top: 38px; --clearance: max(140px, 16vh); width: min(900px, 78%); margin: 0 auto; padding: var(--reading-top) 0 var(--clearance); }
 .reading-page > .braided-cord { bottom: calc(var(--clearance) + 12px); }
 .reading-page > .feed-title { display: grid; place-items: center; width: min(380px, 100%); height: 120px; margin: 0 auto 64px; font-family: StageWood, Georgia, serif; font-size: clamp(38px, 6vw, 48px); font-weight: 400; letter-spacing: .035em; color: #fae0a1; text-shadow: 2px 3px 0 #291407, -1px -1px 0 #ffedc04d; filter: drop-shadow(0 9px 5px #0008); }
-#feed-status { color: #a2aec1; font-size: 14px; }
-#feed-status, .filter-status { max-width: calc(50% - 12px); overflow-wrap: anywhere; }
-.category-filter { margin: -28px 0 14px; padding: 16px 18px 18px; border: 1px solid #bca98740; border-radius: 8px; background: #0c111c; min-width: 0; }
+#feed-status { color: #a2aec1; font-size: 14px; max-width: calc(50% - 12px); overflow-wrap: anywhere; }
+.category-filter { margin: -28px 0 60px; padding: 16px 18px; border: 1px solid #bca98740; border-radius: 8px; background: #0c111c; min-width: 0; }
 .category-filter legend { padding: 0 8px; color: #bca987; font-size: 12px; letter-spacing: .08em; }
 .category-options { display: flex; flex-wrap: wrap; gap: 9px; }
-.category-options button { border: 1px solid #bca98740; border-radius: 5px; padding: 8px 13px; background: #161b25; color: #c4d0e1; font: inherit; font-size: 13px; cursor: pointer; }
-.category-options button:hover { background: #bca98718; border-color: #bca98799; }
+.category-options button, #feed-sort { border: 1px solid #bca98740; border-radius: 5px; padding: 8px 13px; background: #161b25; color: #c4d0e1; font: inherit; font-size: 13px; cursor: pointer; }
+.category-options button:hover, #feed-sort:hover { background: #25252b; border-color: #bca98799; }
 .category-options button[aria-pressed='true'] { background: #bca98728; border-color: #e5c58a; color: #fae0a1; }
-.category-options button:focus-visible { outline: 2px solid #fae0a1; outline-offset: 3px; }
-.filter-status { margin: 0 0 68px; color: #a2aec1; font-size: 13px; }
+.category-options button:focus-visible, #feed-sort:focus-visible { outline: 2px solid #fae0a1; outline-offset: 3px; }
+.feed-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid #bca98726; font-size: 13px; }
+.filter-status { margin: 0; overflow-wrap: anywhere; }
+.sort-label { display: flex; align-items: center; gap: 10px; color: #bca987; }
+#feed-sort { padding: 8px 10px; }
 .post-categories { margin: -4px 0 14px; color: #fae0a1; font-size: 12px; line-height: 1.6; }
 .post-preview[hidden] { display: none; }
 .post-feed { display: grid; gap: 70px; }
@@ -54,7 +56,6 @@ html { scroll-padding-top: calc(var(--stage-top) + 90px); }
 }
 .post-header time { color: #bca987; font-size: 12px; letter-spacing: .045em; }
 .post-header .post-views { color: #bca987; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; margin-inline: 14px; }
-.post-views::before { content: ''; display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M1.5 12Q12 -4 22.5 12Q12 28 1.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E") center / contain no-repeat; }
 .post-header time:has(+ .post-views:not([hidden])) { margin-right: 0; }
 .post-header h1, .post-header h2 { margin: 10px 0 24px; font-size: clamp(19px, 2.4vw, 25px); line-height: 1.55; font-weight: 550; }
 .post-header a { color: #ded6c7; }
@@ -99,4 +100,12 @@ html { scroll-padding-top: calc(var(--stage-top) + 90px); }
   .post-preview { padding: 64px 9% 64px; }
   .post-excerpt { -webkit-line-clamp: 3; font-size: 14px; }
   .article-page { --reading-top: 70px; }
+}
+@media (max-width: 480px) {
+  .category-filter { padding: 14px 12px; }
+  .category-options { gap: 7px; }
+  .category-options button { padding-inline: 8px; }
+  .feed-controls { flex-direction: column; align-items: stretch; }
+  .sort-label { justify-content: space-between; }
+  #feed-sort { flex: 1; }
 }

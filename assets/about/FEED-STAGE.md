@@ -2,9 +2,9 @@
 
 `blogs.html` and `ramblings.html` reuse `about.css`, the star field in `about.js`, and the shared curtain styles and transitions. Their `feed-stage.css` adds a retained stage frame and reading layout without changing Home or About me's styling.
 
-Articles load through `feed.js` from their existing JSON indexes, in reverse date order. The list shows plain-text paragraph excerpts, limited to four lines on desktop and three on mobile. Each entire card links to its original article HTML file through a native title link with an expanded click area.
+Articles load through `feed.js` from their existing JSON indexes, newest first by default. The list shows plain-text paragraph excerpts, limited to four lines on desktop and three on mobile. Each entire card links to its original article HTML file through a native title link with an expanded click area.
 
-Each section has its own category catalog (`posts/blogs-categories.json` or `posts/ramblings-categories.json`). Index entries use a `categories` array of exact IDs from that section's catalog. Filters show only categories with posts, alongside their counts; All remains available even for an empty feed. Filtering keeps reverse date ordering and stores selection in the current page URL. See `BLOGGING.md` for local editing instructions.
+Each section has its own category catalog (`posts/blogs-categories.json` or `posts/ramblings-categories.json`). Index entries use a `categories` array of exact IDs from that section's catalog. Filters show only categories with posts, alongside their counts. All remains available even for an empty feed. Readers can sort by date or views in either direction. The page URL stores both the category and the sort order. See `BLOGGING.md` for local editing instructions.
 
 List headings reuse Home's `assets/home/wood-sign.svg` and Creepster font. Preview cards use `assets/home/wood-panel.svg`. `hanging-signs.css` runs one centered braid behind the heading, category controls and all visible cards. The braid follows the reading area's height as the list loads or filters change. Each board's `--hole-inset` controls where the braid passes behind it.
 

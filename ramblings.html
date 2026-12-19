@@ -39,8 +39,18 @@
     <fieldset id="category-filter" class="category-filter" hidden>
       <legend>Categories</legend>
       <div id="category-options" class="category-options"></div>
+      <div class="feed-controls">
+        <p id="filter-status" class="filter-status" role="status"></p>
+        <label class="sort-label">Sort by
+          <select id="feed-sort" aria-controls="post-feed">
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="views-desc">Most views</option>
+            <option value="views-asc">Fewest views</option>
+          </select>
+        </label>
+      </div>
     </fieldset>
-    <p id="filter-status" class="filter-status" role="status" hidden></p>
     <div id="post-feed" class="post-feed" data-index="posts/ramblings.json" data-categories="posts/ramblings-categories.json"></div>
     <noscript><p lang="zh-CN">直接阅读全文　<a href="posts/2026-12-02-1.html">着手找日常实习的一些思绪</a>、<a href="posts/2026-08-08-1.html">写在冬日余晖杯的第1314天</a></p></noscript>
   </main>

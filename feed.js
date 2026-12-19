@@ -5,7 +5,8 @@ async function loadFeed() {
   const filters = document.getElementById('category-filter');
   const options = document.getElementById('category-options');
   const filterStatus = document.getElementById('filter-status');
-  if (!feed || !status || !filters || !options || !filterStatus) return;
+  const sort = document.getElementById('feed-sort');
+  if (!feed || !status || !filters || !options || !filterStatus || !sort) return;
 
   try {
     const [posts, categories] = await Promise.all([feed.dataset.index, feed.dataset.categories].map(async path => {
@@ -41,7 +42,7 @@ async function loadFeed() {
       }
     }
     posts.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url, 'en', { numeric: true }));
-    const articles = posts.map(post => {
+    const rows = posts.map(post => {
       const article = document.createElement('article');
       article.className = 'post post-preview';
       if (typeof post.lang === 'string') article.lang = post.lang;
@@ -64,43 +65,73 @@ async function loadFeed() {
       }
       article.append(header);
       feed.append(article);
-      return article;
+      return { post, article, header };
     });
     // This page's catalog and index are the only source of filter data.
     // Selection lives in this page's URL, so identically named categories in
     // Blogs and Ramblings never share state or article membership.
     const buttons = new Map();
+    function setParam(key, value) {
+      const url = new URL(location.href);
+      if (value === null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+      if (url.href !== location.href) history.pushState(null, '', url);
+      applyFilter();
+    }
     function addFilter(id, label, count) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = label + ' (' + count + ')';
       button.setAttribute('aria-controls', 'post-feed');
-      button.addEventListener('click', () => {
-        const url = new URL(location.href);
-        if (id === null) url.searchParams.delete('category');
-        else url.searchParams.set('category', id);
-        if (url.href !== location.href) history.pushState(null, '', url);
-        applyFilter();
-      });
+      button.addEventListener('click', () => setParam('category', id));
       buttons.set(id, button);
       options.append(button);
     }
-    function applyFilter() {
-      const requested = new URL(location.href).searchParams.get('category');
+    let revision = 0;
+    async function applyFilter() {
+      const current = ++revision;
+      const params = new URL(location.href).searchParams;
+      const requested = params.get('category');
       const unknown = requested !== null && !categoryNames.has(requested);
       const selected = unknown ? null : requested;
-      let visible = 0;
-      posts.forEach((post, index) => {
-        const matches = selected === null || post.categories.includes(selected);
-        articles[index].hidden = !matches;
-        if (matches) visible += 1;
+      sort.value = params.get('sort') || 'date-desc';
+      if (!sort.value) sort.value = 'date-desc';
+      const visible = rows.filter(({ post, article }) => {
+        article.hidden = selected !== null && !post.categories.includes(selected);
+        return !article.hidden;
       });
       for (const [id, button] of buttons) button.setAttribute('aria-pressed', String(id === selected));
       const label = selected === null ? 'All' : categoryNames.get(selected);
-      filterStatus.textContent = (unknown ? 'Category not found in this section. ' : '') +
-        (visible ? label + ': ' + visible + (visible === 1 ? ' post.' : ' posts.') :
+      const summary = (unknown ? 'Category not found in this section. ' : '') +
+        (visible.length ? label + ': ' + visible.length + (visible.length === 1 ? ' post.' : ' posts.') :
           selected === null ? 'No posts yet.' : 'No posts in ' + label + ' yet.');
-      filterStatus.hidden = false;
+      filterStatus.textContent = summary;
+
+      // Always start from the original date and sequence order for stable ties.
+      if (sort.value === 'date-asc') {
+        visible.sort((a, b) => a.post.date.localeCompare(b.post.date));
+      } else if (visible.length && (sort.value === 'views-asc' || sort.value === 'views-desc')) {
+        filterStatus.textContent = summary + ' Loading views…';
+        const counts = new Map(await Promise.all(visible.map(async row =>
+          [row, await window.readPostViews?.(row.header) ?? null]
+        )));
+        if (current !== revision) return;
+        const direction = sort.value === 'views-asc' ? 1 : -1;
+        visible.sort((a, b) => {
+          const left = counts.get(a);
+          const right = counts.get(b);
+          if (left === null) return right === null ? 0 : 1;
+          if (right === null) return -1;
+          return direction * (left - right);
+        });
+        const missing = visible.filter(row => counts.get(row) === null).length;
+        filterStatus.textContent = summary + (missing === visible.length ? ' Views unavailable. Newest first.' :
+          missing ? ' Posts with unavailable counts appear last.' : '');
+      }
+      visible.forEach(({ article }, index) => {
+        const before = feed.children[index];
+        if (article !== before) feed.insertBefore(article, before);
+      });
     }
     addFilter(null, 'All', posts.length);
     for (const category of categories) {
@@ -108,11 +139,13 @@ async function loadFeed() {
       if (count > 0) addFilter(category.id, category.name, count);
     }
     filters.hidden = false;
+    sort.addEventListener('change', () => setParam('sort', sort.value === 'date-desc' ? null : sort.value));
     applyFilter();
     document.dispatchEvent(new Event('feed:ready'));
     window.addEventListener('popstate', applyFilter);
+    window.addEventListener('pageshow', event => { if (event.persisted) applyFilter(); });
     let failed = 0;
-    await Promise.all(posts.map(async (post, index) => {
+    await Promise.all(rows.map(async ({ post, article }) => {
       try {
         const url = new URL(post.url, document.baseURI);
         const response = await fetch(url);
@@ -126,12 +159,12 @@ async function loadFeed() {
         const more = document.createElement('span');
         more.className = 'post-read-more';
         more.textContent = 'Read full post ↗';
-        articles[index].append(excerpt, more);
+        article.append(excerpt, more);
       } catch (error) {
         failed += 1;
         const message = document.createElement('p');
         message.textContent = 'This post could not be loaded. Open its title to read it directly.';
-        articles[index].append(message);
+        article.append(message);
         console.error(error);
       }
     }));

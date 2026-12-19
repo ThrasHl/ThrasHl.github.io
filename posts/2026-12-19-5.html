@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="让同一份名单经过两次复查，算清精确率、召回率、复核时间和第二轮的上限。">
+  <title>精确率提高了，为什么人工反而要多看照片？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-5">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　05 / 08</span>
+        <h1>精确率提高了，为什么人工反而要多看照片？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%88%9D%E7%AD%9B">#数据初筛</a><a href="../blogs.html?category=Benchmark">#Benchmark</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5" aria-current="page">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>两份选片单各装了 20 张。照着编辑的名单一一打钩，甲能打 16 个，乙能打 18 个。按这个结果，我以为换成乙以后，编辑能早一点收工。再打开“请帮忙看一下”那个文件夹，甲有 3 张，乙有 8 张。</p>
+        <p>我用虚构的 40 张投稿把这笔账算一遍。这里的“合格”都按同一份参照名单来算。编辑之间也会有分歧，遇到争议要回原图另审。拿程序和旧名单比，首先量到的是它们有多一致。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s5-sets"><span>01</span>把两份名单摊在桌上</a><a href="#s5-labor"><span>02</span>一批、每百张、每分钟，三个分母</a><a href="#s5-threshold"><span>03</span>多问一道题，值不值？</a><a href="#s5-limit"><span>04</span>第二轮至少要改对几张？</a><a href="#s5-test"><span>05</span>到底是少放错了，还是多找对了？</a></nav>
+        <h2 id="s5-sets">把两份名单摊在桌上</h2>
+        <p>设 G 是参照允许直接通过的 20 张，A 是程序直接通过的照片，H 是程序另外放进待复核文件夹的照片。A 和 H 不重合。剩下的被程序退回。以“能否直接通过”为问题，复核和退回都暂时不进 A。</p>
+        <div class="eq">共同通过 T = |A ∩ G|<br>误放 F = |A − G|　　漏掉 M = |G − A|<br>|A| − |G| = (T + F) − (T + M) = F − M</div>
+        <p>最后一行很管用。两张名单一样长，只能说明放错的和漏掉的一样多。哪怕双方一张都不重合，长度照样对得上。<a href="2026-12-17-4.html">上次查通过率</a>时关心的是换了一批图会怎样，这次把照片固定，只看同一张去了哪里。</p>
+        <table><thead><tr><th>每套方案各看 40 张</th><th>甲</th><th>乙</th></tr></thead><tbody><tr><td>直接通过 / 待复核 / 退回</td><td>20 / 3 / 17</td><td>20 / 8 / 12</td></tr><tr><td>共同通过 T</td><td>16</td><td>18</td></tr><tr><td>参照要求复核却被放行</td><td>1</td><td>1</td></tr><tr><td>参照明确退回却被放行</td><td>3</td><td>1</td></tr><tr><td>漏掉 M</td><td>4</td><td>2</td></tr><tr><td>精确率 T / (T + F)</td><td>80%</td><td>90%</td></tr><tr><td>召回率 T / (T + M)</td><td>80%</td><td>90%</td></tr></tbody></table>
+        <p>精确率拿到手里那一摞当分母，召回率拿本来想要的那一摞当分母。这里二者碰巧相等，因为两摞恰好一样厚。若乙把最后两张误放移到复核，精确率就变成 18/18，召回率仍是 18/20。</p>
+        <p>还有一处容易说过头。乙的两张误放中，一张本来就留给人裁决。按直接放行的规矩，它确实走快了一步。至于画面是否有问题，得先看完才能写结论。把它和明确退回混写成“两张坏图”，会丢掉复核的意义。</p>
+        <h2 id="s5-labor">一批、每百张、每分钟，三个分母</h2>
+        <p><strong>按这批必须验收的名单算。</strong> 只看直接通过，两套都要看 20 张。若编辑必须清空待复核文件夹，甲要看 23 张，乙要看 28 张。多出的五张都在另一个队列。</p>
+        <p><strong>按固定产出算。</strong> 假设后续批次比例相同，只验收直接通过的照片，每拿到 100 张参照认可的图，预计需检查 100/P 张。甲约 125 张，乙约 111.1 张。这是长期平均，单批 40 张当然凑不出 100 张。</p>
+        <p><strong>按人实际坐在桌前的时间算。</strong> 普通验收一张花 a 分钟，疑难复核一张花 b 分钟。这批两套总工时分别是 20a + 3b 和 20a + 8b。若 a = 0.5，b = 2，答案是 16 和 26 分钟。只要 b 为正，这批乙就更费时间。</p>
+        <p>再换个问题。要求两个队列都清空，但把总时间平摊到每张直接通过且被参照认可的图上。乙更省时要满足下式。</p>
+        <div class="eq">(20a + 8b)/18 &lt; (20a + 3b)/16<br>320a + 128b &lt; 360a + 54b<br>b/a &lt; 20/37 ≈ 0.541</div>
+        <p>如果疑难图要仔细看两分钟，这个条件很难达到。若复核能找回合格图，分母也得跟着加。设两套分别找回 x、y 张，改用 16 + x 和 18 + y。没有逐张处置结果时，我会把这两格留空。</p>
+        <h2 id="s5-threshold">多问一道题，值不值？</h2>
+        <p>下面固定乙的 20 张放行图，给它们编一份风险次序。最先被拦的三张依次是误放、合格、误放。滑块从高风险一端把照片转去复核，原先的 8 张还在。浅色编号表示参照认可，带 × 的两张是事后揭晓的误放。排序时不能偷看这些记号。</p>
+        <figure class="try lab" data-lab="5" id="lab-5"><figcaption>复查练习　乙方案的二十张放行图</figcaption><label>转入复核的张数<b></b><input type="range" min="0" max="20" step="1" value="0"></label><label>验收每张用时（分钟）<b></b><input type="range" min="0.25" max="3" step="0.25" value="0.5"></label><label>复核每张用时（分钟）<b></b><input type="range" min="0.25" max="6" step="0.25" value="2"></label><div class="tickets"></div><output aria-live="polite">乙通过 20 张，复核 8 张，合计 26 分钟。</output></figure>
+        <p>把所有图交给人，直接通过集合变空。精确率的分母为零，写“无定义”。这里 G 有 20 张，召回率是零。<a href="https://arxiv.org/abs/1705.08500">Selective Classification for Deep Neural Networks</a> 研究允许分类器放弃作答后，如何在自动覆盖范围与已回答部分的风险之间取舍。若自动退回也算给出了决定，本例的自动覆盖率应是 (通过 + 退回)/40。只报精确率，读者看不到多少工作被退还给了人。</p>
+        <h2 id="s5-limit">第二轮至少要改对几张？</h2>
+        <p>假设编辑给了两个练习目标，精确率至少 95%，召回率至少 85%。第二轮只复查乙已通过的 20 张。设拦下误放 u 张，误拦合格 v 张，且不向通过名单补图。</p>
+        <div class="eq">P₂ = (18 − v)/(20 − u − v)<br>R₂ = (18 − v)/20</div>
+        <p>先算召回，18 − v 至少为 17，最多误拦一张。再试只抓住一张误放。若 v 为 0，精确率为 18/19 ≈ 94.74%。若 v 为 1，精确率为 17/18 ≈ 94.44%。两种都不够。所以必须拦住两张误放，且误伤至多一张。滑到第三格刚好符合。</p>
+        <p>这个答案可以反过来筛选实验。假设新检查只会识别一种边框问题，已知两张误放里只有一张属于它，即使完美识别也过不了线。若希望召回超过原来的 90%，还得打开第一轮的复核或退回名单。无论第二轮用多大的模型，单靠做减法都找不回从未送来的图。</p>
+        <h2 id="s5-test">到底是少放错了，还是多找对了？</h2>
+        <p>再举个反例。旧方案放行 8 张合格图、2 张误放，新方案放行 10 张合格图、2 张误放。精确率从 80% 变成 83.3%，误放一张也没少。比较时我会给每张图列出前后去向，把新增、移出和保留分别数一遍，同时给误放分原因。</p>
+        <p><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432">Saito 和 Rehmsmeier 比较 PR 与 ROC 曲线的论文</a> 讨论了类别比例很悬殊时，误报率看着很低，放进结果的误报仍能挤满名单。设有 10 张合格、990 张不合格，找回 9 张合格，同时误放 10 张。误报率约 1%，精确率只有 9/19。若专门抽了大量难例，测出来的精确率也不能直接搬回日常来稿。</p>
+        <p>我会把看过错误并调过阈值的图留作回归检查。规则冻结后追加的一批，注明此前有没有看过分布。最后按同源作品分组留出全新盲测，近重复图不跨组。把参照分歧交给独立的人裁决，连退回区也随机抽一部分看，才有机会发现两套方案一起漏掉的照片。</p>
+        <p class="next-lesson"><a href="2026-12-19-6.html#lesson-6">下一篇　标注文件能打开，为什么还不能收进训练集？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5" aria-current="page">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="五个图对演示分位、加权与近邻换位，再用四个点手算奇异值分解留下了什么。">
+  <title>综合分只差一点，为什么最像的照片换了？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-2">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　02 / 08</span>
+        <h1>综合分只差一点，为什么最像的照片换了？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E9%A3%8E%E6%A0%BC%E8%81%9A%E7%B1%BB">#风格聚类</a><a href="../blogs.html?category=%E8%A7%86%E8%A7%89%E6%A3%80%E7%B4%A2">#视觉检索</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2" aria-current="page">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>我把两张备选照片的综合分写在便签上，都是 0.50。负责配背景纸的同学拿走了 X，负责照着画轮廓的同学拿走了 Y。两人都挑得很快。摊开原始记录，一张色调几乎一样，另一张轮廓几乎一样。我写在便签上的恰好是他们都用不上的那个数。</p>
+        <p>这次先固定一张参照图，只换排序方法。所有数都是为这堂纸上练习设定的，越大越相似。第三张 Z 是对照，两项都不起眼，平均以后却能排第一。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s2-trade"><span>01</span>只差一分，第一名离换人还有多远？</a><a href="#s2-percentile"><span>02</span>用五个图对做一把分位尺</a><a href="#s2-order"><span>03</span>同一句“归一化再排”，藏着两种运算</a><a href="#s2-lost"><span>04</span>后面再调权重，能把色彩找回来吗？</a><a href="#s2-svd"><span>05</span>留下九成多的平方和，为何最近的那张不见了？</a><a href="#s2-margin"><span>06</span>一个可以事先检查的安全距离</a></nav>
+        <h2 id="s2-trade">只差一分，第一名离换人还有多远？</h2>
+        <table><thead><tr><th>图</th><th>色彩 c</th><th>轮廓 h</th><th>等权平均</th></tr></thead><tbody><tr><td>X</td><td>0.90</td><td>0.10</td><td>0.50</td></tr><tr><td>Y</td><td>0.10</td><td>0.90</td><td>0.50</td></tr><tr><td>Z</td><td>0.55</td><td>0.55</td><td>0.55</td></tr></tbody></table>
+        <p>给色彩分配权重 w，留给轮廓的就是 1 − w。把三行代进去，每张照片都画出一条直线。</p>
+        <div class="eq">S = wc + (1 − w)h<br>X = 0.1 + 0.8w　　Y = 0.9 − 0.8w<br>Z = 0.55</div>
+        <p>当 w 从 0.55 变成 0.575，X 从 0.54 涨到 0.56。Z 一动没动，第一名就换了。交点可以精确求出，0.1 + 0.8w = 0.55 给出 w = 0.5625。另一侧交点是 0.4375。只有在这两个数之间，Z 才单独领先。</p>
+        <h2 id="s2-percentile">用五个图对做一把分位尺</h2>
+        <p>若颜色来自直方图距离，轮廓来自两根向量的夹角，直接相加连方向都未必对。先统一成越大越近。取值在 0 到 1 的距离可用 1 − d，其他距离也可按从大到小排位。然后要决定，原先的分差有意义吗？</p>
+        <p>我另取五个固定图对，作为定刻度的参照。每行的两项来自同一个图对，最后一列才能算出它真实的等权分。不要把两列各自排完序再横着拼。</p>
+        <table><thead><tr><th>参照对</th><th>色彩</th><th>轮廓</th><th>均分</th></tr></thead><tbody><tr><td>甲</td><td>0.05</td><td>0.20</td><td>0.125</td></tr><tr><td>乙</td><td>0.10</td><td>0.60</td><td>0.350</td></tr><tr><td>丙</td><td>0.12</td><td>0.65</td><td>0.385</td></tr><tr><td>丁</td><td>0.15</td><td>0.70</td><td>0.425</td></tr><tr><td>戊</td><td>0.20</td><td>0.85</td><td>0.525</td></tr></tbody></table>
+        <p>我选用中秩的经验分位。给落在自己下面的每对记一票，正好打平的记半票，除以这一项可比的图对总数。</p>
+        <div class="eq">F(s) = [数量(小于 s) + 0.5 × 数量(等于 s)] / N</div>
+        <p>Y 的色彩是 0.10，下面有甲，打平有乙，分位为 (1 + 0.5)/5 = 0.30。若另添一对也得 0.10，分位变成 (1 + 1)/6 ≈ 0.333。落在两个参照值之间又会怎样？0.16 和 0.19 下面都只有四对，于是同得 0.8。原分数的高低不会倒过来，相邻两点的距离却变了，有时还会合并。</p>
+        <p>分位 0.8 在这里仅表示相对于这五对的位置。换成全是同款壶的参照库，刻度就会移动。我会单独保存参照集与取值规则，留出另一批照片评测。若要把两个分位当成同等重要的证据，还需要拿人的选择来验证。</p>
+        <h2 id="s2-order">同一句“归一化再排”，藏着两种运算</h2>
+        <p><strong>先算分位，再平均。</strong> X 变成 (1, 0)，Y 变成 (0.3, 1)，Z 变成 (1, 0.2)。均分是 0.50、0.65、0.60。Y 赢在轮廓那一项，它超过了所有参照对。X 与 Z 的色彩优势在这把太短的尺子上已经分不出大小。</p>
+        <p><strong>先平均，再算分位。</strong> X、Y 都是 0.50，超过前四对，得到 0.8。Z 的 0.55 高于最后一行，得到 1。这次 Z 赢。对最终总分套同一个非降函数，只能保持次序或制造并列。把非线性变换放进每个分项，等于改了两项互相补偿的幅度。</p>
+        <figure class="try lab" data-lab="2" id="lab-2"><figcaption>排名实验　原始值、分位与加权顺序</figcaption><div class="options"><button type="button" aria-pressed="true" data-pick="0">原分加权</button><button type="button" aria-pressed="false" data-pick="1">先算分位</button><button type="button" aria-pressed="false" data-pick="2">最后算分位</button></div><label>色彩占比<b></b><input type="range" min="0" max="100" step="0.25" value="50"></label><div class="ranking"></div><output aria-live="polite">等权时，按原分排序为 Z、X 与 Y 并列。</output></figure>
+        <p><a href="https://proceedings.neurips.cc/paper/2004/hash/40173ea48d9567f1f393b20c855bb40b-Abstract.html">Self-Tuning Spectral Clustering</a> 处理了另一种尺度问题。密集的小群里，隔一点就出了群。稀疏的大群里，同样的距离还算近。作者用各点附近的距离确定局部尺度，让一对点的亲和度随两端所处的邻域变化。分位尺在问“这项分数在全库有多罕见”，局部尺度在问“对这两张图各自的邻居来说，这段距离有多远”。两者的参照对象不同。</p>
+        <h2 id="s2-lost">后面再调权重，能把色彩找回来吗？</h2>
+        <p>等权平均可以写成一个向量点积，(½, ½) · (c, h)。让色彩增加 t，轮廓减少 t，改变量是 t/2 − t/2 = 0。沿着 (1, −1) 走，均分始终看不见你动了。X 与 Y 恰好就差了 (0.8, −0.8)。</p>
+        <p>再加一个题材分。三项等权，视觉两项合占 2/3。先平均视觉，再让视觉和题材各占一半，等效权重成了 (¼, ¼, ½)。只要 X 与 Y 题材相同，手里又只剩视觉均分，怎么调整视觉和题材的比例都分不开它们。</p>
+        <p>假如某张图只测得色彩 0.9，轮廓没测。把缺项当零会得 0.45，只按可见项重新除又得到 0.9。前者惩罚了没测，后者允许一项独自赢下比赛。我的做法是同时显示有效权重之和。要临摹器形就要求轮廓可用，缺的先补测。允许缺项的探索页把覆盖情况和排名放在一起。</p>
+        <h2 id="s2-svd">留下九成多的平方和，为何最近的那张不见了？</h2>
+        <p>换一个角度省空间。把去掉各列均值的特征表记为 M。奇异值分解 M = UΣVᵀ 把列空间里的变化整理成互相垂直的方向。V 的列指明量哪个方向，Σ 的对角元素表示各方向的大小，U 的各行给出每张图在这些方向上除过尺度的位置。按奇异值从大到小取前 r 个方向，就得到低秩近似。</p>
+        <p><a href="https://link.springer.com/article/10.1007/BF02288367">Eckart 与 Young 的低秩近似论文</a> 解释了截断的依据。当目标是让所有单元格的重建误差平方和最小，给定秩 r，保留最大的 r 个奇异值能取得最优值。误差正好是扔掉的奇异值的平方和。试一张两列、四行的中心化小表。</p>
+        <table><thead><tr><th>图</th><th>横坐标</th><th>纵坐标</th></tr></thead><tbody><tr><td>P</td><td>−4</td><td>0</td></tr><tr><td>Q</td><td>4</td><td>0</td></tr><tr><td>R</td><td>0</td><td>1</td></tr><tr><td>S</td><td>0</td><td>−1</td></tr></tbody></table>
+        <p>两列点积为零，MᵀM 的对角是 32 和 2，非对角都是 0。所以奇异值是 √32 和 √2。只留横轴，保留 32/34 ≈ 94.1% 的平方和。把新查询 (0, 0.9) 投影前，最近是 R，距离 0.1，S 离它 1.9。投影后 R 和 S 都在 0，原来唯一的第一名要靠并列规则决定。若两者都取，前二反而完整保留。</p>
+        <p>这也解释了我为什么会连着报两个指标。平方误差看整体，近邻保留率看每张查询前 k 名的交集大小除以 k，再对查询平均。并列时用事先固定的次序，同时单列有多少次并列跨过了第 k 名。</p>
+        <p>把它用到<a href="2026-12-19-1.html#s1-matrix">上篇的图对表</a>还有另一种摆法。一列放一个分项，一行放一个无序图对。先在每列内减均值、除以标准差，去掉没有变化的列。截断后重建表格，恢复原来各列的尺度，再把每列铺回对称矩阵。现在对每张照片逐项比较压缩前后的前 k 名。按分项分别报告，就能看出平均成绩好时有没有丢掉某一类稀少的拍法。这里压缩的是图对分数的共同变化，得到的几个方向也未必正好叫作“用光”“题材”和“感受”。</p>
+        <h2 id="s2-margin">一个可以事先检查的安全距离</h2>
+        <p>将距离从小到大排好。若每个距离变化的绝对值最多 ε，名单里最远的一张最多退到 d<sub>k</sub> + ε，名单外最近的一张最少缩到 d<sub>k+1</sub> − ε。两边仍不相交就能保住名单。</p>
+        <div class="eq">d<sub>k+1</sub> − d<sub>k</sub> &gt; 2ε　⇒　前 k 名成员不变</div>
+        <p>这里约束的是每个距离的误差。若只知道每个点的坐标向量移动至多 δ，查询点也动了，用三角不等式可取 ε = 2δ。平均重建误差小，推不出这个逐点界。反过来，不满足界也只说明有换位空间。</p>
+        <p><a href="https://arxiv.org/abs/2409.08245">Style-based Clustering of Visual Artworks</a> 把来自风格分类、风格迁移和视觉语言模型的表示拿来做艺术品聚类，在不同作品集和合成风格数据上比较结果。它提示我在压缩之前先留一份对照。固定近邻算法换表示，再固定表示换秩，分别记录哪张照片出榜。这样下一篇看到两张图之间少了一条边，才能追溯原因。</p>
+        <details><summary>只看一张漂亮的二维散点图够吗？</summary><p>试着把同一批图的原空间近邻圈出来，再去二维图上找。<a href="https://distill.pub/2016/misread-tsne/">How to Use t-SNE Effectively</a> 用可调的例子演示，图上簇的面积和簇间空隙会随设置改变。要拿近邻建图，我会回到实际用于排序的距离，另存二维坐标给人浏览。</p></details>
+        <p class="next-lesson"><a href="2026-12-19-3.html#lesson-3">下一篇　一张照片只能属于一种风格吗？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2" aria-current="page">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

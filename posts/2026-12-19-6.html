@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="动手修一份 JSON，再沿着照片、解释、来源和许可核对训练清单。">
+  <title>标注文件能打开，为什么还不能收进训练集？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-6">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　06 / 08</span>
+        <h1>标注文件能打开，为什么还不能收进训练集？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8">#数据标注</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6" aria-current="page">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>我拿到一份照片说明，写着“釉面很有张力”。文件能打开，壶的名字也对。我想照着这句话再拍一张，却不知道该移动灯、挪动杯子，还是把镜头贴得更近。往下找依据，程序说有三处错误。最后只挪了一行，三条提示一起消失了。那句话仍然没法教我怎么拍。</p>
+        <p>这次我给陶艺社自拟一套很小的标注格式。读者可以亲手挪那一行，再决定这张图能不能用来训练。下文所有键名、路径和统计都是为这份练习设计的。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s6-move"><span>01</span>一处错位，为什么出现三条提示？</a><a href="#s6-contract"><span>02</span>先给检查程序出四道已知答案的题</a><a href="#s6-evidence"><span>03</span>一条解释最多能走多远？</a><a href="#s6-cross"><span>04</span>原图过关和说明过关，各管哪一列？</a><a href="#s6-identity"><span>05</span>同一张图投稿两次，能沿用哪一份说明？</a></nav>
+        <h2 id="s6-move">一处错位，为什么出现三条提示？</h2>
+        <p>先把约定写清楚。最外层只有 pot 和 reading。pot 存 name 和 strip，分别写器物名称与可见亮带。reading 存 note 和 basis，前者是解释，后者在这道题里只允许填 /pot/strip，表示回到器物的亮带描述找依据。所有字段必填，叶子必须是非空字符串，不接受多出来的键。</p>
+        <figure class="try lab" data-lab="6" id="lab-6"><figcaption>边改位置，边看这份 JSON 还剩几条提示</figcaption><pre><code>{
+  &quot;pot&quot;: {
+    &quot;name&quot;: &quot;茶壶&quot;
+  },
+  &quot;reading&quot;: {
+    &quot;strip&quot;: &quot;壶腹有窄白带&quot;,
+    &quot;note&quot;: &quot;釉面很有张力&quot;,
+    &quot;basis&quot;: &quot;/pot/strip&quot;
+  }
+}</code></pre><label><input type="checkbox">把 strip 移回 pot</label><label><input type="checkbox">已回看原图，确认亮带和文字解释有依据</label><label><input type="checkbox">本轮原图放行，来源和训练用途已核准</label><output aria-live="polite">初稿有三条结构提示。</output></figure>
+        <p>初稿里的 strip 在 reading 下。校验器检查 pot 时找不到必填项，检查 reading 又看到一个不该放在那里的键。最后顺着 basis 指向的 /pot/strip 往下走，查不到值。三条提示有一个共同的根因。若在 pot 下复制一份，不删掉原来的键，仍会留下一条多余字段提示，以后两份还会改得不一样。</p>
+        <p>再分清三个容易写混的状态。没有 strip 这个键，表达的是漏填。写成 null 表示提供了一个空值，写成 "" 则提供了一条长度为零的字符串。<a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema 的对象说明</a> 区分属性是否必需、出现后允许什么类型，以及能否出现额外属性。要求非空还需检查长度。全是空格的字符串长度也大于零，本练习先去掉首尾空白再检查。</p>
+        <p>如果确实看不到亮带，逼人填一句只会诱发编造。这套小格式只适合带亮带的练习图。扩展到其他照片时，应给“未观察到”和“画面不够清楚”留独立选项，约定各自还需填写什么，再改校验器。</p>
+        <h2 id="s6-contract">先给检查程序出四道已知答案的题</h2>
+        <p>我会保留一份符合约定的样例，再分别只改一处。第一份移走 strip，第二份把它改成 null，第三份把 basis 指向 /reading/note。先手写预期，再跑校验。最后一份路径确实能找到文字，却让解释引用自己，所以只查“能不能走到”会漏掉它。</p>
+        <table><thead><tr><th>输入</th><th>检查程序应能指出什么</th></tr></thead><tbody><tr><td>完整样例</td><td>结构通过，语义尚未核对</td></tr><tr><td>移动一个字段</td><td>必填缺失、多余键、引用断开</td></tr><tr><td>只把原值改成 null</td><td>类型不符，引用没有可用的文字</td></tr><tr><td>解释指回自己</td><td>目标存在，证据层级不允许</td></tr></tbody></table>
+        <p>照片的筛选规则决定哪张图可用，标注协议决定如何描述图，校验程序负责执行协议。三者各有版本。若协议已经允许一个路径，校验器还沿用旧的允许列表，整批正确文件都会重复报同一种错。我会保留原件，用上述四道题确认修订，再对同一批原件重跑，比较每条提示的增减。直接按报错数估算返工量太早了。</p>
+        <h2 id="s6-evidence">一条解释最多能走多远？</h2>
+        <figure class="route-map"><figcaption>从壶腹的一道光走到一句判断</figcaption><div>事实　壶腹有一条白带，右边紧邻深色区域</div><i aria-hidden="true">↓</i><div>属性　亮带窄，横向亮度变化陡</div><i aria-hidden="true">↓</i><div>组织　亮带沿弧面延伸，背景没有同样明亮的区域</div><i aria-hidden="true">↓</i><div>解释　视线容易沿亮带移到壶肩，我感到壶身绷紧</div></figure>
+        <p>第一层可在原图框出来。第二层要说明“窄”相对谁，试着用亮带宽度除以同一高度壶身宽度。第三层开始涉及多处位置，至少需要壶腹和背景两份事实。第四层写清楚是谁的感受，允许别人先看到壶把。上面的微型 JSON 只提供一条局部证据，支撑不了关于整个背景的判断。</p>
+        <p><a href="https://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Johnson_Image_Retrieval_Using_2015_CVPR_paper.pdf">Image Retrieval Using Scene Graphs</a> 用对象、属性和对象间关系描述要找的场面，再把这张关系图与图片中的区域对应起来。“杯子在托盘里”和“杯子挡住托盘”都含同样两个名词，关系一换，图就不同。这给标注的启发是把关系两端都留下，让人能分别找到杯子和托盘。论文解决的是检索，观者的感受还得另外记录。</p>
+        <p>我现在会把“釉面很有张力”拆成两句话。第一句写窄亮带在哪里转弯，第二句写它为什么让我觉得表面绷紧。如果原图里只有大块柔和反光，就该回去改第一句。再接一句“因为很高级”只是在拿一个评价解释另一个感受。</p>
+        <h2 id="s6-cross">原图过关和说明过关，各管哪一列？</h2>
+        <p>取 24 张虚构投稿，每张只取本轮一份标注。将原图的当前结论放在行上，把标注结构检查放在列上。先核对行列总数都能回到 24，再去看交叉处。</p>
+        <table><thead><tr><th>原图状态</th><th>结构无提示</th><th>标注需回看</th><th>合计</th></tr></thead><tbody><tr><td>放行</td><td>13</td><td>4</td><td>17</td></tr><tr><td>待复核</td><td>2</td><td>1</td><td>3</td></tr><tr><td>退回</td><td>3</td><td>1</td><td>4</td></tr><tr><td>合计</td><td>18</td><td>6</td><td>24</td></tr></tbody></table>
+        <p>只拿结构无提示的 18 份，会多拿 3 张已退回和 2 张仍待复核的图。只拿放行的 17 张，里面有 4 份说明还要修。两关都过的只有 13 份。再假设其中 2 份仅允许办展，另有 1 份把白色反光写成了釉料颜色，三份互不重叠，其他条件全部确认，才剩下 10 份能进这次训练清单。</p>
+        <h2 id="s6-identity">同一张图投稿两次，能沿用哪一份说明？</h2>
+        <p><a href="2026-12-18-10.html">给六份投稿建库</a>时用连接把几张表查到一起。现在让同一文件分别进入春展和秋展，两条投稿记录都指向同一份字节内容。只按内容去连一份标注，查询就会返回两行。若春展只允许展示、秋展另有用途约定，贸然挑一行会连授权一起换掉。</p>
+        <p>我会先找原始投稿记录和对应文件，再核内容、裁切版本、标注修订、本轮筛选和用途许可。归档按保留许可保存原件和修订过程。训练清单则固定到本次获准使用的具体版本，每一行都能回到相应的证明。原图留档、文件读得通、可用于这一次训练，各有独立记录。</p>
+        <details><summary>审核表里最值得放在一起的三个数是什么？</summary><p>提示条数、涉及的不同标注份数、涉及的不同原图数。两份说明都指向同一张原图，每份都错在上面的同一处，得到 6 条提示、2 份标注、1 张原图。分配修订任务看第二个数，安排回看原图看第三个数。</p></details>
+        <p class="next-lesson"><a href="2026-12-19-7.html#lesson-7">下一篇　文件只有几百 KB，这张照片还值得留吗？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6" aria-current="page">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

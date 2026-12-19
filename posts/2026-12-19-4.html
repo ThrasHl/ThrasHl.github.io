@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从陶壶上的一个字拆开整图特征、检测、识字、分类与规则。">
+  <title>让小模型看图，哪些判断交给程序？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-4">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　04 / 08</span>
+        <h1>让小模型看图，哪些判断交给程序？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%88%9D%E7%AD%9B">#数据初筛</a><a href="../blogs.html?category=%E5%A4%9A%E6%A8%A1%E6%80%81">#多模态</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4" aria-current="page">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>图录编辑定了一条规矩，保留现场本来就有的字，退回在照片上另排标题的海报。陶壶底下的“春”是落款，车间墙上的“春”是招牌，横跨壶身和桌沿的“春”出现在展览海报上。同一个字，识别三次都对，仍然可能退错两张照片。</p>
+        <p>我想让小模型少做一点事。读图、记录证据、执行规则各走一步。出了错，才能知道下一次应该放大哪一块、补哪一条规则，还是根本不用重新跑模型。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s4-inspect"><span>01</span>一个“退回”，拆开以后能查到哪一步？</a><a href="#s4-channels"><span>02</span>照片进来以后，哪些数能重复使用？</a><a href="#s4-score"><span>03</span>先算一个值得回看的分数</a><a href="#s4-edge"><span>04</span>一道白边，为什么值得读原图？</a><a href="#s4-decide"><span>05</span>把结论留给能执行规则的那一步</a></nav>
+        <h2 id="s4-inspect">一个“退回”，拆开以后能查到哪一步？</h2>
+        <p>先试一道题。三次都拿到同一张投稿的不同材料。这里只检查后加排版，其余检查约定已经完成。点开处理建议前，先想自己还缺哪条证据。</p>
+        <figure class="try lab" data-lab="4" id="lab-4"><figcaption>判一次“春”字的去向</figcaption><div class="options"><button type="button" aria-pressed="true" data-pick="0">只有识字结果</button><button type="button" aria-pressed="false" data-pick="1">调出原片</button><button type="button" aria-pressed="false" data-pick="2">发现排版图层</button></div><div class="crop-study"><svg viewBox="0 0 260 190" role="img" aria-label="壶嘴前留白较多，壶腹明暗分界清楚"><defs><linearGradient id="closeUp"><stop stop-color="#915132"/><stop offset=".23" stop-color="#ffdb96"/><stop offset=".50" stop-color="#ffdb96"/><stop offset=".512" stop-color="#915132"/></linearGradient></defs>
+<rect width="260" height="190" fill="#483b38"/><path fill="#967159" d="M0 139L260 129V190H0Z"/><path stroke="#ffffff27" d="M0 144L260 134M0 170L260 162"/>
+<g transform="translate(55 50) scale(0.94)"><ellipse cx="115" cy="112" rx="98" ry="10" fill="#140e0e65"/>
+<path fill="none" stroke="#915132" stroke-width="12" d="M132 46C194 9 202 104 137 89"/>
+<path fill="#ffdb96" d="M64 67Q32 64 16 27H0Q10 80 60 94Z"/><path fill="url(#closeUp)" d="M68 22L125 22L130 38C167 59 162 96 129 112H64C33 90 34 58 64 38Z"/>
+<ellipse fill="#ffdb96" cx="96" cy="23" rx="31" ry="6"/><ellipse fill="#311f20" cx="96" cy="23" rx="25" ry="4"/><path d="M70 47Q54 59 57 77" stroke="#fff8d6" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g></svg><span>春</span></div><p class="hint">只读到“春”，裁片没有上下文。</p><button type="button" data-show>看处理建议</button><output aria-live="polite"></output></figure>
+        <p>如果只让模型读一整段规矩，自由填写“有无文字、来源、理由、最终判定”，会得到一条很难排查的错误记录。下面四种回复让人做的补救完全不同。</p>
+        <table><thead><tr><th>收到的东西</th><th>从哪一步开始查</th></tr></thead><tbody><tr><td>一行解释后跟着半段 JSON</td><td>响应是否截断，格式能否解析</td></tr><tr><td>说没有文字，又抄出“春”</td><td>字段之间的约束与提问范围</td></tr><tr><td>字能读清，但只看得到一个字的裁片</td><td>缺上下文，补看整图和来源</td></tr><tr><td>把原片上随釉面弯曲的落款读成后加标题</td><td>回看像素与来源，核对视觉判断</td></tr></tbody></table>
+        <p>统计时给每张图记下第一处阻塞，另存全部触发原因。格式没过的图还没有可比的内容判定。可以报“收到多少条，解析成功多少条，其中多少条判断错了”，也要报最终送给人的总数。只展示解析成功那部分的准确率，会漏掉格式失败对应的人工负担。</p>
+        <h2 id="s4-channels">照片进来以后，哪些数能重复使用？</h2>
+        <figure class="route-map"><figcaption>从一次读图到三个去向</figcaption><div>保留原图与方向信息，另做等比例预览</div><i aria-hidden="true">↓</i><div>整图向量和图块特征 → 各检查项的分类分数</div><i aria-hidden="true">↓</i><div>文字检测框 → 原图裁片 → 文字识别</div><i aria-hidden="true">↓</i><div>边缘亮度剖面 → 标出要回看的边</div><i aria-hidden="true">↓</i><div>把整图、局部和问题交给视觉语言模型</div><i aria-hidden="true">↓</i><div>程序检查证据是否齐全 → 放行、复核或退回</div></figure>
+        <p><a href="https://arxiv.org/abs/2304.07193">DINOv2</a> 用大规模、经过整理的图像做自监督学习，让同一套视觉表示可以用于多种任务。读它的<a href="https://arxiv.org/pdf/2304.07193">图块级与图像级训练目标</a>时，我关心的是输出的粒度。整图特征适合问“像海报还是像普通照片”，要找壶底的字，还得保留它落在哪些图块上。</p>
+        <p>做一个极端例子。把一张图切成 64 块，只有一块在某个方向上响应为 1，其他全为 0。把这个方向取均值只剩 1/64。取最大值能保住它，也会把一块偶然的反光放到同等显眼的位置。所以我会保留高响应块的坐标，连周围一圈一起裁出，再回到原图确认。</p>
+        <p><a href="https://arxiv.org/abs/2009.09941">PP-OCR</a> 把一张图上的识字工作分成文字检测、方向处理与识别等步骤。检测框回答去哪看，识别器回答像什么字。把识别出的“春”直接送进禁用词表，丢掉的正是前面三张图的区别。缩图定位时，若原图宽 2400、预览宽 600，且没有补边，预览中横坐标 90 对应原图约 360。加过留白就要先减去偏移量再缩放。</p>
+        <h2 id="s4-score">先算一个值得回看的分数</h2>
+        <p>假设我们拿有人工裁决的往期图录训练一个逻辑回归，专门决定要不要补看文字区域。取文字框面积占比和边缘响应两个特征。先减掉训练集的均值，再除以训练集的标准差。若面积占比为 0.06，均值 0.04，标准差 0.02，那么 z₁ = 1。测试照片也沿用这把尺子，零方差的列提前移除。</p>
+        <p>令第二项已经标准化为 0.5，给两个特征一组演示系数。线性部分 u 可以取任意实数，用 S 形函数把它压进 0 到 1。</p>
+        <div class="eq">u = −1 + 1.4 × 1 + 0.8 × 0.5 = 0.8<br>q = 1 / (1 + e<sup>−u</sup>) ≈ 0.690</div>
+        <p>为什么这个形式叫逻辑回归？把式子移项会得到 q/(1 − q) = e<sup>u</sup>，也就是对数几率等于 u。在其他项不变时，z₁ 每增加一单位，模型给出的几率乘 e<sup>1.4</sup>。若触发线画在 0.65，就送这张去看局部。触发只是为下一步购买一次计算。</p>
+        <p><a href="https://proceedings.mlr.press/v70/guo17a.html">On Calibration of Modern Neural Networks</a> 将预测置信度与实际正确频率作对照，研究了在留出数据上给输出分数做温度缩放等办法。对这套分类器，也要在独立样本里检查得分接近 0.69 的一批，有多少确实需要补看。更不能把“需要看局部”的分数解释成“有 69% 的概率应该退回”。</p>
+        <h2 id="s4-edge">一道白边，为什么值得读原图？</h2>
+        <p>把亮度简化为 0 到 255。沿上边向下走一列，依次读到 244、245、243、54、51。相邻差是 +1、−2、−189、−3。第三步突变很明显。再在同一深度沿整条边横着数，假设十列中八列下降超过 100，一列上升超过 100，一列没变化。向暗跳变覆盖 8/10，向亮只有 1/10。</p>
+        <p>若只数绝对值，会说九成位置都有突变，却看不出方向是否一致。若把整图缩小十倍再读，三像素的边可能已被混进邻行。回到原图逐边测量，保留方向、深度和跨度，再请人看这条线是纸张边缘、窗框，还是后期留白。这里的 100 只为算例服务。</p>
+        <h2 id="s4-decide">把结论留给能执行规则的那一步</h2>
+        <p>我会把问题写成“画面原有、后加排版、证据不足”三选一，同时给整图和局部。若接口能读取下一词元分数，可以选三个等长且各占一个词元的代号，在同一提示末端比较它们的分数。若选项会被切成多个词元，就要按相同前缀累加各步条件对数概率，并检查长度和选项次序的影响。不能拿第一个字的分数当作整句的概率。</p>
+        <p>对一张图，程序先保留所有独立原因。已确认有不允许的后加标题就退回。没有明确项，但有冲突、疑点或任何必做检查未完成，就交给人。只有检查全部完成且没有触发，才放行。识字失败单独记录，绝不能翻译成“图上无字”。</p>
+        <details><summary>复用图像特征以后，可以说流程快了几倍吗？</summary><p>假设全量读图与定位花 12 分钟，分项问答 6 分钟，整理结果 2 分钟。第一次要 20 分钟。只改问答，且图像、模型、裁切和预处理都未变，下一轮才能复用前 12 分钟。四轮一共 12 + 4 × 8 = 44 分钟，平均 11 分钟。另列复核人数与耗时，才能和<a href="2026-12-19-5.html#lesson-5">验收成本</a>合起来看。</p></details>
+        <p class="next-lesson"><a href="2026-12-19-5.html#lesson-5">下一篇　精确率提高了，为什么人工反而要多看照片？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4" aria-current="page">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="临时计算和持久存储怎样分工？从一条回执算到重试成本。">
+  <title>临时 GPU 关了，这批照片还能接着筛吗？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-8">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　08 / 08</span>
+        <h1>临时 GPU 关了，这批照片还能接着筛吗？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%B7%A5%E7%A8%8B">#数据工程</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8" aria-current="page">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>设想陶艺社借到一台按分钟付费的 GPU 机器。120 张照片已经筛完 80 张，第 81 张刚写完结果，窗口断了。明天换一台机器，第一张该处理哪张？如果唯一的线索是终端里最后一行“81”，我只知道程序走到过那里。</p>
+        <p>这是一份架构设计练习。下文的编号、表、时长和计价单位都为演算自拟。没有在云端跑这套流程，也没有拿供应商报价来估算账单。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s8-boundary"><span>01</span>关机前，先列出哪些东西不能跟着消失</a><a href="#s8-key"><span>02</span>怎么认出是上次没有做完的那件事？</a><a href="#s8-write"><span>03</span>文件传好了，为什么还要再写一行数据库？</a><a href="#s8-capacity"><span>04</span>决定借什么机器前，先做两个估算</a><a href="#s8-cost"><span>05</span>这次关机，究竟多花了多少？</a><a href="#s8-rehearse"><span>06</span>我会先故意关掉一次</a></nav>
+        <h2 id="s8-boundary">关机前，先列出哪些东西不能跟着消失</h2>
+        <p>先假设已经取得相应的存放和处理许可。若原始投稿必须先隔离检查，就在允许的环境里做完必要检查，或使用专门获准的隔离暂存区。普通图库要等到验收通过再接收。不能为了让临时机器下载方便，先把所有东西都传进正式库。</p>
+        <figure class="route-map"><figcaption>哪些在关机后还要找得到</figcaption><div>长期保存　获准暂存的原件、内容摘要、不可变的结果文件</div><i aria-hidden="true">↓</i><div>长期保存　任务清单、领取记录、验收状态、结果引用</div><i aria-hidden="true">↓</i><div>可重复取得　程序镜像、依赖、权重版本与配置</div><i aria-hidden="true">↓</i><div>临时机器　按清单下载 → 解码 → 初筛 → 疑难图复查</div><i aria-hidden="true">↓</i><div>提交输出 → 校验内容和任务身份 → 登记完成</div><i aria-hidden="true">↓</i><div>确认没有遗漏，再释放临时磁盘和计算资源</div></figure>
+        <p>对象存储适合放大文件，按对象位置与版本取回。关系数据库适合回答“这批里还有谁没结束、谁领了哪张、哪份交付算数”。镜像负责让下一台机器拿到相同的程序和依赖。原图、临时口令、运行结果都没有理由跟着镜像分发。缓存能让第二次计算更快，丢失之后也必须能重建。</p>
+        <h2 id="s8-key">怎么认出是上次没有做完的那件事？</h2>
+        <p>从<a href="2026-12-18-10.html">投稿数据库</a>往后加一张“任务单”。每份任务固定一次获准的输入和一套处理约定。输入要能追到来源、内容摘要、裁片位置。约定包括图像预处理、模型权重、提示和规则的具体版本。重试沿用任务号。任何会改变结果含义的条件变了，就另建一份任务。</p>
+        <p>同一张照片用于展览和用于训练，要分别核对许可。两条来源的字节相同，也不能借其中一个提交人的授权给另一条任务放行。下载到临时盘时可以在许可范围内复用同一份内容，记账仍按任务来。</p>
+        <p>我会让机器限时领取任务，数据库原子地检查状态并签发本次领取号。计算还没结束就续期。机器消失，过期任务重新可领。旧机器恢复时，提交前需核对领取号和有效期，防止上一次执行覆盖新结果。</p>
+        <h2 id="s8-write">文件传好了，为什么还要再写一行数据库？</h2>
+        <p>第 81 张有三个可能的断点。只在临时盘上出现过，换机就得重算。已经传到持久存储，还没登记，要先核查任务号、内容摘要和结果结构，再决定能否接手。登记也提交了，但回信没收到，再次请求应该读到原交付。</p>
+        <p><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Making retries safe with idempotent APIs</a> 讨论的正是客户端收不到回信时的困境。给一次意图分配稳定的请求标识，让接收端能识别重试。标识相同但内容不同，还要报出冲突。这里把这个想法用在最终验收处。</p>
+        <p>下面只演示 PostgreSQL 的最后一张回执表。前提是任务表已经锁定对应行，当前领取号有效，输出已写到各次尝试独立且不可覆盖的位置，且已核验成功。练习把结果摘要简写成一段文字。整段可在一个新会话里单独试跑，临时表随会话结束消失。</p>
+        <pre><code>CREATE TEMP TABLE receipt (
+    task_id text PRIMARY KEY,
+    result_digest text NOT NULL
+);
+
+INSERT INTO receipt (task_id, result_digest)
+VALUES (&#x27;pot-81&#x27;, &#x27;demo-a&#x27;)
+ON CONFLICT (task_id) DO NOTHING
+RETURNING task_id;
+
+SELECT result_digest FROM receipt
+WHERE task_id = &#x27;pot-81&#x27;;</code></pre>
+        <p><a href="https://www.postgresql.org/docs/17/sql-insert.html">PostgreSQL 的 INSERT 文档</a> 说明了 ON CONFLICT 的处理方式。主键让同一任务只有一行正式回执。第一次插入返回任务号，原样再执行同一条插入，冲突时跳过，RETURNING 不返回行。接着读已有回执，逐项比较任务意图和结果摘要。若把第二次摘要改成另一个值，数据库仍会跳过写入，这时调用方必须报告内容冲突。</p>
+        <p>正式系统要将验领取号、插回执、改任务状态放进同一个数据库事务。对象上传在事务之外，可能留下无回执的孤立文件，另用对账任务核查。先登记完成再传文件，反而会让下一台机器跳过一份根本读不到的结果。这里能约束的是正式回执的数量。同一张仍可能实际算两次、付两次钱。</p>
+        <h2 id="s8-capacity">决定借什么机器前，先做两个估算</h2>
+        <p>一个有 30 亿个参数的示例模型，若每个权重占 2 字节，仅权重就约 6 GB，换成每个 4 位的理想紧密存储才是 1.5 GB。这是十进制的理论下界。分组量化还要存尺度等信息，推理要给图像表示、中间张量、缓存和运行库留空间。不能拿权重大小当作整机显存需求。</p>
+        <p>第一轮若只需要整图特征，就先批量算，保留需要回看局部的任务号。第二轮只取有疑点的原图。两阶段若共用同一台机器，原图可以下载一次，两个模型也可以按阶段轮换加载。若分开借机器，装载时间、重复传输和等第二台机器的时间都要重新记。</p>
+        <h2 id="s8-cost">这次关机，究竟多花了多少？</h2>
+        <p>假设每张 50 MB，共 120 张，下载一遍是 6 GB。每次开机和装载共 6 分钟。初筛每张平均 0.15 分钟，复查耗时平摊到全体每张 0.05 分钟。算力每小时 12 个计费单位，传输每 GB 0.3 单位。存储每 GB 每 30 天 0.2 单位，保留 10 天。另把这批的数据库、请求和小结果开销合并假定为固定 1 单位。</p>
+        <div class="eq">一次完成　6 + 120 × 0.20 = 30 分钟<br>算力 6 + 传输 1.8 + 存储 0.4 + 固定 1 = 9.2 单位</div>
+        <p>假设第一台开机就下载了全部照片，完成 80 张回执后立即中断。第二台重下 40 张，多传 2 GB，多开机 6 分钟，没有丢失已计时的计算。总额增加 2 × 0.3 + 6 × 12/60 = 1.8，得到 11。若丢了清单，从头再做，就要把前 80 张已经花过的计算时间也算进去。</p>
+        <figure class="try lab" data-lab="8" id="lab-8"><figcaption>断点演算　假设第一次已下载全部照片</figcaption><label>中断前完成的张数<b></b><input type="range" min="0" max="119" step="1" value="80"></label><div class="options"><button type="button" aria-pressed="true" data-pick="0">从回执续跑</button><button type="button" aria-pressed="false" data-pick="1">整批重来</button></div><output aria-live="polite">完成 80 张再续跑，合计 11 个单位。</output></figure>
+        <p>算盘假定按实际分钟结算，下载时间已算入固定准备时间，暂存期和固定开销不变，断点恰好在两张之间。实测时另记排队、冷启动、下载等待、失败重试和空闲时间。对象请求次数、跨区域流向、磁盘保留和最低计费时长，也要按实际账单拆开。</p>
+        <h2 id="s8-rehearse">我会先故意关掉一次</h2>
+        <p>用几张无敏感内容的自制图，分别在上传前、上传后、事务提交后切断执行。每次换空目录恢复，核对任务总数是否等于已完成、仍在处理中、待领取和明确失败之和。逐条打开完成回执指向的对象，核对输入与输出摘要。再让过期机器迟到一次，确认它不能覆盖已验收结果。</p>
+        <p>临时机器只领本轮所需的读写权限，按<a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">临时凭据与最小权限的做法</a>限制可读输入和可写输出。构建确需访问私有依赖时，用<a href="https://docs.docker.com/build/building/secrets/">Docker 的构建密钥挂载</a>把凭据仅交给需要它的构建步骤，并检查日志与产物。结束时撤掉任务权限，核查临时盘和获准暂存期限。</p>
+        <p>回到第 81 张。我会先查回执，再看有没有已经上传且能核验的结果。两者都没有才重新计算。能在空机器上回答这个问题，才算验证了续跑设计。</p>
+        <p class="next-lesson"><a href="2026-12-19-1.html#lesson-1">回到第一篇　同样是“压迫感”，照片里究竟哪里像？ ↑</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8" aria-current="page">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

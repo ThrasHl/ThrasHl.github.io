@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用浏览器现场压缩一幅自绘样图，观察盘沿刻纹、像素和裁切。">
+  <title>文件只有几百 KB，这张照片还值得留吗？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-7">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　07 / 08</span>
+        <h1>文件只有几百 KB，这张照片还值得留吗？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E5%9B%BE%E5%83%8F%E6%95%B0%E6%8D%AE%E9%9B%86">#图像数据集</a><a href="../blogs.html?category=%E8%AE%A1%E7%AE%97%E7%BE%8E%E5%AD%A6">#计算美学</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7" aria-current="page">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>陶艺社有两张碗的照片。一张白底，碗沿一圈细密的刻纹，文件只有几百 KB。另一张拍在傍晚的窑房里，暗部布满彩色噪点，文件大了一倍。若我只按文件大小保留后一张，负责临摹纹样的同学会先把回收站打开。</p>
+        <p>同一张图，拿来学构图、辨认釉面开片，或请人比较哪种拍法更好，验收的办法会变。为了能把这三件事分开，先用同一幅自绘样图做三次导出。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s7-sample"><span>01</span>盯住碗沿，别急着看文件名</a><a href="#s7-bytes"><span>02</span>同样 400 KB，分给每个像素的空间差多少？</a><a href="#s7-jpeg"><span>03</span>缩小、压缩、再放大，分别拿走了什么？</a><a href="#s7-framing"><span>04</span>短边够长，为什么壶嘴还是丢了？</a><a href="#s7-use"><span>05</span>三种用途，各留一份验收记录</a></nav>
+        <h2 id="s7-sample">盯住碗沿，别急着看文件名</h2>
+        <p>下面的浏览器练习现场画一只带细线的盘子。先观察盘子偏向哪一边，再数右侧窄条里的刻线。三列都截取同一位置，局部放大时关闭平滑。中间的缩图把长、宽各缩到四分之一。滑块只改右侧的 JPEG 压缩设置，左侧原画和中间缩图保持不动。</p>
+        <figure class="try lab" data-lab="7" id="lab-7"><figcaption>放大同一区域　画面位置与细刻纹</figcaption><label>右图 JPEG 质量参数<b></b><input type="range" min="0.01" max="1" step="0.01" value="0.18"></label><div class="plates"><div><span>原画 PNG</span><canvas width="600" height="420" aria-label="原画 PNG全幅"></canvas><canvas width="300" height="210" aria-label="原画 PNG局部"></canvas><small></small></div><div><span>缩到 ¼ PNG</span><canvas width="600" height="420" aria-label="缩到 ¼ PNG全幅"></canvas><canvas width="300" height="210" aria-label="缩到 ¼ PNG局部"></canvas><small></small></div><div><span>原尺寸 JPEG</span><canvas width="600" height="420" aria-label="原尺寸 JPEG全幅"></canvas><canvas width="300" height="210" aria-label="原尺寸 JPEG局部"></canvas><small></small></div></div><output aria-live="polite"></output></figure>
+        <p>若三幅都能看出盘子的位置，构图信息就还在。若原先分开的两条纹路变成一片灰，辨认纹样的依据就丢了。压缩版还要看高反差边缘旁是否多出原画没有的暗纹。不同浏览器的编码器和缩放实现有差别，字节数由当前浏览器实际编码后读取。</p>
+        <h2 id="s7-bytes">同样 400 KB，分给每个像素的空间差多少？</h2>
+        <p>先统一单位。下面手算按十进制，400 KB 就是 400 000 字节。以 2400 × 1600 的八位 RGB 图为例，忽略行对齐和元数据，每像素三个通道各一字节，原始颜色数据要 11 520 000 字节。编码后只占 400 000 字节，每像素平均占多少位？</p>
+        <div class="eq">bpp = 8 × 文件字节数 / (宽 × 高)<br>大图　3 200 000 / 3 840 000 ≈ 0.83 位/像素<br>小图　3 200 000 / (1200 × 800) ≈ 3.33 位/像素</div>
+        <p>小图分到的平均位数是大图的四倍。这个比值包含文件头和附加信息，连单独某块区域用了几位都不能告诉我。更关键的是，纯色背景很容易描述，杂乱的颗粒要花很多位。同样多的字节能留下多少有效细节，还得看原图和编码过程。</p>
+        <h2 id="s7-jpeg">缩小、压缩、再放大，分别拿走了什么？</h2>
+        <p>假设盘沿上一排像素是 20、220、20、220。两两取平均缩到一半，得到 120、120。另一排本来就是四个 120，缩完也一样。现在即使知道缩放算法，也无法从两个 120 唯一还原原来的四个数。若改成隔点直接取样，又会得到全 20 或全 220，细纹甚至会被误读成一块实色。</p>
+        <p>常见的<a href="https://www.w3.org/Graphics/JPEG/itu-t81.pdf">基于离散余弦变换的 JPEG 编码</a>还有另一种损失。把一个分量的 8 × 8 小块换写成 64 种起伏模式的系数。第一项与平均亮度有关，后面的模式从缓慢变化到密集交替。变换让这些变化能分开处理。下面演示量化这一步。</p>
+        <div class="eq">存入的整数 q = round(系数 c / 量化步长 Δ)<br>解码近似值 ĉ = q × Δ</div>
+        <p>若 c 为 7，步长为 4，存 2，解码约为 8。步长变成 20，存 0，解码就没有这项起伏了。许多小系数变成零后更省空间，细线也会受影响。块与块独立处理，边界处理得不一致时能看到方格。少了高频成分，原来陡峭的轮廓附近还会出现波纹。浏览器的质量滑块没有直接指定这张量化表。</p>
+        <h2 id="s7-framing">短边够长，为什么壶嘴还是丢了？</h2>
+        <p>拿一张 1800 × 1200 的横图，社刊要 800 × 1000 的竖版封面。保持比例、铺满版面时，缩放因子取两个需求的较大值，保证两个方向都够长。</p>
+        <div class="eq">s = max(800/1800, 1000/1200) = 5/6<br>缩放后　1500 × 1000　→　裁去横向 700 像素</div>
+        <p>若居中裁，左右各去 350，映回原图各是 420 像素。壶嘴若在 x = 300，分辨率再高也挡不住这一次裁切。若要完整保留左右留白，就得改用横版、补边或重新构图。把原片、裁切窗口和最终画幅一起留存，以后才能解释模型看过哪部分画面。</p>
+        <p><a href="https://arxiv.org/abs/2307.01952">SDXL</a> 在多个宽高比上训练，还将尺寸和裁切信息作为额外条件。看<a href="https://huggingface.co/docs/diffusers/main/api/pipelines/stable_diffusion/stable_diffusion_xl">尺寸与裁切条件的说明</a>，能区分原来多大、从哪里开始裁和最终要多大。对我整理图片的启发很直接，给训练器一张正方形图，已经无法从它的边长反推两边原有多少空白。这项设计也没给所有数据集规定一条统一的文件大小线。</p>
+        <h2 id="s7-use">三种用途，各留一份验收记录</h2>
+        <table><thead><tr><th>用途</th><th>我会给复核者什么题</th><th>失败后怎么处理</th></tr></thead><tbody><tr><td>构图检索</td><td>只看交付预览，标出主体与最大留白，和原片对照</td><td>若裁切改了位置，保留全幅预览再测</td></tr><tr><td>材质辨认</td><td>对齐同一区域，看两条刻线还能否分开，釉裂是否跨越块边界</td><td>找回高质量原件，缺少依据的区域不写材质结论</td></tr><tr><td>选图偏好</td><td>同画幅、近似清晰度下换左右位置重选，再单独改变压缩</td><td>把偏好反转的图对单列，复核评价理由</td></tr></tbody></table>
+        <p>还得查来源分布。假设甲册有 18 张竖图、2 张横图，乙册恰好相反。若人对两个来源一视同仁，但竖图选中一半、横图全选，甲册入选 11 张，乙册入选 19 张。只看来源会以为乙更受欢迎。把两册都按一半竖图、一半横图重新加权，两边的选中率都变成 75%。</p>
+        <p>同图导出的三个版本也别分进训练和盲测两边。完全相同的文件可以先按内容摘要查重，转码后要另找近似副本。<a href="https://arxiv.org/abs/2202.10261">SSCD</a> 针对图像副本检索调整了对比学习的训练方式、图像变换与特征汇聚，让经过编辑的同源图更容易相遇。它给我一份值得核查的近邻表。两张同款白盘仍需对照拍摄位置和纹路，不能凭邻近就删掉一张。</p>
+        <details><summary>手里只剩一张小图，没原片可对照呢？</summary><p>记录能直接验证的事实。比如完整壶嘴可见，局部能分清两道线，原始纹样数量未知。保留它用于能验证的任务。放大后新出现的纹理没有原始证据，不能倒填成拍摄时看见的事实。</p></details>
+        <p class="next-lesson"><a href="2026-12-19-8.html#lesson-8">下一篇　临时 GPU 关了，这批照片还能接着筛吗？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7" aria-current="page">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

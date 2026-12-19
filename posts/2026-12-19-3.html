@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="比较互为近邻、融合网络和多层社区，用相册成员检验分组。">
+  <title>一张照片只能属于一种风格吗？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-3">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　03 / 08</span>
+        <h1>一张照片只能属于一种风格吗？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E9%A3%8E%E6%A0%BC%E8%81%9A%E7%B1%BB">#风格聚类</a><a href="../blogs.html?category=%E5%9B%BE%E5%83%8F%E6%95%B0%E6%8D%AE%E9%9B%86">#图像数据集</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3" aria-current="page">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>展览要分两面照片墙。一面给新社员学窗边布光，另一面教大家从正上方拍杯口。A 恰好是在窗边俯拍的，我在两面墙都想贴它。可要是我在做一本每张照片只能印一次的图录，编辑就有理由问，A 到底放哪一页？</p>
+        <p>我原先把它们都叫“风格聚类”。真要动手，第一件事却是说清楚最后交给读者的东西。是点一张图能找几张邻居，是一份互不重叠的目录，还是几本可以互相跳转的相册？</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s3-path"><span>01</span>一次截断，四条边和两条边完全错开</a><a href="#s3-network"><span>02</span>有边的两张图，就该在同一本相册里吗？</a><a href="#s3-layers"><span>03</span>留一张图，还是留几本相册？</a><a href="#s3-branches"><span>04</span>如果连“哪几项该放在一起”也不知道呢？</a><a href="#s3-audit"><span>05</span>一组照片靠什么聚起来，又有多少成员留了下来？</a></nav>
+        <h2 id="s3-path">一次截断，四条边和两条边完全错开</h2>
+        <p>沿用<a href="2026-12-19-2.html#lesson-2">上篇</a>的分项记法，这次把色调和轮廓换成用光与机位。设有四张照片，A 窗边俯拍，B 窗边侧拍，C 灯下俯拍，D 灯下侧拍。除这些粗标签，还允许光线方向、俯角大小影响相似度。下表是特意构造的图对分数。</p>
+        <table><thead><tr><th>图对</th><th>用光</th><th>机位</th><th>均分</th></tr></thead><tbody><tr><td>AB、CD</td><td>0.9</td><td>0.1</td><td>0.5</td></tr><tr><td>AC、BD</td><td>0.1</td><td>0.9</td><td>0.5</td></tr><tr><td>AD、BC</td><td>0.6</td><td>0.6</td><td>0.6</td></tr></tbody></table>
+        <p>先把照片画成点，各自挑出除自己外最像的一张。只有双方都选到彼此才画一条边，边上的数就是原相似度。这叫互为近邻。把“一张”放宽到 k 张，就是互为前 k 近邻。它能去掉单向的追随关系，也会留下没有同伴的点。</p>
+        <figure class="try lab" data-lab="3" id="lab-3"><figcaption>同一组分数，四张邻接图</figcaption><div class="nets"><div><span>用光</span><svg role="img" aria-label="AB、CD" viewBox="0 0 220 150"><path d="M40 32L180 32" stroke="#f9c16e" stroke-width="3.5"/><path d="M40 118L180 118" stroke="#f9c16e" stroke-width="3.5"/><circle cx="40" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="38" text-anchor="middle" fill="#ffebc5">A</text><circle cx="180" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="38" text-anchor="middle" fill="#ffebc5">B</text><circle cx="40" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="124" text-anchor="middle" fill="#ffebc5">C</text><circle cx="180" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="124" text-anchor="middle" fill="#ffebc5">D</text></svg><small>AB、CD</small></div><div><span>机位</span><svg role="img" aria-label="AC、BD" viewBox="0 0 220 150"><path d="M40 32L40 118" stroke="#79d5ce" stroke-width="3.5"/><path d="M180 32L180 118" stroke="#79d5ce" stroke-width="3.5"/><circle cx="40" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="38" text-anchor="middle" fill="#ffebc5">A</text><circle cx="180" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="38" text-anchor="middle" fill="#ffebc5">B</text><circle cx="40" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="124" text-anchor="middle" fill="#ffebc5">C</text><circle cx="180" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="124" text-anchor="middle" fill="#ffebc5">D</text></svg><small>AC、BD</small></div><div><span>先合分</span><svg role="img" aria-label="AD、BC" viewBox="0 0 220 150"><path d="M40 32L180 118" stroke="#c7acf5" stroke-width="3.5"/><path d="M180 32L40 118" stroke="#c7acf5" stroke-width="3.5"/><circle cx="40" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="38" text-anchor="middle" fill="#ffebc5">A</text><circle cx="180" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="38" text-anchor="middle" fill="#ffebc5">B</text><circle cx="40" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="124" text-anchor="middle" fill="#ffebc5">C</text><circle cx="180" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="124" text-anchor="middle" fill="#ffebc5">D</text></svg><small>AD、BC</small></div><div><span>先连边</span><svg role="img" aria-label="AB、CD、AC、BD" viewBox="0 0 220 150"><path d="M40 32L180 32" stroke="#f9c16e" stroke-width="3.5"/><path d="M40 118L180 118" stroke="#f9c16e" stroke-width="3.5"/><path d="M40 32L40 118" stroke="#79d5ce" stroke-width="3.5"/><path d="M180 32L180 118" stroke="#79d5ce" stroke-width="3.5"/><circle cx="40" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="38" text-anchor="middle" fill="#ffebc5">A</text><circle cx="180" cy="32" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="38" text-anchor="middle" fill="#ffebc5">B</text><circle cx="40" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="40" y="124" text-anchor="middle" fill="#ffebc5">C</text><circle cx="180" cy="118" r="18" fill="#1b2b2e" stroke="#c5dfd9"/><text x="180" y="124" text-anchor="middle" fill="#ffebc5">D</text></svg><small>AB、CD、AC、BD</small></div></div><div class="options"><button type="button" aria-pressed="true" data-pick="0">追踪 A</button><button type="button" aria-pressed="false" data-pick="1">追踪 B</button><button type="button" aria-pressed="false" data-pick="2">追踪 C</button><button type="button" aria-pressed="false" data-pick="3">追踪 D</button></div><output aria-live="polite">A 先合分连 D，先连边连 B 和 C。</output></figure>
+        <p><strong>先合分。</strong> A 看 B、C 都是 0.5，D 是 0.6。D 也选 A。最后只剩 AD、BC。<strong>先连边。</strong> 用光选出 AB、CD，机位选出 AC、BD。保留两层所有入选的边，就得到四边形。若把每层未入选的边按零记，再对两个邻接矩阵取均值，四条边各重 0.45。这里的零表示被截断，原始相似度表仍然要留着。</p>
+        <p>一般写成 G((L + V)/2) 和 (G(L) + G(V))/2。G 要排序、取前 k、检查双向，名单外的数再高也不投票。这个运算没有加法分配性。上面两张图甚至一条公共边都没有。</p>
+        <h2 id="s3-network">有边的两张图，就该在同一本相册里吗？</h2>
+        <p>四边形上沿着边走，四张图都能互相到达。若把连通分量直接当相册，一座连接两群人的小桥也足以把两群并成一群。社区发现要进一步衡量，放进同一组的点之间，联系比一张保留相似连接强度的随机图多多少。</p>
+        <p>以无向、非负边权的模块度为例，A<sub>ij</sub> 表示边权，s<sub>i</sub> 是点 i 连出去的总权，2m 是所有点强度之和。每条边在两端各算了一次。在按端点强度随机配对的基准里，i 的 s<sub>i</sub> 份连接按 s<sub>j</sub>/(2m) 的比例分给 j。</p>
+        <div class="eq">Q = 1/(2m) × ∑<sub>i,j</sub> [A<sub>ij</sub> − γs<sub>i</sub>s<sub>j</sub>/(2m)] · 𝟙(g<sub>i</sub> = g<sub>j</sub>)</div>
+        <p>指示函数只让同组的项进入总分。把 γ 调大，同组要抵扣的基准也随之增加。拿两条孤立的等权边 AD、BC 来算，设 γ = 1。各自成组时，每组占一半实际边权，端点也占一半，贡献 ½ − (½)² = ¼。合起来 Q = ½。全塞进同一组则是 1 − 1² = 0。</p>
+        <p><a href="https://arxiv.org/abs/1810.08473">From Louvain to Leiden</a> 指出，单靠局部移动和合并，形成的社区内部甚至会断开。<a href="https://arxiv.org/pdf/1810.08473">Leiden 的算法部分</a> 在局部移动后加了细化步骤，在已有社区内部重新形成子块，再把细化后的块聚成新节点继续优化。它能改善连通性。上面那张完全对称的四边形里，单凭图结构仍无法决定策展人更偏爱窗光还是俯拍。</p>
+        <h2 id="s3-layers">留一张图，还是留几本相册？</h2>
+        <p><strong>要一张关系图。</strong> <a href="https://pubmed.ncbi.nlm.nih.gov/24464287/">Similarity Network Fusion</a> 最初把同一批病人的不同类型测量各自建成相似网络，让网络之间交换邻域信息，再融合。直观地说，拿用光层里 A 近旁的照片和 B 近旁的照片，去机位层查两边是否也往来密切。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5763299/">邻域传播的矩阵写法</a>可以读成 S · P · Sᵀ。左右的 S 负责在本层各走一步，中间的 P 提供别层的联系。反复更新会改变关系强弱，和四边形例子里直接取并集是两种做法。</p>
+        <p><strong>要一份唯一目录。</strong> 即使保留两张图，也可以让它们共用一个分组 g，优化 aQ<sub>光</sub>(g) + bQ<sub>机</sub>(g)。每层按自己的强度分布扣掉基准，再权衡两层。若先混成一张图，强度乘积展开会多出两个跨层的乘积项。先混边再算模块度与各算各的再加权，不能随意交换。</p>
+        <p><strong>想让 A 同时出现在两面墙。</strong> 可以各层独立分组。若还希望两面墙有联系，<a href="https://arxiv.org/abs/0911.1824">Mucha 等人的多层社区框架</a> 把 A 在不同层各放一个节点，在它们之间加边。它们分进同组时得到额外奖励。设 A 在 r 个有效层出现，r 大于 1 时每条跨层边给 ω/(r − 1)，每个副本连向别层的权重之和恰好为 ω。只出现一层就不连。</p>
+        <figure class="try lab" data-lab="couple" id="lab-couple"><figcaption>两种摆法　给同一张照片的两次归属加多少约束？</figcaption><label>同组奖励 ω<b></b><input type="range" min="0" max="1.8" step="0.05" value="0.4"></label><output aria-live="polite">ω = 0.4 时，各排各的得 4.4，统一排法得 3.4。</output></figure>
+        <p>上面的算盘只比两种排法，每留一条本层强边得 0.9，每对同图副本归在一起再得 ω。两层各排各的，四条强边都在。把两层的组名尽量对齐，四张中恰有两张同组，总分 3.6 + 2ω。两层照抄用光组，只保住两条强边，四张全部对齐，总分 1.8 + 4ω。相交处是 0.9。这是为了说明代价的简化计分，没有运行 Leiden。实际划分还有合并、拆组等选择，切换点须重新求。</p>
+        <h2 id="s3-branches">如果连“哪几项该放在一起”也不知道呢？</h2>
+        <p>我会先给每个分项单独分一次组，然后给每个无序图对写 1 或 0，表示它们有没有同组。按 AB、AC、AD、BC、BD、CD 排列，用光得到 (1,0,0,0,0,1)，机位得到 (0,1,0,0,1,0)。若明暗反差也总把 AB 和 CD 放在一起，就有理由把它和用光放进同一分支，再合并分支内的图做分组。小组多时两个向量会一同出现许多零，比较共同为 1 的位置更有辨识力。</p>
+        <p><a href="https://arxiv.org/abs/2406.18589">Text-Guided Alternative Image Clustering</a> 借不同提示得到多份划分，再对划分做层次聚类，在各组内形成共识。这里借用“先给分法分组”的次序，把提示换成可回查的测量项。<a href="https://www.ijcai.org/proceedings/2019/0572.pdf">Multi-View Multiple Clustering</a> 则从多种视图里学出共享信息和各自独有的信息，约束冗余，再通过矩阵分解得到不同划分。后者连表示也一起学，两者需要的输入不同。</p>
+        <h2 id="s3-audit">一组照片靠什么聚起来，又有多少成员留了下来？</h2>
+        <p>假设旧相册有 {A,B,C,D}。新相册甲有 {A,B,C,E}，新相册乙有 {A,B,C,D,E,F,G,H}。先数交集、离开和新加入的，再决定要报告哪一个比例。</p>
+        <table><thead><tr><th>新册</th><th>保留／离开／新增</th><th>旧成员保留率</th><th>交并比</th></tr></thead><tbody><tr><td>甲</td><td>3 / 1 / 1</td><td>3/4</td><td>3/5</td></tr><tr><td>乙</td><td>4 / 0 / 4</td><td>4/4</td><td>4/8</td></tr></tbody></table>
+        <p>交并比 J = |旧 ∩ 新| / |旧 ∪ 新|。乙保住全部老成员，交并比却更小。实际复查还要把拆散的组找出来。若只挑重合最多的一册展示，另一半人去了哪儿就看不见了。</p>
+        <p>想比较整库两套互斥分组，可以用 <a href="https://link.springer.com/article/10.1007/BF01908075">Hubert 与 Arabie 的调整兰德指数</a>。固定各组大小，先算随机重排也能碰巧同组多少对。四张图有六对。用光分法和机位分法各有两对同组，共同为 1 的有零对，随机期望是 2 × 2/6 = 2/3。</p>
+        <div class="eq">ARI = (共同同组对数 − 期望) / (两边同组对数的均值 − 期望)<br>本例　(0 − 2/3) / (2 − 2/3) = −0.5</div>
+        <p>负数说明比这个随机基准重合得还少。若两次是在回答不同的问题，低分正好揭示了差异。若只换了随机种子，就要查分组稳定性。多重归属的结果可以固定一层再比，不能把不同层随手拼成一个组号。</p>
+        <p>我会在每本相册旁留三页记录。第一页统计共同点。四张里六对，有五对能比光线，其中四对达到了全库最接近四分之一的标准，写成 4/5，并注明漏测一对。第二页固定成员，删去光线重建近邻图，记录消失和新增的边。第三页重新分组，再比较成员。第二页不能替第三页回答谁离开了。</p>
+        <details><summary>只想挑一张，暂时不想定权重呢？</summary><p>用光和机位都按越大越好计。B 得 (0.9,0.1)，C 得 (0.1,0.9)，D 得 (0.6,0.6)，E 得 (0.5,0.4)。D 在两项上都超过 E，任何两项权重都为正的加权和都会选 D 胜过 E。B、C、D 各有所长，组成这次查询的帕累托前沿。增加条件时，一个原先落后的对象能凭新项留下来。换参照图还得重算，所以这张短名单不能充当全库目录。</p></details>
+        <p class="next-lesson"><a href="2026-12-19-4.html#lesson-4">下一篇　让小模型看图，哪些判断交给程序？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3" aria-current="page">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

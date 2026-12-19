@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从壶嘴到画框的距离，算到色彩分布、短评余弦与条件相似度。试着找同一种感受的另一种拍法。">
+  <title>同样是“压迫感”，照片里究竟哪里像？ | ThrasHl</title>
+  <meta name="theme-color" content="#03060d">
+  <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../about.css">
+  <link rel="stylesheet" href="../curtains.css">
+  <link rel="stylesheet" href="../feed-stage.css">
+  <script src="../curtain-transition.js"></script>
+  <script src="../about.js" defer></script>
+  <script src="../stats.js" defer></script>
+  <link rel="stylesheet" href="selection.css">
+  <script src="selection.js" defer></script>
+</head>
+<body>
+  <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
+  <div class="curtain-frame curtain-frame-home curtain-frame-feed" aria-hidden="true">
+    <div class="curtain curtain-left"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="curtain curtain-right"><div class="velvet"></div><span class="curtain-cord"></span></div>
+    <div class="valance"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="curtain-apron"></div>
+  </div>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="../index.html">Home</a>
+      <a href="../about.html">About me</a>
+      <a href="../blogs.html">Blogs</a>
+      <a href="../ramblings.html">Ramblings</a>
+    </nav>
+  </header>
+  <main class="reading-page article-page">
+    <article class="post albums selection" id="lesson-1">
+      <header class="post-header">
+        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　01 / 08</span>
+        <h1>同样是“压迫感”，照片里究竟哪里像？</h1>
+        <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E9%A3%8E%E6%A0%BC%E8%81%9A%E7%B1%BB">#风格聚类</a><a href="../blogs.html?category=%E8%A7%86%E8%A7%89%E6%A3%80%E7%B4%A2">#视觉检索</a><a href="../blogs.html?category=%E8%AE%A1%E7%AE%97%E7%BE%8E%E5%AD%A6">#计算美学</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
+      </header>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1" aria-current="page">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+      <div class="post-body" data-post-body>
+        <p>我想给陶艺社的展览补一张开场照。手头那张已经裁得很紧，壶嘴再向左探一点就要碰到边框。朋友翻到一张空作坊，半面墙压在阴影里，说“这张也让人喘不过气”。我正要把它们归在一起，他又说，千万别把两张拍成一个样。</p>
+        <p>这两句话让我把检索框里的“找相似照片”改成了“保留哪种相似，允许哪里不同”。先看下面四幅自绘示意。分数是为了把问题算清楚编的，读图时可以不同意我的感受。</p>
+        <nav class="contents" aria-label="本篇目录"><a href="#s1-blind"><span>01</span>换一道题，手指还会点在同一张图上吗？</a><a href="#s1-measure"><span>02</span>三把尺子从哪里来</a><a href="#s1-matrix"><span>03</span>画一行分数，为什么画不出整本相册？</a><a href="#s1-learning"><span>04</span>能让模型学会“按什么像”吗？</a><a href="#s1-trial"><span>05</span>“压迫感”只留给提示词，会失去什么？</a></nav>
+        <h2 id="s1-blind">换一道题，手指还会点在同一张图上吗？</h2>
+        <figure class="try lab" data-lab="1" id="lab-1"><figcaption>先选一道题，再点 B、C 或 D。A 是参照。</figcaption><div class="options"><button type="button" aria-pressed="true" data-pick="0">找一样的光</button><button type="button" aria-pressed="false" data-pick="1">同一种感受，换一种拍法</button></div><div class="pots"><div><svg viewBox="0 0 260 190" role="img" aria-label="左边只剩一条窄缝，壶腹明暗分界清楚"><defs><linearGradient id="glaze0"><stop stop-color="#915132"/><stop offset=".23" stop-color="#ffdb96"/><stop offset=".50" stop-color="#ffdb96"/><stop offset=".512" stop-color="#915132"/></linearGradient></defs>
+<rect width="260" height="190" fill="#483b38"/><path fill="#967159" d="M0 139L260 129V190H0Z"/><path stroke="#ffffff27" d="M0 144L260 134M0 170L260 162"/>
+<g transform="translate(4 37) scale(1.18)"><ellipse cx="115" cy="112" rx="98" ry="10" fill="#140e0e65"/>
+<path fill="none" stroke="#915132" stroke-width="12" d="M132 46C194 9 202 104 137 89"/>
+<path fill="#ffdb96" d="M64 67Q32 64 16 27H0Q10 80 60 94Z"/><path fill="url(#glaze0)" d="M68 22L125 22L130 38C167 59 162 96 129 112H64C33 90 34 58 64 38Z"/>
+<ellipse fill="#ffdb96" cx="96" cy="23" rx="31" ry="6"/><ellipse fill="#311f20" cx="96" cy="23" rx="25" ry="4"/><path d="M70 47Q54 59 57 77" stroke="#fff8d6" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g></svg>A　参照</div><button type="button" data-look="B" aria-pressed="false"><svg viewBox="0 0 260 190" role="img" aria-label="壶嘴前留白较多，壶腹明暗分界清楚"><defs><linearGradient id="glaze1"><stop stop-color="#915132"/><stop offset=".23" stop-color="#ffdb96"/><stop offset=".50" stop-color="#ffdb96"/><stop offset=".512" stop-color="#915132"/></linearGradient></defs>
+<rect width="260" height="190" fill="#483b38"/><path fill="#967159" d="M0 139L260 129V190H0Z"/><path stroke="#ffffff27" d="M0 144L260 134M0 170L260 162"/>
+<g transform="translate(55 50) scale(0.94)"><ellipse cx="115" cy="112" rx="98" ry="10" fill="#140e0e65"/>
+<path fill="none" stroke="#915132" stroke-width="12" d="M132 46C194 9 202 104 137 89"/>
+<path fill="#ffdb96" d="M64 67Q32 64 16 27H0Q10 80 60 94Z"/><path fill="url(#glaze1)" d="M68 22L125 22L130 38C167 59 162 96 129 112H64C33 90 34 58 64 38Z"/>
+<ellipse fill="#ffdb96" cx="96" cy="23" rx="31" ry="6"/><ellipse fill="#311f20" cx="96" cy="23" rx="25" ry="4"/><path d="M70 47Q54 59 57 77" stroke="#fff8d6" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g></svg>B　选这张</button><button type="button" data-look="C" aria-pressed="false"><svg viewBox="0 0 260 190" role="img" aria-label="暗影覆在工作台上方，壶腹明暗柔和"><defs><linearGradient id="glaze2"><stop stop-color="#415564"/><stop offset=".23" stop-color="#9baaa6"/><stop offset=".50" stop-color="#9baaa6"/><stop offset=".98" stop-color="#415564"/></linearGradient></defs>
+<rect width="260" height="190" fill="#293542"/><path fill="#46535a" d="M0 139L260 129V190H0Z"/><path stroke="#ffffff27" d="M0 144L260 134M0 170L260 162"/><path d="M0 0H260V95L0 128Z" fill="#0e1720"/><path d="M10 128L254 96" stroke="#788482" opacity=".5"/>
+<g transform="translate(65 83) scale(0.74)"><ellipse cx="115" cy="112" rx="98" ry="10" fill="#140e0e65"/>
+<path fill="none" stroke="#415564" stroke-width="12" d="M132 46C194 9 202 104 137 89"/>
+<path fill="#9baaa6" d="M64 67Q32 64 16 27H0Q10 80 60 94Z"/><path fill="url(#glaze2)" d="M68 22L125 22L130 38C167 59 162 96 129 112H64C33 90 34 58 64 38Z"/>
+<ellipse fill="#9baaa6" cx="96" cy="23" rx="31" ry="6"/><ellipse fill="#311f20" cx="96" cy="23" rx="25" ry="4"/><path d="M70 47Q54 59 57 77" stroke="#fff8d6" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g></svg>C　选这张</button><button type="button" data-look="D" aria-pressed="false"><svg viewBox="0 0 260 190" role="img" aria-label="浅色墙面前，壶腹明暗柔和"><defs><linearGradient id="glaze3"><stop stop-color="#56838c"/><stop offset=".23" stop-color="#cdf0e3"/><stop offset=".50" stop-color="#cdf0e3"/><stop offset=".98" stop-color="#56838c"/></linearGradient></defs>
+<rect width="260" height="190" fill="#abbcb6"/><path fill="#8ea9a4" d="M0 139L260 129V190H0Z"/><path stroke="#ffffff27" d="M0 144L260 134M0 170L260 162"/>
+<g transform="translate(60 62) scale(0.85)"><ellipse cx="115" cy="112" rx="98" ry="10" fill="#140e0e65"/>
+<path fill="none" stroke="#56838c" stroke-width="12" d="M132 46C194 9 202 104 137 89"/>
+<path fill="#cdf0e3" d="M64 67Q32 64 16 27H0Q10 80 60 94Z"/><path fill="url(#glaze3)" d="M68 22L125 22L130 38C167 59 162 96 129 112H64C33 90 34 58 64 38Z"/>
+<ellipse fill="#cdf0e3" cx="96" cy="23" rx="31" ry="6"/><ellipse fill="#311f20" cx="96" cy="23" rx="25" ry="4"/><path d="M70 47Q54 59 57 77" stroke="#fff8d6" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></g></svg>D　选这张</button></div><output aria-live="polite">先看看画框、亮面和上方的空白。</output></figure>
+        <p>我把 A 和 B 放在一起学布光。沿着壶腹看，亮面和暗面有一道很窄的分界。B 的壶嘴离画框很远，视线可以顺着它继续往外走。A 只剩一条缝，我读到的是挤迫。要补第二张让人紧张的照片，我会先看 C。它给壶留了位置，却把能看见的工位压在画面下方。</p>
+        <p>这些话里有三种不同的证据。“壶嘴距左边缘四个单位”可以量。“壶嘴指向全图最窄的一条空隙”需要把方向和位置合起来看。“我觉得挤”需要知道是谁在什么情境下看图。有人把紧裁当成亲密，有人喜欢空作坊的安静。第四个问题“愿不愿意把它挂在客厅”又换了一把尺子。</p>
+        <p><a href="https://arxiv.org/abs/2310.17887">Impressions</a> 的标注设计给了我一个实用的办法。作者把图中事物、设计选择和观者的印象分开收集，研究画面如何传达意义。照这个思路，我会把“有壶”和“用硬光”分别记在题材与视觉手法下，给“挤迫”留下对应的观者记录。两个人都说有压迫感，也可以一个喜欢、一个讨厌。</p>
+        <h2 id="s1-measure">三把尺子从哪里来</h2>
+        <p>从<a href="2026-12-18-9.html">上次找同一种光</a>接着走。先只拿 A、B、C 三张做一次纸面练习。以下把颜色简化成暖、冷两格，把轮廓附近的空间简化成壶嘴和壶底到边框的距离占相应边长的比例。最后两列是给短评手工编码的两个方向，“逼仄”和“舒展”。这是一组演算输入，未从上图采样，颜色也不能代替光线硬度。</p>
+        <table><thead><tr><th>图</th><th>暖、冷占比</th><th>左、下间隙</th><th>短评向量</th></tr></thead><tbody><tr><td>A</td><td>0.8，0.2</td><td>0.02，0.10</td><td>3，0</td></tr><tr><td>B</td><td>0.7，0.3</td><td>0.22，0.10</td><td>0，2</td></tr><tr><td>C</td><td>0.3，0.7</td><td>0.14，0.26</td><td>4，3</td></tr></tbody></table>
+        <p>比较颜色时，A 的暖色比 B 多 0.1，冷色恰好少 0.1。把各格绝对差相加会重复计算搬走的那批像素，除以二得到总变差距离。拿 1 减它，得到相似度。</p>
+        <div class="eq">d色(A,B) = (|0.8 − 0.7| + |0.2 − 0.3|) / 2 = 0.10<br>相似度　A 对 B 为 0.90，A 对 C 为 0.50</div>
+        <p>轮廓位置的两个方向都按画幅归一后，用直线距离比较。B 只在水平方向差 0.20。C 水平差 0.12，垂直差 0.16。两段直角边平方相加再开方，同样是 0.20。把两个坐标折成一个距离，我已经看不出是哪个方向变了。要比较器形，还须对齐主体、采样轮廓，单凭边距无法区分一个壶和一个杯。</p>
+        <p>短评长短会影响词频。我只想看两个方向的相对占比，就把每根向量除以自己的长度，再做点积。A 的单位向量是 (1, 0)，C 是 (0.8, 0.6)。</p>
+        <div class="eq">cos(A,C) = (3 × 4 + 0 × 3) / (3 × 5) = 0.8<br>cos(A,B) = 0</div>
+        <p>没写短评时两个数都是零，除数也成了零。这一格应标为缺失。填成 0 就会把“没人说过”算成了 B 那样明确的方向差异。</p>
+        <h2 id="s1-matrix">画一行分数，为什么画不出整本相册？</h2>
+        <p>上表单看颜色是三行两列。把每一行与其余各行比较，得到下面这张三行三列的图对表。对角线是自己和自己，下三角重复了上三角。如果只看第一行，很容易忘记 B 与 C 也有一段关系。</p>
+        <table><thead><tr><th>色彩相似度</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>A</td><td>1.00</td><td>0.90</td><td>0.50</td></tr><tr><td>B</td><td>0.90</td><td>1.00</td><td>0.60</td></tr><tr><td>C</td><td>0.50</td><td>0.60</td><td>1.00</td></tr></tbody></table>
+        <figure class="route-map"><figcaption>三张图的三种表示</figcaption><div>单图表　每行一张图，每列一种测量</div><i aria-hidden="true">↓</i><div>两两比较　每项一张 3 × 3 表</div><i aria-hidden="true">↓</i><div>沿分项叠放　3 × 3 × 3</div><i aria-hidden="true">↓</i><div>只存无序图对　3 项 × 3 对</div></figure>
+        <p>一般地，n 张图每项有 n(n − 1)/2 个不同的无序对。这个除以二要求两个方向对称。“能否把横图裁成指定竖版”有方向，调换供图和目标就变了题目。</p>
+        <p>拿 A 当原点，把每张图的颜色、边距和短评分数画成三个坐标，B 和 C 在边距这根轴上都落在 0.20。直接比较 B、C 的边距却得到 √(0.08² + 0.16²) ≈ 0.179。换 B 当参照，这两个刻度变成了 0 和 0.179。单个参照能排出一张检索清单，却没有保住全库任意两张图之间的距离。</p>
+        <h2 id="s1-learning">能让模型学会“按什么像”吗？</h2>
+        <p>假设我先给出两条判断。照颜色看，A 更像 B。照短评看，A 更像 C。若用同一个距离训练，第一条要求 d(A,B) 更小，第二条要求 d(A,C) 更小。两条严格不等式不能同时成立。</p>
+        <p><a href="https://arxiv.org/abs/1603.07810">Conditional Similarity Networks</a> 给共享向量加一层随条件改变的掩码。想象把向量每一维乘上一个旋钮值，再量两点的距离。颜色问题打开一批维度，表达问题打开另一批，训练时连旋钮也一起学。以“近图要比远图至少近 m”为例，损失可以写成下面这样。</p>
+        <div class="eq">d<sub>c</sub>(A,B) = ‖w<sub>c</sub> ⊙ (f(A) − f(B))‖₂<br>L = max(0, m + d<sub>c</sub>(A,近) − d<sub>c</sub>(A,远))</div>
+        <p>⊙ 表示对应位置相乘。若 m 取 0.2，近图距离 0.3，远图 0.4，仍差 0.1 才够。远图到了 0.5，这条训练题就不再贡献损失。前提是有人告诉系统，这次按哪个条件判了谁更近。</p>
+        <p>还有一步常被漏掉。提取整张照片的向量时，壶嘴那条缝就可能被周围大面积背景淹没。<a href="https://arxiv.org/abs/2002.02814">ASEN</a> 在服饰相似度任务中，让属性同时引导空间注意力和通道注意力。问领口形状时，先确定看衣服哪里，再强调哪些特征。换到选片，我会单独验证局部裁片能不能补上边距信息。服饰实验没有替我完成这项验证。</p>
+        <p>还有两篇研究把问题推进到“谁来定义风格”。<a href="https://arxiv.org/abs/2103.09776">ALADIN</a> 利用创作者在网上整理的作品分组做弱监督，让系统从已有编排中学习细致的艺术风格差别。用陶艺社的相册来想，社员亲自把几张图放进“晨光”相册，省去了逐对打分的工作。但若他只是按投稿日期建册，学到的分组依据就换了。</p>
+        <p><a href="https://arxiv.org/abs/2404.01292">Measuring Style Similarity in Diffusion Models</a> 研究生成图与图库中哪些图在风格上接近，专门构造用于风格检索的描述向量。这让我想到一个更严格的对照。让一张异题材的照片沿用原来的光影和色彩，同时放进一张同款壶的平光照，观察谁排在前面。找到风格相似的作品本身，不能证明一张图的创作来源。</p>
+        <h2 id="s1-trial">“压迫感”只留给提示词，会失去什么？</h2>
+        <p>我会先做两叠盲看题。一叠把紧裁换成大面积暗影，问哪张延续了原来的感受。另一叠保持相同的光线方向和明暗交界，把狭窄留白换成宽阔留白，问哪张适合复刻用光。每叠都穿插同题材和异题材，隐藏描述与作者，随机交换左右位置，允许选“两张都不合适”。</p>
+        <p><a href="https://arxiv.org/abs/2306.09344">DreamSim</a> 用生成图构造近似图的比较题，收集人的选择，再调整感知距离。这里借来的是让人直接比较两张备选图的办法。要判断一种拍法能否换成另一种，题干里还得明确要求“换手法”，笼统问哪张更像会把两类判断混在一起。</p>
+        <p>固定图库与查询，第一轮只用可见手法检索，第二轮把独立收集的感受也用于排序。两轮都等选完图再扩写提示词。另请没写短评的人盲评前五张，分别数“感受接近且手法不同”和“光线能照着学”各有几张。按查询配对看增减，保留有分歧的题。若第一轮根本没捞到 C，后面再会扩写也没法让 C 成为参照。</p>
+        <p>这项对照还没做。我现在会保留短评和具体证据，检索时允许单独开关。至于两路分数各占多少，<a href="2026-12-19-2.html#lesson-2">下一篇</a>先试试最朴素的各占一半。</p>
+        <p class="next-lesson"><a href="2026-12-19-2.html#lesson-2">下一篇　综合分只差一点，为什么最像的照片换了？ →</a></p>
+      </div>
+      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1" aria-current="page">01　感受</a>
+        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
+        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
+        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
+        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
+        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
+        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
+        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
+    </article>
+    <p><a href="../blogs.html">← Back to Blogs</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,107 @@
+.essay .post-header h1 {
+  margin: .5em 0 .6em;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  color: #f4e4cc;
+}
+.essay .topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25em 1.15em;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.7rem;
+  border-bottom: 1px solid #dfc9a62e;
+  font-size: .82rem;
+}
+.essay .topics a { color: #d9ba8b; }
+.essay .topics a:hover { color: var(--accent); }
+.essay .post-body {
+  font-size: 1rem;
+  line-height: 1.98;
+  color: #cdd3dc;
+  line-break: strict;
+}
+.essay .post-body p { margin: 0 0 1.2em; }
+.essay .post-body :is(h2, h3, h4) {
+  line-height: 1.6;
+  margin: 2.1em 0 .85em;
+  text-wrap: pretty;
+}
+.essay .post-body h2 { font-size: 1.28em; color: #edd4ae; }
+.essay .post-body h3 { font-size: 1.1em; color: #e2e8ed; }
+.essay .post-body strong { color: #eee5d5; }
+.essay .post-body a {
+  color: #9ad8d1;
+  text-decoration: underline;
+  text-decoration-color: #9ad8d166;
+  text-underline-offset: .23em;
+}
+.essay .post-body a:hover { color: #c2fff4; text-decoration-color: currentColor; }
+.essay .post-body :is(pre, code) {
+  font-family: Consolas, "Liberation Mono", monospace;
+  font-variant-ligatures: none;
+}
+.essay .post-body :not(pre) > code { font-size: .93em; color: #cde5ef; }
+.essay .post-body pre, .data-table, .equation {
+  max-width: 100%;
+  overflow: auto;
+  margin: 1.45em 0;
+  scrollbar-width: thin;
+  scrollbar-color: #998468 #11131a;
+}
+.essay .post-body :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.essay .post-body pre {
+  font-size: .87em;
+  line-height: 1.7;
+  color: #dae5f1;
+  tab-size: 4;
+  background: #0d131d;
+}
+.essay pre::before {
+  content: attr(aria-label);
+  display: block;
+  margin-bottom: .6rem;
+  font: 500 .75rem/1.5 Inter, sans-serif;
+  color: #cfb48c;
+  user-select: none;
+}
+.essay pre :is(.k,.kc,.kd,.kn,.kr,.ow,.kt) { color: #cbb2ff; }
+.essay pre :is(.n,.na,.nd,.nb,.bp,.nt) { color: #bedbff; }
+.essay pre :is(.nf,.nc,.fm) { color: #83dbd0; }
+.essay pre :is(.s,.s1,.s2,.sa,.sb,.si,.se,.sd) { color: #ebc894; }
+.essay pre :is(.m,.mi,.mf,.mh,.il) { color: #f49e8d; }
+.essay pre :is(.c,.c1,.cm,.ch) { color: #9daec0; }
+.essay .data-table table {
+  display: table;
+  width: 100%;
+  font-size: .93em;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.essay .data-table :is(th, td) { min-width: 6.5em; vertical-align: top; text-align: left; }
+.essay .data-table th { background: #cfa96914; color: #eed9b9; }
+.essay .data-table tbody tr:nth-child(even) { background: #dce7fa06; }
+.essay .katex { font-size: 1.08em; color: #e5e8ee; line-break: auto; overflow-wrap: normal; }
+.inline-math {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  scrollbar-width: thin;
+}
+.inline-math .katex { display: block; width: max-content; padding: .22em .06em; }
+.equation { padding: .55em .15em; }
+.equation .katex-display { width: max-content; min-width: 100%; margin: 0; }
+@media (max-width: 680px) {
+  .curtain-frame-feed { --travel: 94%; }
+  .curtain-frame-feed .curtain-cord { right: -3px; }
+  .reading-page.article-page { width: 88%; }
+  .essay.post { padding-inline: clamp(14px, 4.5vw, 22px); }
+  .essay .post-body { font-size: .97rem; line-height: 1.92; }
+  .essay .post-body h2 { font-size: 1.18em; }
+  .essay .post-body pre { padding: 12px; }
+  .essay .post-body :is(th, td) { padding: 7px 9px; }
+  .essay .katex { font-size: 1.02em; }
+}

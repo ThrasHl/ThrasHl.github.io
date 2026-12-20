@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="临时计算和持久存储怎样分工？从一条回执算到重试成本。">
-  <title>临时 GPU 关了，这批照片还能接着筛吗？ | ThrasHl</title>
+  <meta name="description" content="按小时租一台 GPU 机器来筛照片，最让我惦记的是中间那段空闲时间。人去忙别的事，机器开着就还在计费。可要是现在关掉，下次换一台接着做，下载过的图片、装好的环境、算完的结果，有多少得从头再来？我原本想用一个文件记进度，每做完一张就写下它的编号。">
+  <title>临时 GPU 关机以后，怎样知道一批图片算到了哪里 | ThrasHl</title>
   <meta name="theme-color" content="#03060d">
   <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="../about.css">
@@ -13,8 +13,8 @@
   <script src="../curtain-transition.js"></script>
   <script src="../about.js" defer></script>
   <script src="../stats.js" defer></script>
-  <link rel="stylesheet" href="selection.css">
-  <script src="selection.js" defer></script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <link rel="stylesheet" href="reading.css">
 </head>
 <body>
   <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
@@ -33,73 +33,159 @@
     </nav>
   </header>
   <main class="reading-page article-page">
-    <article class="post albums selection" id="lesson-8">
+    <article class="post essay">
       <header class="post-header">
-        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　08 / 08</span>
-        <h1>临时 GPU 关了，这批照片还能接着筛吗？</h1>
+        <time datetime="2026-12-19">2026-12-19</time>
+        <h1>临时 GPU 关机以后，怎样知道一批图片算到了哪里</h1>
         <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%B7%A5%E7%A8%8B">#数据工程</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
       </header>
-      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
-        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
-        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
-        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
-        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
-        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
-        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
-        <a href="2026-12-19-8.html#lesson-8" aria-current="page">08　算力</a></nav>
       <div class="post-body" data-post-body>
-        <p>设想陶艺社借到一台按分钟付费的 GPU 机器。120 张照片已经筛完 80 张，第 81 张刚写完结果，窗口断了。明天换一台机器，第一张该处理哪张？如果唯一的线索是终端里最后一行“81”，我只知道程序走到过那里。</p>
-        <p>这是一份架构设计练习。下文的编号、表、时长和计价单位都为演算自拟。没有在云端跑这套流程，也没有拿供应商报价来估算账单。</p>
-        <nav class="contents" aria-label="本篇目录"><a href="#s8-boundary"><span>01</span>关机前，先列出哪些东西不能跟着消失</a><a href="#s8-key"><span>02</span>怎么认出是上次没有做完的那件事？</a><a href="#s8-write"><span>03</span>文件传好了，为什么还要再写一行数据库？</a><a href="#s8-capacity"><span>04</span>决定借什么机器前，先做两个估算</a><a href="#s8-cost"><span>05</span>这次关机，究竟多花了多少？</a><a href="#s8-rehearse"><span>06</span>我会先故意关掉一次</a></nav>
-        <h2 id="s8-boundary">关机前，先列出哪些东西不能跟着消失</h2>
-        <p>先假设已经取得相应的存放和处理许可。若原始投稿必须先隔离检查，就在允许的环境里做完必要检查，或使用专门获准的隔离暂存区。普通图库要等到验收通过再接收。不能为了让临时机器下载方便，先把所有东西都传进正式库。</p>
-        <figure class="route-map"><figcaption>哪些在关机后还要找得到</figcaption><div>长期保存　获准暂存的原件、内容摘要、不可变的结果文件</div><i aria-hidden="true">↓</i><div>长期保存　任务清单、领取记录、验收状态、结果引用</div><i aria-hidden="true">↓</i><div>可重复取得　程序镜像、依赖、权重版本与配置</div><i aria-hidden="true">↓</i><div>临时机器　按清单下载 → 解码 → 初筛 → 疑难图复查</div><i aria-hidden="true">↓</i><div>提交输出 → 校验内容和任务身份 → 登记完成</div><i aria-hidden="true">↓</i><div>确认没有遗漏，再释放临时磁盘和计算资源</div></figure>
-        <p>对象存储适合放大文件，按对象位置与版本取回。关系数据库适合回答“这批里还有谁没结束、谁领了哪张、哪份交付算数”。镜像负责让下一台机器拿到相同的程序和依赖。原图、临时口令、运行结果都没有理由跟着镜像分发。缓存能让第二次计算更快，丢失之后也必须能重建。</p>
-        <h2 id="s8-key">怎么认出是上次没有做完的那件事？</h2>
-        <p>从<a href="2026-12-18-10.html">投稿数据库</a>往后加一张“任务单”。每份任务固定一次获准的输入和一套处理约定。输入要能追到来源、内容摘要、裁片位置。约定包括图像预处理、模型权重、提示和规则的具体版本。重试沿用任务号。任何会改变结果含义的条件变了，就另建一份任务。</p>
-        <p>同一张照片用于展览和用于训练，要分别核对许可。两条来源的字节相同，也不能借其中一个提交人的授权给另一条任务放行。下载到临时盘时可以在许可范围内复用同一份内容，记账仍按任务来。</p>
-        <p>我会让机器限时领取任务，数据库原子地检查状态并签发本次领取号。计算还没结束就续期。机器消失，过期任务重新可领。旧机器恢复时，提交前需核对领取号和有效期，防止上一次执行覆盖新结果。</p>
-        <h2 id="s8-write">文件传好了，为什么还要再写一行数据库？</h2>
-        <p>第 81 张有三个可能的断点。只在临时盘上出现过，换机就得重算。已经传到持久存储，还没登记，要先核查任务号、内容摘要和结果结构，再决定能否接手。登记也提交了，但回信没收到，再次请求应该读到原交付。</p>
-        <p><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Making retries safe with idempotent APIs</a> 讨论的正是客户端收不到回信时的困境。给一次意图分配稳定的请求标识，让接收端能识别重试。标识相同但内容不同，还要报出冲突。这里把这个想法用在最终验收处。</p>
-        <p>下面只演示 PostgreSQL 的最后一张回执表。前提是任务表已经锁定对应行，当前领取号有效，输出已写到各次尝试独立且不可覆盖的位置，且已核验成功。练习把结果摘要简写成一段文字。整段可在一个新会话里单独试跑，临时表随会话结束消失。</p>
-        <pre><code>CREATE TEMP TABLE receipt (
-    task_id text PRIMARY KEY,
-    result_digest text NOT NULL
-);
+<p>按小时租一台 GPU 机器来筛照片，最让我惦记的是中间那段空闲时间。人去忙别的事，机器开着就还在计费。可要是现在关掉，下次换一台接着做，下载过的图片、装好的环境、算完的结果，有多少得从头再来？</p>
+<p>我原本想用一个文件记进度，每做完一张就写下它的编号。可假设处理到第 81 张，程序已经把结果发出去了，迟迟没收到回复，偏偏这时候机器关了。换一台机器，应该从第 81 张开始，还是从第 82 张开始？</p>
+<p>要回答这个问题，得看第 81 张的结果一路经过了哪些地方。下面用一个独立的系统设计和本地模拟来讨论，假定这些照片已获准用于本次处理，工作机的本地盘会随实例释放而消失。</p>
+<h2>一、哪几样东西必须比机器活得久</h2>
+<p>对象存储适合放大文件，按对象位置与版本取回。关系数据库适合回答“这批里还有谁没结束、谁领了哪张、哪份交付算数”。镜像负责让下一台机器拿到相同的程序和依赖。原图、临时口令、运行结果都没有理由跟着镜像分发。缓存能让第二次计算更快，丢失之后也必须能重建。</p>
+<p>先看一次正常的处理过程。数据库里有一条任务记录，说明要读取哪一份输入、用什么版本处理。工作机取到这条记录，按对应位置从对象存储读回文件，在本地做缩放、分块和推理。计算结束以后，把体积较大的结果文件写到独立存储，确认能从那里重新读回，再把这次结果的位置和核验信息写回数据库。最后，其他程序才会从这批已确认的结果里继续往下做。</p>
+<p>如果输入本来就已经在可复用的存储里，换一台机器并不需要先从个人电脑整批再上传一遍。需要判断的是新机器能否读到相同版本、读回的内容是否相符、当前用途是否还允许访问。一条数据库查询很快就返回了文件位置，下一步取图却很慢，这两段时间加在一起才是显卡真正等了多久。</p>
+<p>假如换一台临时目录里什么都没有的机器，能不能查清原来应该处理哪些文件？哪些没读到，哪些还在别的机器上算，哪些已经完成，哪些失败后需要人来处理？如果所有任务都严格按顺序完成，中间一张也没跳过，记下最后完成的编号确实够用。可只要有两台机器同时工作，第 82 张就有可能比第 81 张先做完。</p>
+<h2>二、同一件事和同一次执行</h2>
+<p>假设照片库已经登记了每次投稿和它对应的文件，接下来我想在数据库里再加一张“任务单”。每份任务固定一次获准的输入和一套处理约定。输入要能追到来源、内容摘要、裁片位置。约定包括图像预处理、模型权重、提示和规则的具体版本。重试沿用任务号。任何会改变结果含义的条件变了，就另建一份任务。</p>
+<p>同一张照片用于展览和用于训练，要分别核对许可。两条来源的字节相同，也不能借其中一个提交人的授权给另一条任务放行。下载到临时盘时可以在许可范围内复用同一份内容，记账仍按任务来。</p>
+<p>一台机器领走任务以后突然关机，别的机器要等多久才能接手？最简单的办法是给每次领取定一个期限。数据库先检查任务状态，允许领取就签发一个新的领取号，这两步得合在一次不可分割的操作里完成。算得慢，工作机可以在到期前续期。要是机器没了音信，等期限一过，别的机器就能接手。万一旧机器又恢复了，提交时还要核对领取号和有效期，免得迟到的结果盖掉新结果。</p>
+<p>把时间写具体一些。机器甲在第 0 分钟领取任务，有效到第 10 分钟之前，领取号为 1。网络中断，甲还在计算，数据库没有收到续期。第 10 分钟乙领到同一任务，领取号变成 2。第 11 分钟甲恢复，手里有一份已经算好的结果。若它只检查任务号，它当然没找错任务。再检查领取号，才知道它已经失去了替这条任务决定正式结果的资格。</p>
+<p>这段有限的占用时间通常称为租约。期限太短，慢任务就会不断被重领。期限太长，机器一旦消失，后面的人要等很久。工作机可以定期续期，但续期也要检查领取号，过期后不能擅自恢复。计时应采用一致的时间来源，不能让两台时钟快慢不同的工作机各自宣布自己还有效。</p>
+<p>这里我希望保留两个编号。任务号在所有重试中保持相同，回答要完成什么。领取号随接手而递增，回答此刻谁能提交。只留一个，迟到的机器和重复发出的同一份回执就很难区分。</p>
+<h2>三、两次保存之间一定有空隙</h2>
+<p>第 81 张有三个可能的断点。只在临时盘上出现过，换机就得重算。已经传到持久存储，还没登记，要先核查任务号、内容摘要和结果结构，再决定能否接手。登记也提交了，但回信没收到，再次请求应该读到原交付。</p>
+<p><a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">Making retries safe with idempotent APIs</a> 讨论的正是客户端收不到回信时的困境。给一次意图分配稳定的请求标识，让接收端能识别重试。标识相同但内容不同，还要报出冲突。这里把这个想法用在最终验收处。</p>
+<p>令 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi></mrow><annotation encoding="application/x-tex">O</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span></span> 表示能核验持久存储里的输出，<span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span></span> 表示已经提交有效回执。只用两个布尔量就有四种组合。</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>输出可核验</th>
+<th>有正式回执</th>
+<th>下一次看见它时先做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>否</td>
+<td>否</td>
+<td>查任务与领取状态，确认可接手后再算</td>
+</tr>
+<tr>
+<td>是</td>
+<td>否</td>
+<td>查来源、版本和这次尝试的记录，决定能否重新验收</td>
+</tr>
+<tr>
+<td>是</td>
+<td>是</td>
+<td>核对回执指向的具体对象，沿用原结果</td>
+</tr>
+<tr>
+<td>否</td>
+<td>是</td>
+<td>暂停下游读取，查访问失败、对象损坏、删除或版本错误</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一种需要单独处理。读不到可能是访问失效，也可能对象已经不存在。若不查原因就重跑，程序可能第二次写到同一个错误位置。每次执行使用独立的输出位置，正式回执只指向其中一个经过核验的版本，迟到者就没有机会先把已验收的文件覆盖掉，再在数据库里被拒绝。</p>
+<p>下面是一段 PostgreSQL 回执表的写法示例，后面另用 SQLite 做本地验证。前提是任务表已经锁定对应行，当前领取号有效，输出已写到各次尝试独立且不可覆盖的位置，且已核验成功。练习把结果摘要简写成一段文字。整段可在一个新会话里单独试跑，临时表随会话结束消失。</p>
+<pre tabindex="0" aria-label="SQL"><code class="language-sql"><span class="k">CREATE</span><span class="w"> </span><span class="n">TEMP</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">receipt</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">task_id</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">result_digest</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="p">);</span>
 
-INSERT INTO receipt (task_id, result_digest)
-VALUES (&#x27;pot-81&#x27;, &#x27;demo-a&#x27;)
-ON CONFLICT (task_id) DO NOTHING
-RETURNING task_id;
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">receipt</span><span class="w"> </span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">result_digest</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;pot-81&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;demo-a&#39;</span><span class="p">)</span>
+<span class="k">ON</span><span class="w"> </span><span class="n">CONFLICT</span><span class="w"> </span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w"> </span><span class="k">DO</span><span class="w"> </span><span class="k">NOTHING</span>
+<span class="n">RETURNING</span><span class="w"> </span><span class="n">task_id</span><span class="p">;</span>
 
-SELECT result_digest FROM receipt
-WHERE task_id = &#x27;pot-81&#x27;;</code></pre>
-        <p><a href="https://www.postgresql.org/docs/17/sql-insert.html">PostgreSQL 的 INSERT 文档</a> 说明了 ON CONFLICT 的处理方式。主键让同一任务只有一行正式回执。第一次插入返回任务号，原样再执行同一条插入，冲突时跳过，RETURNING 不返回行。接着读已有回执，逐项比较任务意图和结果摘要。若把第二次摘要改成另一个值，数据库仍会跳过写入，这时调用方必须报告内容冲突。</p>
-        <p>正式系统要将验领取号、插回执、改任务状态放进同一个数据库事务。对象上传在事务之外，可能留下无回执的孤立文件，另用对账任务核查。先登记完成再传文件，反而会让下一台机器跳过一份根本读不到的结果。这里能约束的是正式回执的数量。同一张仍可能实际算两次、付两次钱。</p>
-        <h2 id="s8-capacity">决定借什么机器前，先做两个估算</h2>
-        <p>一个有 30 亿个参数的示例模型，若每个权重占 2 字节，仅权重就约 6 GB，换成每个 4 位的理想紧密存储才是 1.5 GB。这是十进制的理论下界。分组量化还要存尺度等信息，推理要给图像表示、中间张量、缓存和运行库留空间。不能拿权重大小当作整机显存需求。</p>
-        <p>第一轮若只需要整图特征，就先批量算，保留需要回看局部的任务号。第二轮只取有疑点的原图。两阶段若共用同一台机器，原图可以下载一次，两个模型也可以按阶段轮换加载。若分开借机器，装载时间、重复传输和等第二台机器的时间都要重新记。</p>
-        <h2 id="s8-cost">这次关机，究竟多花了多少？</h2>
-        <p>假设每张 50 MB，共 120 张，下载一遍是 6 GB。每次开机和装载共 6 分钟。初筛每张平均 0.15 分钟，复查耗时平摊到全体每张 0.05 分钟。算力每小时 12 个计费单位，传输每 GB 0.3 单位。存储每 GB 每 30 天 0.2 单位，保留 10 天。另把这批的数据库、请求和小结果开销合并假定为固定 1 单位。</p>
-        <div class="eq">一次完成　6 + 120 × 0.20 = 30 分钟<br>算力 6 + 传输 1.8 + 存储 0.4 + 固定 1 = 9.2 单位</div>
-        <p>假设第一台开机就下载了全部照片，完成 80 张回执后立即中断。第二台重下 40 张，多传 2 GB，多开机 6 分钟，没有丢失已计时的计算。总额增加 2 × 0.3 + 6 × 12/60 = 1.8，得到 11。若丢了清单，从头再做，就要把前 80 张已经花过的计算时间也算进去。</p>
-        <figure class="try lab" data-lab="8" id="lab-8"><figcaption>断点演算　假设第一次已下载全部照片</figcaption><label>中断前完成的张数<b></b><input type="range" min="0" max="119" step="1" value="80"></label><div class="options"><button type="button" aria-pressed="true" data-pick="0">从回执续跑</button><button type="button" aria-pressed="false" data-pick="1">整批重来</button></div><output aria-live="polite">完成 80 张再续跑，合计 11 个单位。</output></figure>
-        <p>算盘假定按实际分钟结算，下载时间已算入固定准备时间，暂存期和固定开销不变，断点恰好在两张之间。实测时另记排队、冷启动、下载等待、失败重试和空闲时间。对象请求次数、跨区域流向、磁盘保留和最低计费时长，也要按实际账单拆开。</p>
-        <h2 id="s8-rehearse">我会先故意关掉一次</h2>
-        <p>用几张无敏感内容的自制图，分别在上传前、上传后、事务提交后切断执行。每次换空目录恢复，核对任务总数是否等于已完成、仍在处理中、待领取和明确失败之和。逐条打开完成回执指向的对象，核对输入与输出摘要。再让过期机器迟到一次，确认它不能覆盖已验收结果。</p>
-        <p>临时机器只领本轮所需的读写权限，按<a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">临时凭据与最小权限的做法</a>限制可读输入和可写输出。构建确需访问私有依赖时，用<a href="https://docs.docker.com/build/building/secrets/">Docker 的构建密钥挂载</a>把凭据仅交给需要它的构建步骤，并检查日志与产物。结束时撤掉任务权限，核查临时盘和获准暂存期限。</p>
-        <p>回到第 81 张。我会先查回执，再看有没有已经上传且能核验的结果。两者都没有才重新计算。能在空机器上回答这个问题，才算验证了续跑设计。</p>
-        <p class="next-lesson"><a href="2026-12-19-1.html#lesson-1">回到第一篇　同样是“压迫感”，照片里究竟哪里像？ ↑</a></p>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">result_digest</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">receipt</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">task_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;pot-81&#39;</span><span class="p">;</span>
+</code></pre>
+<p><a href="https://www.postgresql.org/docs/17/sql-insert.html">PostgreSQL 的 INSERT 文档</a> 说明了 ON CONFLICT 的处理方式。主键让同一任务只有一行正式回执。第一次插入返回任务号，原样再执行同一条插入，冲突时跳过，RETURNING 不返回行。接着读已有回执，逐项比较任务意图和结果摘要。若把第二次摘要改成另一个值，数据库仍会跳过写入，这时调用方必须报告内容冲突。</p>
+<p>正式系统要将验领取号、插回执、改任务状态放进同一个数据库事务。对象上传在事务之外，可能留下无回执的孤立文件，另用对账任务核查。先登记完成再传文件，反而会让下一台机器跳过一份根本读不到的结果。这里能约束的是正式回执的数量。同一张仍可能实际算两次、付两次钱。</p>
+<h3>为什么数据库里写一行这么麻烦</h3>
+<p>把查和写拆成两个互不相关的动作，甲先看，没有结果，乙也看，没有结果。两边都认为自己可以写。唯一约束能拦住第二条相同主键的记录，却不能替我判断第一条写入是否来自过期的执行者。反过来，即使我先检查过领取号，在查完和写入之间对方也能重新领取。所以“仍有资格提交”和“提交正式结果”要放进同一段受数据库保护的操作里。</p>
+<p>我把它缩成一个可以本地执行的 SQLite 实验。只模拟一条任务，时钟用传入的整数，外部文件的核验假定已完成。用两次领取和一次故意的异常，看正式回执能不能维持一致。代码使用 Python 3.12 和支持 <code>RETURNING</code> 的 SQLite。这里用内存库方便重跑，真正换机时数据库必须独立持久保存。</p>
+<pre tabindex="0" aria-label="Python"><code class="language-python"><span class="kn">import</span> <span class="nn">sqlite3</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;:memory:&quot;</span><span class="p">,</span> <span class="n">isolation_level</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">db</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">CREATE TABLE task (id INTEGER PRIMARY KEY, epoch INTEGER NOT NULL,</span>
+<span class="s2">                   expires INTEGER NOT NULL, done INTEGER NOT NULL);</span>
+<span class="s2">CREATE TABLE receipt (id INTEGER PRIMARY KEY, obj TEXT, value TEXT);</span>
+<span class="s2">INSERT INTO task VALUES (81,0,0,0);</span>
+<span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
+<span class="c1"># 单进程模拟。now 是演示用的统一时钟。每次领取得到更大的代号。</span>
+<span class="k">def</span> <span class="nf">claim</span><span class="p">(</span><span class="n">now</span><span class="p">):</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        UPDATE task SET epoch=epoch+1, expires=?+10</span>
+<span class="s2">        WHERE id=81 AND done=0 AND expires&lt;=? RETURNING epoch</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">,(</span><span class="n">now</span><span class="p">,</span><span class="n">now</span><span class="p">))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">row</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="k">def</span> <span class="nf">finish</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span><span class="n">now</span><span class="p">,</span><span class="n">obj</span><span class="p">,</span><span class="n">value</span><span class="p">,</span><span class="n">fail</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;BEGIN IMMEDIATE&quot;</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">old</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT obj,value FROM receipt WHERE id=81&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">old</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;沿用&quot;</span> <span class="k">if</span> <span class="n">old</span><span class="o">==</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span><span class="n">value</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;冲突&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">cur</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;UPDATE task SET done=1</span>
+<span class="s2">                WHERE id=81 AND done=0 AND epoch=? AND expires&gt;?&quot;&quot;&quot;</span><span class="p">,(</span><span class="n">epoch</span><span class="p">,</span><span class="n">now</span><span class="p">))</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;领取失效&quot;</span>
+            <span class="k">if</span> <span class="n">cur</span><span class="o">.</span><span class="n">rowcount</span><span class="o">==</span><span class="mi">1</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">fail</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;模拟写入中断&quot;</span><span class="p">)</span>
+                <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT INTO receipt VALUES (81,?,?)&quot;</span><span class="p">,(</span><span class="n">obj</span><span class="p">,</span><span class="n">value</span><span class="p">))</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="s2">&quot;验收&quot;</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">result</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">db</span><span class="o">.</span><span class="n">rollback</span><span class="p">()</span>
+        <span class="k">raise</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">claim</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">claim</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">claim</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,</span><span class="n">finish</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="mi">11</span><span class="p">,</span><span class="s2">&quot;a&quot;</span><span class="p">,</span><span class="s2">&quot;first&quot;</span><span class="p">))</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">finish</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="mi">12</span><span class="p">,</span><span class="s2">&quot;b&quot;</span><span class="p">,</span><span class="s2">&quot;second&quot;</span><span class="p">,</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">RuntimeError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;回滚后&quot;</span><span class="p">,</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT done FROM task&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">finish</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="mi">13</span><span class="p">,</span><span class="s2">&quot;b&quot;</span><span class="p">,</span><span class="s2">&quot;second&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">finish</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="mi">14</span><span class="p">,</span><span class="s2">&quot;b&quot;</span><span class="p">,</span><span class="s2">&quot;second&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">finish</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="mi">15</span><span class="p">,</span><span class="s2">&quot;a&quot;</span><span class="p">,</span><span class="s2">&quot;first&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM receipt&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;再次领取&quot;</span><span class="p">,</span><span class="n">claim</span><span class="p">(</span><span class="mi">30</span><span class="p">))</span>
+<span class="n">db</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre>
+<p>第一行打印领取号 1 和 2，随后拒绝旧领取。第二次执行故意在状态已经改成完成、回执尚未写入的位置抛出异常。回滚后 <code>done</code> 又是 0。乙继续提交，程序依次打印“验收”“沿用”“冲突”。最后只有一份回执，等到第 30 分钟也不能重新领取。</p>
+<p>在已经完成的分支里，我先查的是正式回执。同一份已确认的结果因丢了回复再次来问，允许把原结果还给它，并没有重新给它一次写入机会。这里为了看清区别，把不同的对象位置也视为冲突。如果允许多个位置保存同一份结果，还要规定怎样核对内容等价、保留哪个正式位置。这个练习只验证顺序交错时的状态变化，不能替代多台机器并发、数据库掉线和存储故障下的测试。</p>
+<h2>四、机器开得更快，整批就能更快吗</h2>
+<p>一个有 30 亿个参数的示例模型，若每个权重占 2 字节，仅权重就约 6 GB，换成每个 4 位的理想紧密存储才是 1.5 GB。这是十进制的理论下界。分组量化还要存尺度等信息，推理要给图像表示、中间张量、缓存和运行库留空间。不能拿权重大小当作整机显存需求。</p>
+<p>第一轮若只需要整图特征，就先批量算，保留需要回看局部的任务号。第二轮只取有疑点的原图。两阶段若共用同一台机器，原图可以下载一次，两个模型也可以按阶段轮换加载。若分开借机器，装载时间、重复传输和等第二台机器的时间都要重新记。</p>
+<p>假设每张图读取和解码平均需要 0.12 秒，GPU 一张等效 0.05 秒，写结果 0.03 秒。完全串行是每张 0.20 秒，吞吐每秒 5 张。若三个阶段能使用独立资源重叠执行，第一张仍然要走完 0.20 秒，以后稳定下来每 0.12 秒最多送出一张，约为每秒 8.33 张。现在把推理时间再减半，最长的一段仍然是 0.12 秒。</p>
+<p>写成一般形式，<span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span> 张图、三段固定处理时间 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">c</span></span></span></span></span>，各段各有一个工作者，队列充足且无争用，理想流水时间为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>+</mo><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">T=a+b+c+(N-1)\max(a,b,c).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>若下载和写回挤在同一条带宽上，各段就不再独立。若先等满一大批才推理，第一张还会多出等批的时间。实际选机器时，我会分两轮测。先在本地已有输入时测模型能吃多大的批次、峰值显存和稳定吞吐。再从空缓存开始跑完整流程，分别记录等待数据、真正计算、写回与失败重试。第一轮很快第二轮很慢，换卡以前还有其他地方值得查。</p>
+<h2>五、中断一次多付了什么</h2>
+<p>假设每张 50 MB，共 120 张，下载一遍是 6 GB。每次开机和装载共 6 分钟。初筛每张平均 0.15 分钟，复查耗时平摊到全体每张 0.05 分钟。算力每小时 12 个计费单位，传输每 GB 0.3 单位。存储每 GB 每 30 天 0.2 单位，保留 10 天。另把这批的数据库、请求和小结果开销合并假定为固定 1 单位。</p>
+<p>只用上面这组虚构单价，开机 6 分钟，计算 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>120</mn><mo>×</mo><mo stretchy="false">(</mo><mn>0.15</mn><mo>+</mo><mn>0.05</mn><mo stretchy="false">)</mo><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">120\times(0.15+0.05)=24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">120</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.05</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24</span></span></span></span></span> 分钟，总共 30 分钟。各项费用分别为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mn>30</mn><mfrac><mn>12</mn><mn>60</mn></mfrac><mo>+</mo><mn>6</mn><mo>×</mo><mn>0.3</mn><mo>+</mo><mn>6</mn><mo>×</mo><mn>0.2</mn><mfrac><mn>10</mn><mn>30</mn></mfrac><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn><mo>+</mo><mn>1.8</mn><mo>+</mo><mn>0.4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>9.2.</mn></mrow><annotation encoding="application/x-tex">C=30\frac{12}{60}+6\times0.3+
+6\times0.2\frac{10}{30}+1
+=6+1.8+0.4+1=9.2.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord">30</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">60</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">12</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord">0.2</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">30</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9.2.</span></span></span></span></span></div>
+<p>假设第一台开机就下载了全部照片，完成 80 张回执后立即中断。第二台重下 40 张，多传 2 GB，多开机 6 分钟，没有丢失已计时的计算。总额增加 2 × 0.3 + 6 × 12/60 = 1.8，得到 11。若丢了清单，从头再做，就要把前 80 张已经花过的计算时间也算进去。</p>
+<p>如果第二台连前 80 张也重做，比刚才只恢复 40 张又要多算 16 分钟、多传 4 GB。同一账法下再增加 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>×</mo><mn>12</mn><mi mathvariant="normal">/</mi><mn>60</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>0.3</mn><mo>=</mo><mn>4.4</mn></mrow><annotation encoding="application/x-tex">16\times12/60+4\times0.3=4.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4.4</span></span></span></span></span>，合计 15.4。多付的钱一部分来自算力，另一部分甚至在显卡开始工作以前就已经花掉了。</p>
+<p>算盘假定按实际分钟结算，下载时间已算入固定准备时间，暂存期和固定开销不变，断点恰好在两张之间。实测时另记排队、冷启动、下载等待、失败重试和空闲时间。对象请求次数、跨区域流向、磁盘保留和最低计费时长，也要按实际账单拆开。</p>
+<p>还有个更日常的问题。我要离开半小时，究竟该不该关机？设机器每分钟费用为 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span></span>，空闲时间为 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span></span>，重开需要 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi></mrow><annotation encoding="application/x-tex">s</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span></span> 分钟，另有重新拉取缓存等一次性费用 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span>。在输出都已妥善保存、不考虑排队并且其他开支相同的条件下，关机能省钱需要 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mi>t</mi><mo>&gt;</mo><mi>r</mi><mi>s</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">rt&gt;rs+c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span>，也就是 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>c</mi><mi mathvariant="normal">/</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">t&gt;s+c/r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span></span>。按每分钟 0.2、重开 6 分钟、重传 2 GB 花 0.6 算，分界是 9 分钟。若回来以后必须立即交付，排队等待又是另一项约束。</p>
+<h2>六、用一台空机器验收</h2>
+<p>用几张无敏感内容的自制图，分别在上传前、上传后、事务提交后切断执行。每次换空目录恢复，核对任务总数是否等于已完成、仍在处理中、待领取和明确失败之和。逐条打开完成回执指向的对象，核对输入与输出摘要。再让过期机器迟到一次，确认它不能覆盖已验收结果。</p>
+<p>临时机器只领本轮所需的读写权限，按 <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">临时凭据与最小权限的做法</a>限制可读输入和可写输出。构建确需访问私有依赖时，用 <a href="https://docs.docker.com/build/building/secrets/">Docker 的构建密钥挂载</a>把凭据仅交给需要它的构建步骤，并检查日志与产物。结束时撤掉任务权限，核查临时盘和获准暂存期限。</p>
+<p>我还会把任务清单按完成状态分组，同时检查有没有任务根本没被建出来。若最初应处理 120 张，任务表里只写进了 119 张，后面把这 119 张全部完成，表内对账照样能通过。最早那份独立的输入清单必须留下来。</p>
+<p>回到第 81 张。我会先查回执，再看有没有已经上传且能核验的结果。两者都没有才重新计算。能在空机器上回答这个问题，才算验证了续跑设计。</p>
       </div>
-      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
-        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
-        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
-        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
-        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
-        <a href="2026-12-19-6.html#lesson-6">06　标注</a>
-        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
-        <a href="2026-12-19-8.html#lesson-8" aria-current="page">08　算力</a></nav>
     </article>
     <p><a href="../blogs.html">← Back to Blogs</a></p>
   </main>

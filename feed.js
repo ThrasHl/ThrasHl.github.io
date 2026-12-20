@@ -155,7 +155,8 @@ async function loadFeed() {
         if (!body) throw new Error('Article body is missing.');
         const excerpt = document.createElement('p');
         excerpt.className = 'post-excerpt';
-        excerpt.textContent = [...body.querySelectorAll('p')].map(p => p.textContent.trim()).join(' ').replace(/\s+/g, ' ');
+        const summary = body.closest('.essay') && page.querySelector('meta[name="description"]')?.content;
+        excerpt.textContent = summary || [...body.querySelectorAll('p')].map(p => p.textContent.trim()).join(' ').replace(/\s+/g, ' ');
         const more = document.createElement('span');
         more.className = 'post-read-more';
         more.textContent = 'Read full post ↗';

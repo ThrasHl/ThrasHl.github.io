@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="动手修一份 JSON，再沿着照片、解释、来源和许可核对训练清单。">
-  <title>标注文件能打开，为什么还不能收进训练集？ | ThrasHl</title>
+  <meta name="description" content="检查完一批标注，结果里一条提示都没有，我原先会觉得这批图应该没什么问题。可随便打开一份标注，把“左侧”改成“右侧”再查一次，结果照样可以是零条提示。明明只改了一个字，就把一句正确的描述改错了。">
+  <title>一份图像标注从写进 JSON 到进入训练集，中间要核对什么 | ThrasHl</title>
   <meta name="theme-color" content="#03060d">
   <link rel="preload" href="../assets/about/Inter.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="../about.css">
@@ -13,8 +13,8 @@
   <script src="../curtain-transition.js"></script>
   <script src="../about.js" defer></script>
   <script src="../stats.js" defer></script>
-  <link rel="stylesheet" href="selection.css">
-  <script src="selection.js" defer></script>
+  <link rel="stylesheet" href="../assets/katex/katex.min.css">
+  <link rel="stylesheet" href="reading.css">
 </head>
 <body>
   <div class="cosmic-background" aria-hidden="true"><canvas id="about-stars"></canvas></div>
@@ -33,66 +33,180 @@
     </nav>
   </header>
   <main class="reading-page article-page">
-    <article class="post albums selection" id="lesson-6">
+    <article class="post essay">
       <header class="post-header">
-        <time datetime="2026-12-19">2026-12-19</time><span class="phase">陶艺社的选片课　06 / 08</span>
-        <h1>标注文件能打开，为什么还不能收进训练集？</h1>
+        <time datetime="2026-12-19">2026-12-19</time>
+        <h1>一份图像标注从写进 JSON 到进入训练集，中间要核对什么</h1>
         <div class="topics" aria-label="文章标签"><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E6%A0%87%E6%B3%A8">#数据标注</a><a href="../blogs.html?category=%E6%95%B0%E6%8D%AE%E5%BA%93">#数据库</a><a href="../blogs.html?category=%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90">#自动生成</a></div>
       </header>
-      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
-        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
-        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
-        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
-        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
-        <a href="2026-12-19-6.html#lesson-6" aria-current="page">06　标注</a>
-        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
-        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
       <div class="post-body" data-post-body>
-        <p>我拿到一份照片说明，写着“釉面很有张力”。文件能打开，壶的名字也对。我想照着这句话再拍一张，却不知道该移动灯、挪动杯子，还是把镜头贴得更近。往下找依据，程序说有三处错误。最后只挪了一行，三条提示一起消失了。那句话仍然没法教我怎么拍。</p>
-        <p>这次我给陶艺社自拟一套很小的标注格式。读者可以亲手挪那一行，再决定这张图能不能用来训练。下文所有键名、路径和统计都是为这份练习设计的。</p>
-        <nav class="contents" aria-label="本篇目录"><a href="#s6-move"><span>01</span>一处错位，为什么出现三条提示？</a><a href="#s6-contract"><span>02</span>先给检查程序出四道已知答案的题</a><a href="#s6-evidence"><span>03</span>一条解释最多能走多远？</a><a href="#s6-cross"><span>04</span>原图过关和说明过关，各管哪一列？</a><a href="#s6-identity"><span>05</span>同一张图投稿两次，能沿用哪一份说明？</a></nav>
-        <h2 id="s6-move">一处错位，为什么出现三条提示？</h2>
-        <p>先把约定写清楚。最外层只有 pot 和 reading。pot 存 name 和 strip，分别写器物名称与可见亮带。reading 存 note 和 basis，前者是解释，后者在这道题里只允许填 /pot/strip，表示回到器物的亮带描述找依据。所有字段必填，叶子必须是非空字符串，不接受多出来的键。</p>
-        <figure class="try lab" data-lab="6" id="lab-6"><figcaption>边改位置，边看这份 JSON 还剩几条提示</figcaption><pre><code>{
-  &quot;pot&quot;: {
-    &quot;name&quot;: &quot;茶壶&quot;
-  },
-  &quot;reading&quot;: {
-    &quot;strip&quot;: &quot;壶腹有窄白带&quot;,
-    &quot;note&quot;: &quot;釉面很有张力&quot;,
-    &quot;basis&quot;: &quot;/pot/strip&quot;
-  }
-}</code></pre><label><input type="checkbox">把 strip 移回 pot</label><label><input type="checkbox">已回看原图，确认亮带和文字解释有依据</label><label><input type="checkbox">本轮原图放行，来源和训练用途已核准</label><output aria-live="polite">初稿有三条结构提示。</output></figure>
-        <p>初稿里的 strip 在 reading 下。校验器检查 pot 时找不到必填项，检查 reading 又看到一个不该放在那里的键。最后顺着 basis 指向的 /pot/strip 往下走，查不到值。三条提示有一个共同的根因。若在 pot 下复制一份，不删掉原来的键，仍会留下一条多余字段提示，以后两份还会改得不一样。</p>
-        <p>再分清三个容易写混的状态。没有 strip 这个键，表达的是漏填。写成 null 表示提供了一个空值，写成 "" 则提供了一条长度为零的字符串。<a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema 的对象说明</a> 区分属性是否必需、出现后允许什么类型，以及能否出现额外属性。要求非空还需检查长度。全是空格的字符串长度也大于零，本练习先去掉首尾空白再检查。</p>
-        <p>如果确实看不到亮带，逼人填一句只会诱发编造。这套小格式只适合带亮带的练习图。扩展到其他照片时，应给“未观察到”和“画面不够清楚”留独立选项，约定各自还需填写什么，再改校验器。</p>
-        <h2 id="s6-contract">先给检查程序出四道已知答案的题</h2>
-        <p>我会保留一份符合约定的样例，再分别只改一处。第一份移走 strip，第二份把它改成 null，第三份把 basis 指向 /reading/note。先手写预期，再跑校验。最后一份路径确实能找到文字，却让解释引用自己，所以只查“能不能走到”会漏掉它。</p>
-        <table><thead><tr><th>输入</th><th>检查程序应能指出什么</th></tr></thead><tbody><tr><td>完整样例</td><td>结构通过，语义尚未核对</td></tr><tr><td>移动一个字段</td><td>必填缺失、多余键、引用断开</td></tr><tr><td>只把原值改成 null</td><td>类型不符，引用没有可用的文字</td></tr><tr><td>解释指回自己</td><td>目标存在，证据层级不允许</td></tr></tbody></table>
-        <p>照片的筛选规则决定哪张图可用，标注协议决定如何描述图，校验程序负责执行协议。三者各有版本。若协议已经允许一个路径，校验器还沿用旧的允许列表，整批正确文件都会重复报同一种错。我会保留原件，用上述四道题确认修订，再对同一批原件重跑，比较每条提示的增减。直接按报错数估算返工量太早了。</p>
-        <h2 id="s6-evidence">一条解释最多能走多远？</h2>
-        <figure class="route-map"><figcaption>从壶腹的一道光走到一句判断</figcaption><div>事实　壶腹有一条白带，右边紧邻深色区域</div><i aria-hidden="true">↓</i><div>属性　亮带窄，横向亮度变化陡</div><i aria-hidden="true">↓</i><div>组织　亮带沿弧面延伸，背景没有同样明亮的区域</div><i aria-hidden="true">↓</i><div>解释　视线容易沿亮带移到壶肩，我感到壶身绷紧</div></figure>
-        <p>第一层可在原图框出来。第二层要说明“窄”相对谁，试着用亮带宽度除以同一高度壶身宽度。第三层开始涉及多处位置，至少需要壶腹和背景两份事实。第四层写清楚是谁的感受，允许别人先看到壶把。上面的微型 JSON 只提供一条局部证据，支撑不了关于整个背景的判断。</p>
-        <p><a href="https://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Johnson_Image_Retrieval_Using_2015_CVPR_paper.pdf">Image Retrieval Using Scene Graphs</a> 用对象、属性和对象间关系描述要找的场面，再把这张关系图与图片中的区域对应起来。“杯子在托盘里”和“杯子挡住托盘”都含同样两个名词，关系一换，图就不同。这给标注的启发是把关系两端都留下，让人能分别找到杯子和托盘。论文解决的是检索，观者的感受还得另外记录。</p>
-        <p>我现在会把“釉面很有张力”拆成两句话。第一句写窄亮带在哪里转弯，第二句写它为什么让我觉得表面绷紧。如果原图里只有大块柔和反光，就该回去改第一句。再接一句“因为很高级”只是在拿一个评价解释另一个感受。</p>
-        <h2 id="s6-cross">原图过关和说明过关，各管哪一列？</h2>
-        <p>取 24 张虚构投稿，每张只取本轮一份标注。将原图的当前结论放在行上，把标注结构检查放在列上。先核对行列总数都能回到 24，再去看交叉处。</p>
-        <table><thead><tr><th>原图状态</th><th>结构无提示</th><th>标注需回看</th><th>合计</th></tr></thead><tbody><tr><td>放行</td><td>13</td><td>4</td><td>17</td></tr><tr><td>待复核</td><td>2</td><td>1</td><td>3</td></tr><tr><td>退回</td><td>3</td><td>1</td><td>4</td></tr><tr><td>合计</td><td>18</td><td>6</td><td>24</td></tr></tbody></table>
-        <p>只拿结构无提示的 18 份，会多拿 3 张已退回和 2 张仍待复核的图。只拿放行的 17 张，里面有 4 份说明还要修。两关都过的只有 13 份。再假设其中 2 份仅允许办展，另有 1 份把白色反光写成了釉料颜色，三份互不重叠，其他条件全部确认，才剩下 10 份能进这次训练清单。</p>
-        <h2 id="s6-identity">同一张图投稿两次，能沿用哪一份说明？</h2>
-        <p><a href="2026-12-18-10.html">给六份投稿建库</a>时用连接把几张表查到一起。现在让同一文件分别进入春展和秋展，两条投稿记录都指向同一份字节内容。只按内容去连一份标注，查询就会返回两行。若春展只允许展示、秋展另有用途约定，贸然挑一行会连授权一起换掉。</p>
-        <p>我会先找原始投稿记录和对应文件，再核内容、裁切版本、标注修订、本轮筛选和用途许可。归档按保留许可保存原件和修订过程。训练清单则固定到本次获准使用的具体版本，每一行都能回到相应的证明。原图留档、文件读得通、可用于这一次训练，各有独立记录。</p>
-        <details><summary>审核表里最值得放在一起的三个数是什么？</summary><p>提示条数、涉及的不同标注份数、涉及的不同原图数。两份说明都指向同一张原图，每份都错在上面的同一处，得到 6 条提示、2 份标注、1 张原图。分配修订任务看第二个数，安排回看原图看第三个数。</p></details>
-        <p class="next-lesson"><a href="2026-12-19-7.html#lesson-7">下一篇　文件只有几百 KB，这张照片还值得留吗？ →</a></p>
+<p>检查完一批标注，结果里一条提示都没有，我原先会觉得这批图应该没什么问题。可随便打开一份标注，把“左侧”改成“右侧”再查一次，结果照样可以是零条提示。</p>
+<p>明明只改了一个字，就把一句正确的描述改错了。再看检查程序，它从头到尾连图片都没打开过，怎么知道亮带究竟在左边还是右边？</p>
+<p>还有一种情况刚好相反。要写的那句话明明就在文件里，程序却一边报缺失，一边报多余，另外还说有一处引用断了。三条提示就得改三个地方吗？真要安排人返工，该按哪个数字估工作量？</p>
+<h2>一、一句话存在，和它出现在约定的位置</h2>
+<p>我给一张白瓷壶的照片设计一个很小的标注练习。器物上有一道反光，我想把看得见的东西和自己对它的解释分开。以后若有人不赞同我的解释，至少能顺着这条记录找到我们争论的起点。</p>
+<pre tabindex="0" aria-label="JSON"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;pot&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;白瓷壶&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;strip&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;壶腹左侧有一道白色亮带&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;reading&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;note&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;我的目光先停在壶腹&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;basis&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/pot/strip&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>大括号围住一个对象，里面每一个键对应一个值。值可以是一段文字，也可以还是一个对象。上面有两个同级的对象，沿着 <code>pot</code> 进去才能找到 <code>strip</code>。本例把 <code>/pot/strip</code> 当作一条明确约定的路径，从外层依次读这两个键。里面的中文句子恰好相同，不代表整份标注表达了同样的关系。</p>
+<p>先把约定写清楚。最外层只有 pot 和 reading。pot 存 name 和 strip，分别写器物名称与可见亮带。reading 存 note 和 basis，前者是解释，后者在这道题里只允许填 /pot/strip，表示回到器物的亮带描述找依据。所有字段必填，叶子必须是非空字符串，不接受多出来的键。</p>
+<p>现在只把 <code>strip</code> 所在的那一行挪到 <code>reading</code> 里面，调整对应的逗号，文件仍然能被 JSON 解析器打开。</p>
+<p>初稿里的 strip 在 reading 下。校验器检查 pot 时找不到必填项，检查 reading 又看到一个不该放在那里的键。最后顺着 basis 指向的 /pot/strip 往下走，查不到值。三条提示有一个共同的根因。若在 pot 下复制一份，不删掉原来的键，仍会留下一条多余字段提示，以后两份还会改得不一样。</p>
+<p>再分清三个容易写混的状态。没有 strip 这个键，表达的是漏填。写成 null 表示提供了一个空值，写成 &quot;&quot; 则提供了一条长度为零的字符串。<a href="https://json-schema.org/understanding-json-schema/reference/object">JSON Schema 的对象说明</a> 区分属性是否必需、出现后允许什么类型，以及能否出现额外属性。要求非空还需检查长度。全是空格的字符串长度也大于零，本练习先去掉首尾空白再检查。</p>
+<p>如果确实看不到亮带，逼人填一句只会诱发编造。这套小格式只适合带亮带的练习图。扩展到其他照片时，应给“未观察到”和“画面不够清楚”留独立选项，约定各自还需填写什么，再改校验器。</p>
+<p>空值约定还有一层实际后果。假如后来用程序统计“多少张图没有亮带”，把没有检查过、检查过但没看到和不适用都填成同一个空值，统计时就无法再分开。给空字段加一句“无明显问题”，表面上填满了，原本可以追查的缺失反而消失了。</p>
+<h2>二、先检查负责检查的程序</h2>
+<p>我会先留一份符合约定的样例，另外复制三份，每份只改一个地方。第一份把 <code>strip</code> 挪到 <code>reading</code> 里，第二份把它的值改成 <code>null</code>，第三份让 <code>basis</code> 指向 <code>/reading/note</code>。在跑程序之前，先写下每份应该查出什么。譬如第三份，沿着路径确实能找到文字，可那段解释引用的恰好是它自己。只检查路径通不通，就会把它放过去。</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>检查程序应能指出什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完整样例</td>
+<td>结构通过，语义尚未核对</td>
+</tr>
+<tr>
+<td>移动一个字段</td>
+<td>必填缺失、多余键、引用断开</td>
+</tr>
+<tr>
+<td>只把原值改成 null</td>
+<td>类型不符，引用没有可用的文字</td>
+</tr>
+<tr>
+<td>解释指回自己</td>
+<td>目标存在，证据层级不允许</td>
+</tr>
+</tbody>
+</table></div>
+<p>照片的筛选规则决定哪张图可用，标注协议决定如何描述图，校验程序负责执行协议。三者各有版本。若协议已经允许一个路径，校验器还沿用旧的允许列表，整批正确文件都会重复报同一种错。我会保留原件，用上述四道题确认修订，再对同一批原件重跑，比较每条提示的增减。直接按报错数估算返工量太早了。</p>
+<p>我给这四道题再加一份故意写错左右方向的记录。下面的 Python 只用标准库，按上面的练习约定逐项判断。这里刻意只接受一个依据路径。换了标注协议，需要连允许的引用和测试一起改。</p>
+<pre tabindex="0" aria-label="Python"><code class="language-python"><span class="kn">from</span> <span class="nn">copy</span> <span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="kn">import</span> <span class="nn">json</span>
+<span class="k">def</span> <span class="nf">unique_pairs</span><span class="p">(</span><span class="n">pairs</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">d</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;重复键 </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">d</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+    <span class="k">return</span> <span class="n">d</span>
+<span class="k">def</span> <span class="nf">check</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">def</span> <span class="nf">shape</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">path</span><span class="p">,</span><span class="n">keys</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="nb">dict</span><span class="p">):</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="o">+</span><span class="s2">&quot; 需要对象&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">keys</span><span class="o">-</span><span class="n">x</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="o">+</span><span class="s2">&quot;/&quot;</span><span class="o">+</span><span class="n">name</span><span class="o">+</span><span class="s2">&quot; 缺失&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="o">-</span><span class="n">keys</span><span class="p">):</span>
+            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="o">+</span><span class="s2">&quot;/&quot;</span><span class="o">+</span><span class="n">name</span><span class="o">+</span><span class="s2">&quot; 多余&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">x</span>
+    <span class="k">def</span> <span class="nf">nonempty</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span><span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="n">doc</span> <span class="o">=</span> <span class="n">shape</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span><span class="s2">&quot;&quot;</span><span class="p">,{</span><span class="s2">&quot;pot&quot;</span><span class="p">,</span><span class="s2">&quot;reading&quot;</span><span class="p">})</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">shape</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;pot&quot;</span><span class="p">),</span><span class="s2">&quot;/pot&quot;</span><span class="p">,{</span><span class="s2">&quot;name&quot;</span><span class="p">,</span><span class="s2">&quot;strip&quot;</span><span class="p">})</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">shape</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;reading&quot;</span><span class="p">),</span><span class="s2">&quot;/reading&quot;</span><span class="p">,{</span><span class="s2">&quot;note&quot;</span><span class="p">,</span><span class="s2">&quot;basis&quot;</span><span class="p">})</span>
+    <span class="k">for</span> <span class="n">path</span><span class="p">,</span><span class="n">x</span><span class="p">,</span><span class="n">keys</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">&quot;/pot&quot;</span><span class="p">,</span><span class="n">a</span><span class="p">,(</span><span class="s2">&quot;name&quot;</span><span class="p">,</span><span class="s2">&quot;strip&quot;</span><span class="p">)),(</span><span class="s2">&quot;/reading&quot;</span><span class="p">,</span><span class="n">b</span><span class="p">,(</span><span class="s2">&quot;note&quot;</span><span class="p">,</span><span class="s2">&quot;basis&quot;</span><span class="p">))):</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">x</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">nonempty</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">]):</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">path</span><span class="o">+</span><span class="s2">&quot;/&quot;</span><span class="o">+</span><span class="n">k</span><span class="o">+</span><span class="s2">&quot; 需要非空文字&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;basis&quot;</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">&quot;/pot/strip&quot;</span><span class="p">:</span>
+        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;依据路径不在允许范围&quot;</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="ow">not</span> <span class="n">nonempty</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;strip&quot;</span><span class="p">)):</span>
+        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;引用缺少有效证据&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">errors</span>
+
+<span class="n">base</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="s1">&#39;&#39;&#39;{&quot;pot&quot;:{&quot;name&quot;:&quot;白瓷壶&quot;,&quot;strip&quot;:&quot;壶腹左侧有一道白色亮带&quot;},</span>
+<span class="s1">&quot;reading&quot;:{&quot;note&quot;:&quot;我的目光先停在壶腹&quot;,&quot;basis&quot;:&quot;/pot/strip&quot;}}&#39;&#39;&#39;</span><span class="p">,</span>
+                  <span class="n">object_pairs_hook</span><span class="o">=</span><span class="n">unique_pairs</span><span class="p">)</span>
+<span class="n">moved</span><span class="p">,</span><span class="n">empty</span><span class="p">,</span><span class="n">loop</span><span class="p">,</span><span class="n">wrong</span> <span class="o">=</span> <span class="p">[</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">base</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="n">moved</span><span class="p">[</span><span class="s2">&quot;reading&quot;</span><span class="p">][</span><span class="s2">&quot;strip&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">moved</span><span class="p">[</span><span class="s2">&quot;pot&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">&quot;strip&quot;</span><span class="p">)</span>
+<span class="n">empty</span><span class="p">[</span><span class="s2">&quot;pot&quot;</span><span class="p">][</span><span class="s2">&quot;strip&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">loop</span><span class="p">[</span><span class="s2">&quot;reading&quot;</span><span class="p">][</span><span class="s2">&quot;basis&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;/reading/note&quot;</span>
+<span class="n">wrong</span><span class="p">[</span><span class="s2">&quot;pot&quot;</span><span class="p">][</span><span class="s2">&quot;strip&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;壶腹右侧有一道白色亮带&quot;</span>
+<span class="k">for</span> <span class="n">obj</span><span class="p">,</span><span class="n">n</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="n">base</span><span class="p">,</span><span class="n">moved</span><span class="p">,</span><span class="n">empty</span><span class="p">,</span><span class="n">loop</span><span class="p">,</span><span class="n">wrong</span><span class="p">),(</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">)):</span>
+    <span class="n">errs</span> <span class="o">=</span> <span class="n">check</span><span class="p">(</span><span class="n">obj</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">errs</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">errs</span><span class="p">)</span><span class="o">==</span><span class="n">n</span>
+</code></pre>
+<p>前四组提示条数依次为 0、3、2、1。最后一组又回到 0。这个结果正是我希望保留的测试之一。将来只要程序依然没有读图，我就不该把“方向写错”列进它能排除的问题里。</p>
+<p>开头还有一个看起来和亮带无关的函数 <code>unique_pairs</code>。如果同一对象里写了两次 <code>strip</code>，转换成普通字典以后，较早的值可能已经被后来的值覆盖。等到检查器拿到字典，已经只剩一个键。要查这种重复，需要在解析器还拿着原始键值对的时候处理。每个检查都得放在所需信息还没丢失的地方。</p>
+<h3>没有提示的分母</h3>
+<p>假如收到一万份标注，其中 50 份根本没读到，30 份解析失败，剩下的 9,920 份结构检查全部通过。若提示表只写字段错误，它确实有零行。现在令 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span></span> 表示读到文件，<span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span></span></span></span></span> 表示解析通过，<span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span></span> 表示结构符合约定，</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo>∩</mo><mi>J</mi><mo>∩</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>J</mi><mo>∣</mo><mi>R</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>R</mi><mo separator="true">,</mo><mi>J</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>9950</mn><mn>10000</mn></mfrac><mfrac><mn>9920</mn><mn>9950</mn></mfrac><mfrac><mn>9920</mn><mn>9920</mn></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">P(R\cap J\cap S)=P(R)P(J\mid R)P(S\mid R,J)
+=\frac{9950}{10000}\frac{9920}{9950}\frac{9920}{9920}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10000</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9950</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9950</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9920</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9920</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9920</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>最后一项是 100%，从收件开始却只有 99.2% 走完这三步。至于内容和图像是否对应，在式子里压根没有出现。若只保存提示表，检查过而且通过、尚未检查以及程序没跑起来都可以留下同一个空白。我更愿意先列预期清单，再为每一次检查记录开始、结束、版本和结果。</p>
+<h2>三、解释和证据要隔几步</h2>
+<p>把刚才的一句感受展开。我能在图上标出壶腹左侧有一道白色亮带。再沿着其中一行量，亮带宽 12 个像素，同一高度的壶身宽 240 个像素，于是这道亮带约占 5%。接着我说，周围大面积暗背景使这道亮带很显眼。最后才是“我的目光先停在壶腹”。</p>
+<p>第一层可在原图框出来。第二层要说明“窄”相对谁，试着用亮带宽度除以同一高度壶身宽度。第三层开始涉及多处位置，至少需要壶腹和背景两份事实。第四层写清楚是谁的感受，允许别人先看到壶把。上面的微型 JSON 只提供一条局部证据，支撑不了关于整个背景的判断。</p>
+<p><a href="https://openaccess.thecvf.com/content_cvpr_2015/papers/Johnson_Image_Retrieval_Using_2015_CVPR_paper.pdf">Image Retrieval Using Scene Graphs</a> 用对象、属性和对象间关系描述要找的场面，再把这张关系图与图片中的区域对应起来。“杯子在托盘里”和“杯子挡住托盘”都含同样两个名词，关系一换，图就不同。这给标注的启发是把关系两端都留下，让人能分别找到杯子和托盘。论文解决的是检索，观者的感受还得另外记录。</p>
+<p>我现在会把“釉面很有张力”拆成两句话。第一句写窄亮带在哪里转弯，第二句写它为什么让我觉得表面绷紧。如果原图里只有大块柔和反光，就该回去改第一句。再接一句“因为很高级”只是在拿一个评价解释另一个感受。</p>
+<p>如果想把这几层写进更大的协议，我会让每条观察都能指到画面区域，每个数量说明测量单位和分母，每条解释列出自己依赖的观察。这样可以检查引用是否存在、解释是否绕一圈又回到自己，也能找到一处观察更正以后受影响的解释。</p>
+<p>例如我把“壶腹左侧”改成“右侧”，亮带占宽的数值不一定变，但“与左侧背景形成对比”的那条解释就得重看。能追到受影响的条目，意味着我可以只重审相关部分。至于原图上那道白色究竟是反光、白色釉料，还是后期画上去的线，仍要独立查证。把引用写得再完整，也不会自动增加画面证据。</p>
+<h2>四、知道两边各通过多少，能算出一起通过多少吗</h2>
+<p>取 24 张虚构投稿，每张只取本轮一份标注。将原图的当前结论放在行上，把标注结构检查放在列上。先核对行列总数都能回到 24，再去看交叉处。</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>原图状态</th>
+<th>结构无提示</th>
+<th>标注需回看</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>放行</td>
+<td>13</td>
+<td>4</td>
+<td>17</td>
+</tr>
+<tr>
+<td>待复核</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>退回</td>
+<td>3</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>18</td>
+<td>6</td>
+<td>24</td>
+</tr>
+</tbody>
+</table></div>
+<p>只拿结构无提示的 18 份，会多拿 3 张已退回和 2 张仍待复核的图。只拿放行的 17 张，里面有 4 份说明还要修。两关都过的只有 13 份。再假设其中 2 份仅允许办展，另有 1 份把白色反光写成了釉料颜色，三份互不重叠，其他条件全部确认，才剩下 10 份能进这次训练清单。</p>
+<p>倘若只知道有 17 张原图可以放行、18 份标注的结构检查没报错，却没有这张交叉表，能把两关都过的数量算到多准？这时只能把范围缩到 11 到 17 之间。设两集合为 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo separator="true">,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A,B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></span>，则</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∩</mo><mi>B</mi><mi mathvariant="normal">∣</mi><mo>=</mo><mi mathvariant="normal">∣</mi><mi>A</mi><mi mathvariant="normal">∣</mi><mo>+</mo><mi mathvariant="normal">∣</mi><mi>B</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mi mathvariant="normal">∣</mi><mi>A</mi><mo>∪</mo><mi>B</mi><mi mathvariant="normal">∣</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">|A\cap B|=|A|+|B|-|A\cup B|.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∩</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">A</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">∣.</span></span></span></span></span></div>
+<p>并集最多为 24，因此交集至少为 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>17</mn><mo>+</mo><mn>18</mn><mo>−</mo><mn>24</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">17+18-24=11</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">17</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">24</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">11</span></span></span></span></span>。另一头，较小的集合全落在较大的集合里，最多也就 17。若把两种通过率直接相乘再乘以 24，算出 12.75，那是在假设两种判断独立。很难看清的原图也常常更难描述，这个假设得另外验证。</p>
+<p>我还会分开报受影响的文件数和提示数。一千份里只有一份把字段放错了三处，和有三份各漏了一个字段，都是三条提示。若要查协议里哪条最容易误解，按规则分类有用。若要给人排明天的复核任务，就要按文件和需要打开的原图去数。</p>
+<h2>五、只改了校验器，昨天的结论还能沿用吗</h2>
+<p>校验器改过以后，先别急着拿新收的标注来试。把同一批原件交给新旧两版程序各跑一遍，哪些提示消失了，哪些是新出现的，又有哪些一直都在，就能逐条对上。若许多文件里消失的提示都指向同一条路径，可以先翻翻协议，看看这次有没有改过那一项，再拿人工已经确认的正反例去核对。提示少了，可能是修好了误报，也可能是漏掉了一项检查。</p>
+<p>若同时换了程序和文件，可以跑一个二乘二的对照。令 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">E_{ij}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> 为第 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span></span> 版文件在第 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span></span> 版程序下产生的同类提示数，固定文件比较 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>12</mn></msub><mo>−</mo><msub><mi>E</mi><mn>11</mn></msub></mrow><annotation encoding="application/x-tex">E_{12}-E_{11}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">12</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>，固定程序比较 <span class="inline-math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>21</mn></msub><mo>−</mo><msub><mi>E</mi><mn>11</mn></msub></mrow><annotation encoding="application/x-tex">E_{21}-E_{11}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>。两种文件上程序差异是否一致，可以用</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>E</mi><mn>22</mn></msub><mo>−</mo><msub><mi>E</mi><mn>21</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mn>12</mn></msub><mo>−</mo><msub><mi>E</mi><mn>11</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(E_{22}-E_{21})-(E_{12}-E_{11})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">22</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">21</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">12</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span></div>
+<p>去查。前提是两版仍在检查可比较的同一件事。若新协议正式允许记录“没有亮带”，旧版一律要求文字，差异本身就是规则变化。应该说明哪批沿用旧版、哪批需要迁移，不能把它叫作照片质量提高了。</p>
+<p>最后还得核对一份说明究竟描述哪次提交。同一文件分别进入春展与秋展，两条投稿可以指向同一份字节内容。若只按内容去连接标注，原本一份说明就能查出两行。原图和后来裁切的版本也要分清。倘若裁切恰好删掉了那道亮带，原句逐字正确，放到新的图文对里却已经没有依据。</p>
+<p>我会先找原始投稿记录和对应文件，再核内容、裁切版本、标注修订、本轮筛选和用途许可。归档按保留许可保存原件和修订过程。训练清单则固定到本次获准使用的具体版本，每一行都能回到相应的证明。原图留档、文件读得通、可用于这一次训练，各有独立记录。</p>
+<p>我希望拿到一份“没有提示”的结果时，还能看见它实际检查了多少份、遵循哪一版约定、哪些内容需要人看。这样我才知道那两个故意写反的字，应该在哪一步被发现。</p>
       </div>
-      <nav class="series" aria-label="陶艺社的选片课"><a href="2026-12-19-1.html#lesson-1">01　感受</a>
-        <a href="2026-12-19-2.html#lesson-2">02　排序</a>
-        <a href="2026-12-19-3.html#lesson-3">03　分组</a>
-        <a href="2026-12-19-4.html#lesson-4">04　看图</a>
-        <a href="2026-12-19-5.html#lesson-5">05　验收</a>
-        <a href="2026-12-19-6.html#lesson-6" aria-current="page">06　标注</a>
-        <a href="2026-12-19-7.html#lesson-7">07　画质</a>
-        <a href="2026-12-19-8.html#lesson-8">08　算力</a></nav>
     </article>
     <p><a href="../blogs.html">← Back to Blogs</a></p>
   </main>

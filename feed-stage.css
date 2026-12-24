@@ -26,7 +26,6 @@ html { scroll-padding-top: calc(var(--stage-top) + 90px); }
 .category-options button[aria-pressed='true'] { background: #bca98728; border-color: #e5c58a; color: #fae0a1; }
 .category-options button:focus-visible, #feed-sort:focus-visible { outline: 2px solid #fae0a1; outline-offset: 3px; }
 .category-group { display: inline-flex; align-items: center; gap: 4px; }
-.category-group [aria-pressed="false"] + .category-help { visibility: hidden; }
 .category-help:not([hidden]) { display: grid; align-self: stretch; }
 .category-options .category-help button {
   display: grid; place-items: center; width: 28px; min-height: 32px; padding: 0;

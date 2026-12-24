@@ -1,4 +1,33 @@
 /* Posts are authored locally; paths in each index are relative to its feed page. */
+function attachCategoryHelp(options, filter, help) {
+  const group = document.createElement('span');
+  group.className = 'category-group';
+  filter.replaceWith(group);
+  group.append(filter, help);
+  help.hidden = false;
+
+  const trigger = help.querySelector('button');
+  const note = help.querySelector('[role="tooltip"]');
+  function show() {
+    note.hidden = false;
+    // Keep the note inside the filter panel, including after the tags wrap.
+    const left = help.offsetLeft + (help.offsetWidth - note.offsetWidth) / 2;
+    note.style.left = Math.max(0, Math.min(left, options.clientWidth - note.offsetWidth)) + 'px';
+    const above = help.getBoundingClientRect().top > window.innerHeight / 2;
+    note.style.top = help.offsetTop + (above ? -note.offsetHeight : help.offsetHeight) + 'px';
+  }
+  function hide() { note.hidden = true; }
+  help.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') show(); });
+  help.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') hide(); });
+  trigger.addEventListener('focus', () => { if (trigger.matches(':focus-visible')) show(); });
+  trigger.addEventListener('click', show);
+  trigger.addEventListener('blur', hide);
+  document.addEventListener('pointerdown', event => { if (!help.contains(event.target)) hide(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+  window.addEventListener('resize', hide);
+  window.addEventListener('popstate', hide);
+}
+
 async function loadFeed() {
   const feed = document.getElementById('post-feed');
   const status = document.getElementById('feed-status');
@@ -137,6 +166,10 @@ async function loadFeed() {
     for (const category of categories) {
       const count = posts.filter(post => post.categories.includes(category.id)).length;
       if (count > 0) addFilter(category.id, category.name, count);
+    }
+    const help = filters.querySelector('[data-category-help]');
+    if (help && buttons.has(help.dataset.categoryHelp)) {
+      attachCategoryHelp(options, buttons.get(help.dataset.categoryHelp), help);
     }
     filters.hidden = false;
     sort.addEventListener('change', () => setParam('sort', sort.value === 'date-desc' ? null : sort.value));

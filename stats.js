@@ -4,7 +4,6 @@
   const api = 'https://countapi.mileshilliard.com/api/v1/';
   const visitorsKey = 'thrashl_github_io_site_visitors';
   const viewsKey = 'thrashl_github_io_site_views';
-  const resumeKey = 'thrashl_github_io_resume_views';
   const totals = document.querySelector('.site-stats');
   const article = document.querySelector('.article-page .post-header time');
   const numbers = new Intl.NumberFormat('en-US');
@@ -54,36 +53,17 @@
     return totals ? count(visitorsKey, false) : null;
   }
 
-  function viewLabel(element, className = 'post-views') {
+  function viewLabel(element) {
     const label = document.createElement('span');
-    label.className = className;
+    label.className = 'post-views';
     label.lang = 'en';
     label.hidden = true;
     element.after(label);
     return label;
   }
 
-  const resumeViews = Array.from(document.querySelectorAll('a[data-resume]'), link => {
-    link.addEventListener('click', event => {
-      if (!event.defaultPrevented && event.button === 0) updateResume(true);
-    });
-    link.addEventListener('auxclick', event => {
-      if (!event.defaultPrevented && event.button === 1) updateResume(true);
-    });
-    return viewLabel(link, 'resume-views');
-  });
-  let lastResumeCount = 0;
-  async function updateResume(increment) {
-    const value = await count(resumeKey, increment);
-    // A slow initial read can arrive after the user opens the PDF.
-    if (value === null || value < lastResumeCount) return;
-    lastResumeCount = value;
-    for (const label of resumeViews) display(label, value, 'view');
-  }
-
   const articleViews = article && viewLabel(article);
   function updatePage(increment) {
-    if (resumeViews.length) updateResume(false);
     if (increment || totals) {
       count(viewsKey, increment).then(value => display(document.getElementById('site-views'), value, 'View'));
     }

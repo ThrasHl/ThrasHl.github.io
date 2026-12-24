@@ -81,10 +81,6 @@ h1, h3 { color: var(--heading); }
 .project-meta { display: inline-block; padding: 3px 11px; border-radius: 999px; background: #5ab7b412; color: #8bd2ca; font-size: 11px; font-weight: 550; }
 .resume-link { display: inline-flex; align-items: center; gap: 30px; border: 1px solid #98afc933; border-radius: 6px; padding: 12px 18px; font-weight: 550; font-size: 13px; background: #a2b6cc06; }
 .resume-link:hover { border-color: #8adbd170; background: #8adbd10b; }
-.cv-section p { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.resume-views { color: #9ba8ba; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.social-links .resume-views { margin-left: -10px; }
-.resume-views::before, .post-views::before { content: ''; display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-right: 5px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M1.5 12Q12 -4 22.5 12Q12 28 1.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.2'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 .education-date { white-space: nowrap; }
 
@@ -109,7 +105,6 @@ h1, h3 { color: var(--heading); }
   .timeline-item { grid-template-columns: 1fr; gap: 8px; padding: 18px 0; }
   .timeline-item time { padding: 0; }
   .resume-link { gap: 12px; padding-inline: 12px; }
-  .cv-section p { gap: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -42,7 +42,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{1pt}
 \setlength{\emergencystretch}{2em}
-\setlist[itemize]{noitemsep,topsep=1.5pt,leftmargin=1.5pc,parsep=0pt}
+\setlist[itemize]{itemsep=1.5pt,topsep=2pt,leftmargin=1.5pc,parsep=0pt}
 \titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
 \titlespacing*{\section}{0pt}{8pt}{5pt}
 \newcommand{\blueitem}[1]{\textbf{#1}}
@@ -52,9 +52,11 @@
 \pagenumbering{gobble}
 \name{Pengyi Chen}
 \begin{center}
-\href{mailto:lotus_thrash@sjtu.edu.cn}{\faEnvelope\ lotus\_thrash@sjtu.edu.cn}\quad\textperiodcentered\quad
-\href{mailto:571881662@qq.com}{\faEnvelope\ 571881662@qq.com}\\[3pt]
-\href{https://github.com/ThrasHl}{\faGithub\ github.com/ThrasHl}
+\faMapMarker\ Shanghai, China\quad\textperiodcentered\quad
+\href{https://github.com/ThrasHl}{\faGithub\ github.com/ThrasHl}\quad\textperiodcentered\quad
+\href{https://thrashl.github.io/}{\faGlobe\ thrashl.github.io}\\[3pt]
+\href{mailto:571881662@qq.com}{\faEnvelope\ 571881662@qq.com}\quad\textperiodcentered\quad
+\href{mailto:lotus_thrash@sjtu.edu.cn}{\faEnvelope\ lotus\_thrash@sjtu.edu.cn}
 \end{center}
 
 %--- EDUCATION ---
@@ -69,6 +71,119 @@ Offer accepted. Programme duration: 1.5 years.
 \blueitem{Shanghai Jiao Tong University} \hfill Aug. 2023 -- Jun. 2027 (expected) \\
 B.Eng. in Artificial Intelligence (Honor Class) \hfill Shanghai, China \\
 \textbf{GPA:} 3.6/4.3
+
+\vspace{0.3em}
+
+%--- EXPERIENCE ---
+\section{\texorpdfstring{\faBriefcase}{} Experience}
+
+\blueitem{Aicon} \hfill Shanghai, China \\
+\textit{AI Algorithm R\&D Intern \textperiodcentered\ Generative AI} \hfill Dec. 2026 -- Present
+
+\vspace{0.3em}
+
+Co-develop Metangel, a text-to-image model for fashion photography, as part of a four-person R\&D team. Shape technical decisions across data curation, model training, inference, and evaluation.
+\begin{itemize}
+    \item Built a training data pipeline that screens images, validates multimodal annotations, and clusters photos by style. Grouped duplicates and burst sequences before splitting the dataset to prevent data leakage.
+    \item Designed and ran LoRA fine-tuning experiments on two diffusion models to assess how image selection, caption design, and training duration affect style transfer across subjects.
+    \item Tested prompt rewriting to control image composition. Compared prompt analysis, cross-modal retrieval, and caption reranking to determine when to use the base model alone or activate a style-specific adapter.
+    \item Built an interactive tool for blind, side-by-side comparisons of generated images. Evaluated model checkpoints on visual appeal, style fidelity, and prompt adherence.
+\end{itemize}
+
+\vspace{0.8em}
+
+\blueitem{\href{https://cvl.sjtu.edu.cn/}{CVL Lab}} \hfill Shanghai Jiao Tong University, Shanghai, China \\
+\textit{Research Intern} \hfill Jul. 2025 -- Present
+
+\vspace{0.3em}
+
+\textit{Wafer Edge Detection} (2025)
+\begin{itemize}
+    \item Developed the edge-detection module for wafer inspection using 16$\times$ downsampling, coarse-to-fine radial gradient scanning, and median absolute deviation filtering; automated chord-cut boundary detection and mask generation.
+    \item Processed a 30,980$\times$30,257-pixel scan in approximately 0.59 s, excluding image loading; met project tolerances on tested scans: center error within 40 pixels and inward radius error no greater than 40 pixels.
+\end{itemize}
+
+\vspace{0.3em}
+
+\textit{Human and Hand Pose Estimation} (2026)
+\begin{itemize}
+    \item Reproduced ViTPose++-Base inference and evaluation on 2,231 OCHuman test images, obtaining 83.41 AP / 85.09 AR with ground-truth person boxes and pretrained weights via Transformers.
+    \item Evaluated pretrained ViTPose Base/Large/Huge models for 21-keypoint hand pose estimation on 846 images; compared PCK, AUC, and EPE under clean inputs and synthetic 20\%/40\% occlusion.
+\end{itemize}
+
+\vspace{0.3em}
+
+\textit{Multi-camera Hand-marker Annotation} (2026)
+\begin{itemize}
+    \item Improved a Python/OpenCV annotation workflow with MediaPipe-based hand-region detection, frame-by-frame marker detection, and interactive point/box correction; added cross-frame propagation of manual points and hand regions.
+    \item Supported annotation review through undo, automatic saving, and resume functionality; used the tool to annotate 90,000+ images.
+\end{itemize}
+
+\vspace{0.3em}
+
+\textit{Video-Based 3D Hand Pose and Motion Analysis} (2027, planned)
+\begin{itemize}
+    \item Use pretrained models to estimate 3D hand poses from video and analyze fine hand movements.
+    \item Extract finger joint angles, fingertip trajectories, and motion amplitude for visualization and quantitative analysis.
+    \item Test the system and validate its results on representative hand actions.
+\end{itemize}
+
+\vspace{0.3em}
+
+%--- PUBLICATIONS ---
+\begin{samepage}
+\section{\texorpdfstring{\faFile}{} Publications \& Preprints}
+
+\href{https://arxiv.org/abs/2605.02661}{\blueitem{AcademiClaw: When Students Set Challenges for AI Agents}} \\
+Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen, \ldots, Pengfei Liu. \\
+\textit{arXiv preprint arXiv:2605.02661, 2026.} Contributed to benchmark dataset construction.\par
+\end{samepage}
+
+\vspace{0.3em}
+
+%--- PROJECTS ---
+\begin{samepage}
+\section{\texorpdfstring{\faCode}{} Selected Projects}
+
+\blueitem{Metangel} \hfill \textit{Diffusion models, LoRA}
+\begin{itemize}
+    \item Co-develop a text-to-image model tailored to the aesthetics of fashion photography. Contribute at every stage, from curating and captioning training images to fine-tuning, inference, and evaluation.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.7em}
+
+\begin{samepage}
+\href{https://gitee.com/muchuan114514/mymajor-cs-web}{\blueitem{Mianyang CS Web}} \hfill \textit{Django, functional testing}
+\begin{itemize}
+    \item Built the initial Django backend and handled API endpoints for a Counter-Strike tournament platform; subsequently focused on functional testing and maintenance after migration to a TypeScript backend.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.7em}
+
+\begin{samepage}
+\href{https://github.com/ThrasHl/rag-teaching-assistant}{\blueitem{RAG Teaching Assistant}} \hfill \textit{Python, Django, ChromaDB}
+\begin{itemize}
+    \item Built a course-material QA pipeline with document parsing, chunking, persistent vector retrieval, and source-referenced answers; provided a Django interface for document upload, index rebuilding, and chat.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.7em}
+
+\begin{samepage}
+\href{https://github.com/ThrasHl/movielens-hybrid-recommender}{\blueitem{MovieLens Hybrid Recommender}} \hfill \textit{Python, Django}
+\begin{itemize}
+    \item Combined user/item collaborative filtering, FunkSVD, and content signals in a recall-and-rank pipeline; added a Django interface for ratings and recommendations, with rating-error and top-K evaluation utilities.
+\end{itemize}
+\end{samepage}
+
+\vspace{0.7em}
+
+\href{https://github.com/ThrasHl/deep-rl-atari-mujoco}{\blueitem{Deep RL: Atari \& MuJoCo}} \hfill \textit{Python, PyTorch, Gymnasium}
+\begin{itemize}
+    \item Implemented DQN with experience replay for Atari and PPO with generalized advantage estimation for MuJoCo; built training/evaluation workflows with checkpoints and reward/loss curves.
+\end{itemize}
 
 \vspace{0.3em}
 
@@ -90,96 +205,16 @@ Awarded by Shanghai Jiao Tong University for significant improvement in academic
 
 \vspace{0.3em}
 
-%--- RESEARCH EXPERIENCE ---
-\section{\texorpdfstring{\faUsers}{} Research Experience}
-
-\blueitem{Research Intern, \href{https://cvl.sjtu.edu.cn/}{SJTU CVL Lab}} \hfill 2025 -- Present
-
-\textbf{Wafer Edge Detection \textnormal{(2025)}}
-\begin{itemize}
-    \item Developed the edge-detection module for wafer inspection using 16$\times$ downsampling, coarse-to-fine radial gradient scanning, and median absolute deviation filtering; automated chord-cut boundary detection and mask generation.
-    \item Processed a 30,980$\times$30,257-pixel scan in approximately \textbf{0.59 s, excluding image loading}; met project tolerances on tested scans: center error within 40 pixels and inward radius error no greater than 40 pixels.
-\end{itemize}
-
-\vspace{0.3em}
-
-\textbf{Human and Hand Pose Estimation \textnormal{(2026)}}
-\begin{itemize}
-    \item Reproduced ViTPose++-Base inference and evaluation on \textbf{2,231 OCHuman test images}, obtaining \textbf{83.41 AP / 85.09 AR} with ground-truth person boxes and pretrained weights via Transformers.
-    \item Evaluated pretrained ViTPose Base/Large/Huge models for 21-keypoint hand pose estimation on 846 images; compared PCK, AUC, and EPE under clean inputs and synthetic 20\%/40\% occlusion.
-\end{itemize}
-
-\vspace{0.3em}
-
-\textbf{Multi-camera Hand-marker Annotation \textnormal{(2026)}}
-\begin{itemize}
-    \item Improved a Python/OpenCV annotation workflow with MediaPipe-based hand-region detection, frame-by-frame marker detection, and interactive point/box correction; added cross-frame propagation of manual points and hand regions.
-    \item Supported annotation review through undo, automatic saving, and resume functionality; used the tool to annotate \textbf{90,000+ images}.
-\end{itemize}
-
-\vspace{0.3em}
-
-\textbf{Video-Based 3D Hand Pose and Motion Analysis \textnormal{(2027, planned)}}
-\begin{itemize}
-    \item Develop an undergraduate thesis system using pretrained models to estimate 3D hand poses from video for fine hand movement analysis.
-    \item Extract finger joint angles, fingertip trajectories, and motion amplitude for visualization and quantitative analysis.
-    \item Test the system and validate its results on representative hand actions.
-\end{itemize}
-
-\vspace{0.3em}
-
-%--- PUBLICATIONS ---
-\section{\texorpdfstring{\faFile}{} Publications \& Preprints}
-
-\href{https://arxiv.org/abs/2605.02661}{\blueitem{AcademiClaw: When Students Set Challenges for AI Agents}} \\
-Junjie Yu, Pengrui Lu, Weiye Si, \ldots, Ni Song, \textbf{Pengyi Chen}, Qi Chen, \ldots, Pengfei Liu. \\
-\textit{arXiv preprint arXiv:2605.02661, 2026.} Contributed to benchmark dataset construction.
-
-\vspace{0.3em}
-
-%--- PROJECTS ---
-\begin{samepage}
-\section{\texorpdfstring{\faUsers}{} Selected Projects}
-
-\href{https://gitee.com/muchuan114514/mymajor-cs-web}{\blueitem{Mianyang CS Web}} \hfill \textit{Django; functional testing}
-\begin{itemize}
-    \item Built the initial Django backend and handled API endpoints for a Counter-Strike tournament platform; subsequently focused on functional testing and maintenance after migration to a TypeScript backend.
-\end{itemize}
-\end{samepage}
-
-\vspace{0.3em}
-
-\begin{samepage}
-\href{https://github.com/ThrasHl/rag-teaching-assistant}{\blueitem{RAG Teaching Assistant}} \hfill \textit{Python, Django, ChromaDB}
-\begin{itemize}
-    \item Built a course-material QA pipeline with document parsing, chunking, persistent vector retrieval, and source-referenced answers; provided a Django interface for document upload, index rebuilding, and chat.
-\end{itemize}
-\end{samepage}
-
-\vspace{0.3em}
-
-\begin{samepage}
-\href{https://github.com/ThrasHl/movielens-hybrid-recommender}{\blueitem{MovieLens Hybrid Recommender}} \hfill \textit{Python, Django}
-\begin{itemize}
-    \item Combined user/item collaborative filtering, FunkSVD, and content signals in a recall-and-rank pipeline; added a Django interface for ratings and recommendations, with rating-error and top-K evaluation utilities.
-\end{itemize}
-\end{samepage}
-
-\vspace{0.3em}
-
-\href{https://github.com/ThrasHl/deep-rl-atari-mujoco}{\blueitem{Deep RL: Atari \& MuJoCo}} \hfill \textit{Python, PyTorch, Gymnasium}
-\begin{itemize}
-    \item Implemented DQN with experience replay for Atari and PPO with generalized advantage estimation for MuJoCo; built training/evaluation workflows with checkpoints and reward/loss curves.
-\end{itemize}
-
-\vspace{0.3em}
-
 %--- SKILLS ---
 \section{\texorpdfstring{\faCogs}{} Skills}
 
 \textbf{Programming:} Python, C++ \\
 \textbf{Tools/frameworks:} PyTorch, OpenCV, Django, Git, Jupyter, \LaTeX. \\
-\textbf{Languages:} English (IELTS 7.5), Chinese (Native) \\
-\textbf{Interests:} Computer vision, AI agents, large language models, and applied AI.
+\textbf{Agents:} ChatGPT, Gemini, DeepSeek \\
+\textbf{Languages:} English (IELTS 7.5), Chinese (Native), Japanese (Basic reading and listening, self-study) \\
+\textbf{Current Focus:} Computer vision, multimodal learning, and image generation.
+
+\vspace{1em}
+\hfill{\small\textit{Last updated in December 2026}}
 
 \end{document}
